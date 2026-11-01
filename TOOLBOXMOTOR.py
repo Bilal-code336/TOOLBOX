@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 import base64
 import io
+import threading
 import uuid
 
 import requests
@@ -61,7 +62,22 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-in-production")
 # CONFIGURACIÓN (todo por variables de entorno en Render 👇)
 # ============================================================
 #
-#   NVIDIA_API_KEY    → obligatoria para Nemotron 3 Ultra
+#   IA con RESPALDO AUTOMÁTICO: pon la clave de uno o varios proveedores gratuitos.
+#   Si uno responde "too many requests" (429) o falla, el servidor salta solo al siguiente
+#   y deja descansar al que falló unos segundos. Cuantos más pongas, menos errores.
+#
+#   GROQ_API_KEY        → https://console.groq.com        (modelo por defecto: openai/gpt-oss-120b)
+#   MISTRAL_API_KEY     → https://console.mistral.ai      (mistral-small-latest)
+#   OPENROUTER_API_KEY  → https://openrouter.ai           (openai/gpt-oss-120b:free)
+#   SAMBANOVA_API_KEY   → https://cloud.sambanova.ai      (Meta-Llama-3.3-70B-Instruct)
+#   NVIDIA_API_KEY      → https://build.nvidia.com        (Nemotron 3 Ultra)
+#   EXTRA_API_KEY + EXTRA_URL + MODELO_EXTRA → cualquier otro proveedor compatible con OpenAI
+#
+#   IA_ORDEN            → orden de preferencia, por defecto: groq,mistral,openrouter,sambanova,nvidia,extra
+#   IA_MAX_TOKENS       → tope de respuesta en los proveedores no-NVIDIA (3000 por defecto)
+#   IA_ESPERA_429       → segundos que descansa un proveedor tras un 429 (25 por defecto)
+#   MODELO_GROQ, MODELO_MISTRAL, MODELO_OPENROUTER, MODELO_SAMBANOVA → para cambiar de modelo
+#
 #   TAVILY_API_KEY    → recomendada: activa la búsqueda en la web
 #                       (plan gratuito en https://tavily.com)
 #
@@ -109,29 +125,112 @@ print(
 
 
 class ErrorNVIDIA(Exception):
-    def __init__(self, status, detalle):
+    # (el nombre se mantiene por compatibilidad: ahora vale para cualquier proveedor de IA)
+    def __init__(self, status, detalle, espera=None):
         super().__init__(detalle)
         self.status = status
         self.detalle = detalle
+        self.espera = espera  # segundos que pide el proveedor (cabecera Retry-After), si los da
 
 
 class BusquedaError(Exception):
     pass
 
 
-def cabeceras_nvidia():
-    return {
-        "Authorization": f"Bearer {NVIDIA_API_KEY}",
+# ============================================================
+# PROVEEDORES DE IA CON RESPALDO AUTOMÁTICO
+# ============================================================
+
+IA_MAX_TOKENS = int(os.environ.get("IA_MAX_TOKENS", "3000"))
+IA_ESPERA_429 = int(os.environ.get("IA_ESPERA_429", "25"))
+IA_ORDEN = [
+    p.strip().lower()
+    for p in os.environ.get("IA_ORDEN", "groq,mistral,openrouter,sambanova,nvidia,extra").split(",")
+    if p.strip()
+]
+
+
+def _definir_proveedores():
+    """Lista de proveedores con clave configurada, en el orden de IA_ORDEN."""
+    catalogo = {
+        "groq": ("GROQ_API_KEY",
+                 os.environ.get("GROQ_URL", "https://api.groq.com/openai/v1/chat/completions"),
+                 os.environ.get("MODELO_GROQ", "openai/gpt-oss-120b")),
+        "mistral": ("MISTRAL_API_KEY",
+                    os.environ.get("MISTRAL_URL", "https://api.mistral.ai/v1/chat/completions"),
+                    os.environ.get("MODELO_MISTRAL", "mistral-small-latest")),
+        "openrouter": ("OPENROUTER_API_KEY",
+                       os.environ.get("OPENROUTER_URL", "https://openrouter.ai/api/v1/chat/completions"),
+                       os.environ.get("MODELO_OPENROUTER", "openai/gpt-oss-120b:free")),
+        "sambanova": ("SAMBANOVA_API_KEY",
+                      os.environ.get("SAMBANOVA_URL", "https://api.sambanova.ai/v1/chat/completions"),
+                      os.environ.get("MODELO_SAMBANOVA", "Meta-Llama-3.3-70B-Instruct")),
+        "nvidia": ("NVIDIA_API_KEY", NVIDIA_URL, MODELO_NVIDIA),
+        "extra": ("EXTRA_API_KEY",
+                  os.environ.get("EXTRA_URL", ""),
+                  os.environ.get("MODELO_EXTRA", "")),
+    }
+    lista = []
+    vistos = set()
+    for nombre in IA_ORDEN:
+        if nombre in vistos or nombre not in catalogo:
+            continue
+        vistos.add(nombre)
+        variable, url, modelo = catalogo[nombre]
+        clave = (os.environ.get(variable) or "").strip()
+        if not clave or not url or not modelo:
+            continue
+        lista.append({
+            "nombre": nombre,
+            "url": url,
+            "modelo": modelo,
+            "clave": clave,
+            # Los campos extra (chat_template_kwargs...) son solo de NVIDIA; los demás los rechazan
+            "extras": nombre == "nvidia",
+            "max_tokens": NVIDIA_MAX_TOKENS if nombre == "nvidia" else IA_MAX_TOKENS,
+        })
+    return lista
+
+
+PROVEEDORES_IA = _definir_proveedores()
+
+# Se mantiene el nombre antiguo porque otras rutas lo comprueban: ahora significa "hay alguna IA lista".
+nvidia_client_ok = bool(PROVEEDORES_IA)
+if nvidia_client_ok:
+    print("[OK] Proveedores de IA (en orden):", ", ".join(f"{p['nombre']}:{p['modelo']}" for p in PROVEEDORES_IA))
+else:
+    print("\n[ERROR] No hay ninguna clave de IA. Añade GROQ_API_KEY, MISTRAL_API_KEY, OPENROUTER_API_KEY, NVIDIA_API_KEY...\n")
+
+_ia_lock = threading.Lock()
+_ia_libre_desde = {}  # nombre del proveedor -> momento (time.time()) a partir del cual vuelve a usarse
+
+
+def _marcar_ocupado(prov, segundos):
+    with _ia_lock:
+        _ia_libre_desde[prov["nombre"]] = time.time() + segundos
+
+
+def _proveedores_en_orden():
+    """Primero los que están libres (en el orden configurado); después los que descansan, el que antes se libere primero."""
+    ahora = time.time()
+    with _ia_lock:
+        libres = [p for p in PROVEEDORES_IA if _ia_libre_desde.get(p["nombre"], 0) <= ahora]
+        ocupados = sorted(
+            (p for p in PROVEEDORES_IA if _ia_libre_desde.get(p["nombre"], 0) > ahora),
+            key=lambda p: _ia_libre_desde[p["nombre"]],
+        )
+    return libres + ocupados
+
+
+def cabeceras_ia(prov):
+    cab = {
+        "Authorization": f"Bearer {prov['clave']}",
         "Content-Type": "application/json",
     }
-
-
-# Antes se hacía una llamada de prueba al modelo al arrancar (timeout 15 s). Con un modelo de este
-# tamaño a veces tardaba más, la prueba fallaba y TODA la IA quedaba desactivada hasta reiniciar.
-# Ahora solo se comprueba que exista la clave; si fuese inválida, el error sale en cada petición.
-nvidia_client_ok = bool(NVIDIA_API_KEY)
-if not nvidia_client_ok:
-    print("\n[ERROR] Falta la variable de entorno NVIDIA_API_KEY\n")
+    if prov["nombre"] == "openrouter":
+        cab["HTTP-Referer"] = os.environ.get("SITE_URL", "https://toolbox-zci6.onrender.com")
+        cab["X-Title"] = "TOOLBOX"
+    return cab
 
 
 # ============================================================
@@ -656,6 +755,8 @@ def status():
     return jsonify({
         "ok": True,
         "nvidia": nvidia_client_ok,
+        "ia": nvidia_client_ok,
+        "proveedores_ia": [p["nombre"] for p in PROVEEDORES_IA],
         "busqueda_web": proveedor_busqueda(),
         "servidor": "online"
     })
@@ -858,14 +959,14 @@ HERRAMIENTA_WEB = {
 }
 
 
-def cuerpo_nvidia(mensajes, tools=None, stream=False, extras=True):
+def cuerpo_ia(prov, mensajes, tools=None, stream=False, extras=True):
     cuerpo = {
-        "model": MODELO_NVIDIA,
+        "model": prov["modelo"],
         "messages": mensajes,
         "stream": stream,
-        "max_tokens": NVIDIA_MAX_TOKENS,  # sin esto el servidor aplica un tope bajo y corta las respuestas
+        "max_tokens": prov["max_tokens"],  # sin esto algunos servidores aplican un tope bajo y cortan las respuestas
     }
-    if extras:
+    if extras and prov["extras"]:
         cuerpo["chat_template_kwargs"] = {"enable_thinking": NVIDIA_PENSAR}
         if not NVIDIA_PENSAR:
             cuerpo["force_nonempty_content"] = True
@@ -875,25 +976,57 @@ def cuerpo_nvidia(mensajes, tools=None, stream=False, extras=True):
     return cuerpo
 
 
-def _enviar_nvidia(mensajes, tools, stream, timeout):
-    """POST a NVIDIA. Si rechaza los campos extra (400/422), reintenta una vez sin ellos."""
+def _enviar_proveedor(prov, mensajes, tools, stream, timeout):
+    """POST a un proveedor. Si rechaza los campos extra (400/422), reintenta una vez sin ellos."""
     for extras in (True, False):
+        if not extras and not prov["extras"]:
+            break  # este proveedor no lleva campos extra: no hay nada que quitar
         try:
             r = requests.post(
-                NVIDIA_URL,
-                headers=cabeceras_nvidia(),
-                json=cuerpo_nvidia(mensajes, tools, stream, extras),
+                prov["url"],
+                headers=cabeceras_ia(prov),
+                json=cuerpo_ia(prov, mensajes, tools, stream, extras),
                 timeout=timeout,
                 stream=stream,
             )
         except requests.Timeout:
-            raise ErrorNVIDIA(504, "Nemotron ha tardado demasiado en responder. Inténtalo de nuevo.")
+            raise ErrorNVIDIA(504, f"{prov['nombre']} ha tardado demasiado en responder. Inténtalo de nuevo.")
         except requests.RequestException as e:
-            raise ErrorNVIDIA(502, f"No se pudo conectar con NVIDIA: {e}")
-        if extras and r.status_code in (400, 422):
+            raise ErrorNVIDIA(502, f"No se pudo conectar con {prov['nombre']}: {e}")
+        if extras and prov["extras"] and r.status_code in (400, 422):
             r.close()
             continue
         return r
+
+
+def _abrir_respuesta(mensajes, tools, stream, timeout):
+    """
+    Prueba los proveedores en orden hasta que uno responda bien. Devuelve (respuesta, proveedor).
+    Un 429 (demasiadas peticiones) o un fallo del servidor deja descansar a ese proveedor un rato,
+    así las siguientes peticiones ni lo intentan y van directas a uno libre.
+    """
+    ultimo = None
+    for vuelta in range(2):
+        for prov in _proveedores_en_orden():
+            try:
+                r = _enviar_proveedor(prov, mensajes, tools, stream, timeout)
+                _lanzar_si_error(r)
+                return r, prov
+            except ErrorNVIDIA as e:
+                ultimo = e
+                if e.status == 429:
+                    _marcar_ocupado(prov, min(e.espera or IA_ESPERA_429, 900))
+                elif e.status in (401, 402, 403, 404):
+                    _marcar_ocupado(prov, 600)  # clave, saldo o modelo mal: no insistir cada petición
+                elif e.status >= 500:
+                    _marcar_ocupado(prov, 15)
+                print(f"[IA] {prov['nombre']} falló ({e.status}): {(e.detalle or '')[:150]}")
+        # Si todos están saturados, una segunda vuelta tras una pausa corta suele bastar
+        if vuelta == 0 and ultimo is not None and ultimo.status == 429:
+            time.sleep(2)
+            continue
+        break
+    raise ultimo or ErrorNVIDIA(500, "No hay ningún proveedor de IA configurado.")
 
 
 def _lanzar_si_error(r):
@@ -911,28 +1044,31 @@ def _lanzar_si_error(r):
             detalle = str(datos.get("detail", ""))
     except ValueError:
         detalle = r.text[:200]
+    espera = None
+    try:
+        espera = float(r.headers.get("retry-after", ""))
+    except (TypeError, ValueError):
+        pass
     r.close()
-    raise ErrorNVIDIA(r.status_code, detalle or f"Error {r.status_code}")
+    raise ErrorNVIDIA(r.status_code, detalle or f"Error {r.status_code}", espera)
 
 
 def llamar_nvidia(mensajes, tools=None, timeout=120):
-    """Llama a Nemotron 3 Ultra en NVIDIA (sin streaming; para herramientas cortas)."""
-    r = _enviar_nvidia(mensajes, tools, False, timeout)
-    _lanzar_si_error(r)
+    """Llama a la IA (con respaldo entre proveedores), sin streaming; para herramientas cortas."""
+    r, _prov = _abrir_respuesta(mensajes, tools, False, timeout)
     try:
         return r.json()["choices"][0]["message"]
     except (ValueError, KeyError, IndexError, TypeError):
-        raise ErrorNVIDIA(502, "Nemotron devolvió una respuesta no válida.")
+        raise ErrorNVIDIA(502, "La IA devolvió una respuesta no válida.")
 
 
 def llamar_nvidia_stream(mensajes, tools=None):
     """
-    Llama a Nemotron en modo streaming. Va generando:
+    Llama a la IA en modo streaming (con respaldo entre proveedores). Va generando:
       ("delta", texto) · ("ping", None) · y al final ("final", {content, tool_calls?, finish_reason})
     Así el navegador recibe datos desde el primer token y la conexión no se queda muda.
     """
-    r = _enviar_nvidia(mensajes, tools, True, (10, NVIDIA_TIMEOUT_LECTURA))
-    _lanzar_si_error(r)
+    r, _prov = _abrir_respuesta(mensajes, tools, True, (10, NVIDIA_TIMEOUT_LECTURA))
 
     contenido = []
     llamadas = {}
@@ -985,9 +1121,9 @@ def llamar_nvidia_stream(mensajes, tools=None):
             if ch.get("finish_reason"):
                 finish = ch["finish_reason"]
     except requests.Timeout:
-        raise ErrorNVIDIA(504, "Nemotron ha tardado demasiado en responder. Inténtalo de nuevo.")
+        raise ErrorNVIDIA(504, "La IA ha tardado demasiado en responder. Inténtalo de nuevo.")
     except requests.RequestException as e:
-        raise ErrorNVIDIA(502, f"Se interrumpió la conexión con NVIDIA: {e}")
+        raise ErrorNVIDIA(502, f"Se interrumpió la conexión con la IA: {e}")
     finally:
         r.close()
 
@@ -1016,7 +1152,7 @@ def ronda_modelo(conversacion, tools):
 def mensaje_error_amigable(e):
     if isinstance(e, ErrorNVIDIA):
         if e.status == 429:
-            return "Nemotron está recibiendo muchas peticiones. Inténtalo de nuevo en unos segundos."
+            return "La IA está recibiendo muchas peticiones. Inténtalo de nuevo en unos segundos."
         if e.status in (401, 403):
             return "El servicio de IA no ha aceptado la clave configurada."
         return e.detalle or "Error en el servicio de IA."
@@ -1290,7 +1426,7 @@ def sse(evento):
 def ai_stream():
 
     if not nvidia_client_ok:
-        return jsonify({"ok": False, "error": "NVIDIA Nemotron no configurado."}), 500
+        return jsonify({"ok": False, "error": "Ninguna IA está configurada en el servidor."}), 500
 
     data = request.get_json(silent=True) or {}
     messages, ultimo_texto = extraer_peticion(data)
@@ -1328,7 +1464,7 @@ def ai():
     if not nvidia_client_ok:
         return jsonify({
             "ok": False,
-            "error": "NVIDIA Nemotron no configurado."
+            "error": "Ninguna IA está configurada en el servidor."
         }), 500
 
     try:
@@ -1586,7 +1722,7 @@ def analyze_document():
         return jsonify({"ok": False, "error": "Texto vacío"}), 400
 
     if not nvidia_client_ok:
-        return jsonify({"ok": False, "error": "NVIDIA Nemotron no configurado."}), 500
+        return jsonify({"ok": False, "error": "Ninguna IA está configurada en el servidor."}), 500
 
     try:
         if pregunta.strip():
@@ -1633,7 +1769,7 @@ def summarize_conversation():
         return jsonify({"ok": False, "error": "Sin mensajes"}), 400
 
     if not nvidia_client_ok:
-        return jsonify({"ok": False, "error": "NVIDIA Nemotron no configurado."}), 500
+        return jsonify({"ok": False, "error": "Ninguna IA está configurada en el servidor."}), 500
 
     try:
         texto = construir_conversacion(messages)
