@@ -176,6 +176,7 @@ HTML = {
     'TOOLBOX': 'TOOLBOX',
     'Cambiar tema': 'Toggle theme',
     'Busca una herramienta...': 'Search for a tool...',
+    'Menú principal': 'Main menu',
     'humanizador reescrito texto ia': 'humanizer rewrite text ai paraphrase',
     'corrector texto ia ortografia gramatica': 'proofreader text ai spelling grammar',
     'planificador inteligente ia semana tareas horario productividad organizador': 'smart planner ai week tasks schedule productivity organizer',

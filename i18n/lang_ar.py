@@ -175,6 +175,7 @@ HTML = {
     'TOOLBOX': 'TOOLBOX',
     'Cambiar tema': 'تغيير المظهر',
     'Busca una herramienta...': 'ابحث عن أداة...',
+    'Menú principal': 'القائمة الرئيسية',
     'humanizador reescrito texto ia': 'منسن إعادة_كتابة نص ذكاء_اصطناعي',
     'corrector texto ia ortografia gramatica': 'مدقق نص ذكاء_اصطناعي إملاء نحو',
     'planificador inteligente ia semana tareas horario productividad organizador': 'مخطط ذكي ذكاء_اصطناعي أسبوع مهام جدول إنتاجية منظم',
