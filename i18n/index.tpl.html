@@ -223,7 +223,7 @@ nav {
 }
 
 /* =========================================================
-   HAMBURGER MENU — LEFT SIDE, TEXT ONLY
+   HAMBURGER MENU — LEFT SIDE, SIDEBAR
 ========================================================= */
 
 .hamburger-menu {
@@ -233,14 +233,13 @@ nav {
 .hamburger-btn {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
     border: none;
     background: transparent;
     color: var(--text);
-    padding: 10px 14px;
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: .3px;
+    padding: 0;
     border-radius: 10px;
     transition: color .2s, background .2s;
 }
@@ -286,38 +285,53 @@ nav {
     transform: translateY(-6.75px) rotate(-45deg);
 }
 
-.hamburger-text {
-    white-space: nowrap;
-}
-
+/* Sidebar panel - slides from left */
 .hamburger-panel {
-    position: absolute;
-    left: 0;
-    top: calc(100% + 8px);
+    position: fixed;
+    left: -320px;
+    top: 0;
+    bottom: 0;
     z-index: 6000;
-    min-width: 220px;
-    padding: 8px;
-    border-radius: 16px;
-    border: 1px solid var(--border2);
+    width: 300px;
+    max-width: 85vw;
+    padding: 80px 20px 20px;
+    border-right: 1px solid var(--border2);
     background: var(--panel);
-    box-shadow: 0 20px 60px rgba(0,0,0,.4);
-    animation: hamburgerPop .25s cubic-bezier(.2,.8,.2,1);
+    box-shadow: 20px 0 60px rgba(0,0,0,.4);
+    transform: translateX(0);
+    transition: left .35s cubic-bezier(.2,.8,.2,1);
+    overflow-y: auto;
 }
 
-@keyframes hamburgerPop {
-    from { opacity: 0; transform: translateY(-8px) scale(.96); }
-    to { opacity: 1; transform: none; }
+.hamburger-panel.open {
+    left: 0;
+}
+
+/* Overlay backdrop */
+.hamburger-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 5999;
+    background: rgba(0,0,0,.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s ease, visibility .3s ease;
+}
+
+.hamburger-overlay.open {
+    opacity: 1;
+    visibility: visible;
 }
 
 .hamburger-item {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
+    gap: 14px;
+    padding: 16px 12px;
     border-radius: 12px;
     color: var(--text);
     text-decoration: none;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     transition: background .15s, color .15s, transform .15s;
 }
@@ -330,8 +344,8 @@ nav {
 }
 
 .hamburger-icon {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     flex-shrink: 0;
     color: var(--muted);
     transition: color .15s, transform .15s;
@@ -345,14 +359,14 @@ nav {
 .hamburger-divider {
     border: none;
     border-top: 1px solid var(--border);
-    margin: 6px 8px;
+    margin: 12px 4px;
 }
 
 /* Nav layout adjustment for left hamburger */
 .nav-left {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 16px;
 }
 
 /* =========================================================
@@ -2328,10 +2342,6 @@ body.light .search input { color: var(--text); }
 <nav aria-label="Principal">
 
     <div class="nav-left">
-        <a class="logo" href="{{HOME}}" aria-label="TOOLBOX">
-            🧰 TOOL<span>BOX</span>
-        </a>
-
         <div class="hamburger-menu">
             <button class="hamburger-btn" aria-expanded="false" aria-controls="hamburgerPanel" aria-label="Menú">
                 <span class="hamburger-lines">
@@ -2339,28 +2349,19 @@ body.light .search input { color: var(--text); }
                     <span class="hamburger-line"></span>
                     <span class="hamburger-line"></span>
                 </span>
-                <span class="hamburger-text">Community Tools</span>
             </button>
-            <div class="hamburger-panel" id="hamburgerPanel" role="menu" hidden>
+            <div class="hamburger-overlay" id="hamburgerOverlay" aria-hidden="true"></div>
+            <div class="hamburger-panel" id="hamburgerPanel" role="menu" aria-label="Menú principal">
                 <a href="/community.html" class="hamburger-item" role="menuitem">
                     <svg class="hamburger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     Community Tools
                 </a>
-                <a href="/TOOLBOXAI" class="hamburger-item" role="menuitem">
-                    <svg class="hamburger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="20 21 15 16.09 10 21 10 12.09 4 8.59 9 5.09 12 3 15 5.09 20 8.59 20 12.09"/></svg>
-                    TOOLBOX AI
-                </a>
-                <a href="#herramientas" class="hamburger-item" role="menuitem">
-                    <svg class="hamburger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
-                    Herramientas
-                </a>
-                <hr class="hamburger-divider">
-                <a href="/blog.html" class="hamburger-item" role="menuitem">
-                    <svg class="hamburger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                    Blog / Tutoriales
-                </a>
             </div>
         </div>
+
+        <a class="logo" href="{{HOME}}" aria-label="TOOLBOX">
+            🧰 TOOL<span>BOX</span>
+        </a>
     </div>
 
     <div class="nav-right">
@@ -4385,34 +4386,49 @@ function syncThemeButton() {
 }
 
 /* =========================================================
-   HAMBURGER MENU
+   HAMBURGER MENU — SIDEBAR
 ========================================================= */
 
 function initHamburgerMenu() {
     const btn = document.querySelector(".hamburger-btn");
     const panel = document.getElementById("hamburgerPanel");
-    if (!btn || !panel) return;
+    const overlay = document.getElementById("hamburgerOverlay");
+    if (!btn || !panel || !overlay) return;
 
     function closePanel() {
         btn.setAttribute("aria-expanded", "false");
-        panel.hidden = true;
+        panel.classList.remove("open");
+        overlay.classList.remove("open");
+        overlay.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+    }
+
+    function openPanel() {
+        btn.setAttribute("aria-expanded", "true");
+        panel.classList.add("open");
+        overlay.classList.add("open");
+        overlay.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+    }
+
+    function togglePanel() {
+        const expanded = btn.getAttribute("aria-expanded") === "true";
+        if (expanded) {
+            closePanel();
+        } else {
+            openPanel();
+        }
     }
 
     btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        const expanded = btn.getAttribute("aria-expanded") === "true";
-        btn.setAttribute("aria-expanded", String(!expanded));
-        panel.hidden = expanded;
+        togglePanel();
     });
 
-    document.addEventListener("click", (e) => {
-        if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) {
-            closePanel();
-        }
-    });
+    overlay.addEventListener("click", closePanel);
 
     document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && !panel.hidden) {
+        if (e.key === "Escape" && panel.classList.contains("open")) {
             closePanel();
             btn.focus();
         }
