@@ -68,6 +68,12 @@ for code in ('en', 'fr', 'ar'):
     m = load('lang_' + code)
     dicts[code] = {'META': m.META, 'HTML': m.HTML, 'JS': m.JS}
 
+# ---- textos nuevos del rediseño (lang_rediseno.py): no pisan lo que ya exista ----
+if os.path.exists(os.path.join(HERE, 'lang_rediseno.py')):
+    for _code, _extra in load('lang_rediseno').ADD.items():
+        for _k, _v in _extra.items():
+            dicts[_code]['HTML'].setdefault(_k, _v)
+
 # ---- comprobaciones de cobertura de las claves del JavaScript ----
 problems = []
 for code in ('en', 'fr', 'ar'):
@@ -187,9 +193,14 @@ def switch_html(current):
             '<ul class="lang-menu" id="langMenu" hidden>%s</ul></div>' % (c['label'], c['name'], flag(current), c['code'], items))
 
 
-def footer_langs(current):
-    links = ''.join('<a href="%s" hreflang="%s" lang="%s">%s<span>%s</span></a>' % (cfg['path'], code, code, flag(code), cfg['name'])
-                    for code, cfg in LANGS.items())
+def footer_langs(current, chips=False):
+    if chips:
+        links = ''.join('<a href="%s" hreflang="%s" lang="%s" title="%s"%s>%s</a>'
+                        % (cfg['path'], code, code, cfg['name'], ' aria-current="true"' if code == current else '', cfg['code'])
+                        for code, cfg in LANGS.items())
+    else:
+        links = ''.join('<a href="%s" hreflang="%s" lang="%s">%s<span>%s</span></a>' % (cfg['path'], code, code, flag(code), cfg['name'])
+                        for code, cfg in LANGS.items())
     return '<div class="footer-langs" aria-label="Idiomas / Languages / Langues">%s</div>' % links
 
 
@@ -221,7 +232,7 @@ for code, cfg in LANGS.items():
     # 3) marcadores
     doc = (doc.replace('{{FLAG_SPRITE}}', FLAG_SPRITE)
               .replace('{{LANG_SWITCH}}', switch_html(code))
-              .replace('{{FOOTER_LANGS}}', footer_langs(code))
+              .replace('{{FOOTER_LANGS}}', footer_langs(code, chips=True))
               .replace('{{ALTERNATES}}', alternates())
               .replace('{{HOME}}', cfg['path'])
               .replace('{{CANONICAL}}', BASE + cfg['path'])
