@@ -224,6 +224,7 @@ nav {
 
 .hamburger-menu {
     position: relative;
+    z-index: 6001;
 }
 
 .hamburger-btn {
@@ -290,12 +291,12 @@ nav {
     z-index: 6000;
     width: 300px;
     max-width: 85vw;
-    padding: 80px 20px 20px;
+    padding: 80px 24px 24px;
     border-right: 1px solid var(--border2);
     background: var(--panel);
-    box-shadow: 20px 0 60px rgba(0,0,0,.4);
+    box-shadow: 24px 0 48px rgba(0,0,0,.35);
     transform: translateX(0);
-    transition: left .35s cubic-bezier(.2,.8,.2,1);
+    transition: left .4s cubic-bezier(.2,.8,.2,1);
     overflow-y: auto;
 }
 
@@ -323,7 +324,7 @@ nav {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 16px 12px;
+    padding: 16px 16px;
     border-radius: 12px;
     color: var(--text);
     text-decoration: none;
@@ -363,6 +364,39 @@ nav {
     display: flex;
     align-items: center;
     gap: 16px;
+}
+
+/* Mobile: ensure hamburger is first in nav-left */
+@media (max-width: 768px) {
+    .nav-left {
+        gap: 12px;
+    }
+    .hamburger-btn {
+        width: 40px;
+        height: 40px;
+    }
+    .hamburger-lines {
+        width: 20px;
+        height: 14px;
+        gap: 4px;
+    }
+    .hamburger-line {
+        height: 2px;
+    }
+    .hamburger-panel {
+        width: 280px;
+        padding: 72px 20px 20px;
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .hamburger-line,
+    .hamburger-panel,
+    .hamburger-overlay,
+    .hamburger-item {
+        transition: none !important;
+    }
 }
 
 /* =========================================================
