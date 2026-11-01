@@ -202,6 +202,7 @@ else:
     print("\n[ERROR] No hay ninguna clave de IA. Añade GROQ_API_KEY, MISTRAL_API_KEY, OPENROUTER_API_KEY, NVIDIA_API_KEY...\n")
 
 _ia_lock = threading.Lock()
+_ia_ultimo = None     # último proveedor que respondió: sirve para avisar al usuario cuando cambia
 _ia_libre_desde = {}  # nombre del proveedor -> momento (time.time()) a partir del cual vuelve a usarse
 
 
@@ -220,6 +221,28 @@ def _proveedores_en_orden():
             key=lambda p: _ia_libre_desde[p["nombre"]],
         )
     return libres + ocupados
+
+
+ETIQUETAS_IA = {
+    "groq": "Groq", "mistral": "Mistral", "openrouter": "OpenRouter",
+    "sambanova": "SambaNova", "nvidia": "NVIDIA", "extra": "Extra",
+}
+
+
+def info_proveedor(prov, cambio=False):
+    """Datos que ve el navegador. NUNCA incluye la clave."""
+    return {
+        "nombre": prov["nombre"],
+        "etiqueta": ETIQUETAS_IA.get(prov["nombre"], prov["nombre"].capitalize()),
+        "modelo": prov["modelo"],
+        "cambio": bool(cambio),
+    }
+
+
+def modelo_actual():
+    """El proveedor que se usaría ahora mismo (el primero que no esté descansando)."""
+    orden = _proveedores_en_orden()
+    return info_proveedor(orden[0]) if orden else None
 
 
 def cabeceras_ia(prov):
@@ -757,6 +780,7 @@ def status():
         "nvidia": nvidia_client_ok,
         "ia": nvidia_client_ok,
         "proveedores_ia": [p["nombre"] for p in PROVEEDORES_IA],
+        "modelo_actual": modelo_actual(),
         "busqueda_web": proveedor_busqueda(),
         "servidor": "online"
     })
@@ -1005,13 +1029,17 @@ def _abrir_respuesta(mensajes, tools, stream, timeout):
     Un 429 (demasiadas peticiones) o un fallo del servidor deja descansar a ese proveedor un rato,
     así las siguientes peticiones ni lo intentan y van directas a uno libre.
     """
+    global _ia_ultimo
     ultimo = None
     for vuelta in range(2):
         for prov in _proveedores_en_orden():
             try:
                 r = _enviar_proveedor(prov, mensajes, tools, stream, timeout)
                 _lanzar_si_error(r)
-                return r, prov
+                with _ia_lock:
+                    cambio = _ia_ultimo is not None and _ia_ultimo != prov["nombre"]
+                    _ia_ultimo = prov["nombre"]
+                return r, dict(prov, cambio=cambio)
             except ErrorNVIDIA as e:
                 ultimo = e
                 if e.status == 429:
@@ -1065,10 +1093,11 @@ def llamar_nvidia(mensajes, tools=None, timeout=120):
 def llamar_nvidia_stream(mensajes, tools=None):
     """
     Llama a la IA en modo streaming (con respaldo entre proveedores). Va generando:
-      ("delta", texto) · ("ping", None) · y al final ("final", {content, tool_calls?, finish_reason})
+      ("proveedor", datos) · ("delta", texto) · ("ping", None) · y al final ("final", {content, tool_calls?, finish_reason})
     Así el navegador recibe datos desde el primer token y la conexión no se queda muda.
     """
     r, _prov = _abrir_respuesta(mensajes, tools, True, (10, NVIDIA_TIMEOUT_LECTURA))
+    yield ("proveedor", _prov)
 
     contenido = []
     llamadas = {}
@@ -1144,6 +1173,8 @@ def ronda_modelo(conversacion, tools):
             yield {"type": "delta", "text": valor}
         elif tipo == "ping":
             yield {"type": "ping"}
+        elif tipo == "proveedor":
+            yield dict(info_proveedor(valor, valor.get("cambio")), type="provider")
         else:
             msg = valor
     return msg or {"content": ""}
