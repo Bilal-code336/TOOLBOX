@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{LANG}}">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,27 +8,31 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1369473611696992"
      crossorigin="anonymous"></script>
 
-<title>{{META_TITLE}}</title>
-<meta name="description" content="{{META_DESC}}">
+<title>TOOLBOX — Herramientas online gratis</title>
+<meta name="description" content="TOOLBOX reúne herramientas online gratis para estudiar, escribir, calcular, trabajar con imágenes y usar inteligencia artificial. Humanizador de texto, corrector, Pomodoro, OCR y mucho más.">
 <meta name="theme-color" content="#080b12">
 <link rel="icon" type="image/png" href="/favicon.png">
-<link rel="canonical" href="{{CANONICAL}}">
-{{ALTERNATES}}
+<link rel="canonical" href="https://toolbox-zci6.onrender.com/">
+<link rel="alternate" hreflang="es" href="https://toolbox-zci6.onrender.com/">
+<link rel="alternate" hreflang="en" href="https://toolbox-zci6.onrender.com/en/">
+<link rel="alternate" hreflang="fr" href="https://toolbox-zci6.onrender.com/fr/">
+<link rel="alternate" hreflang="ar" href="https://toolbox-zci6.onrender.com/ar/">
+<link rel="alternate" hreflang="x-default" href="https://toolbox-zci6.onrender.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TOOLBOX">
-<meta property="og:title" content="{{META_TITLE}}">
-<meta property="og:description" content="{{META_DESC}}">
-<meta property="og:url" content="{{CANONICAL}}">
-<meta property="og:locale" content="{{OG_LOCALE}}">
+<meta property="og:title" content="TOOLBOX — Herramientas online gratis">
+<meta property="og:description" content="TOOLBOX reúne herramientas online gratis para estudiar, escribir, calcular, trabajar con imágenes y usar inteligencia artificial. Humanizador de texto, corrector, Pomodoro, OCR y mucho más.">
+<meta property="og:url" content="https://toolbox-zci6.onrender.com/">
+<meta property="og:locale" content="es_ES">
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "TOOLBOX",
-  "url": "{{CANONICAL}}",
-  "inLanguage": "{{LANG}}",
-  "description": "{{LD_DESC}}"
+  "url": "https://toolbox-zci6.onrender.com/",
+  "inLanguage": "es",
+  "description": "TOOLBOX reúne herramientas online gratis para estudiar, escribir, calcular, trabajar con imágenes y usar inteligencia artificial."
 }
 </script>
 
@@ -110,187 +114,6 @@ button {
 button:disabled {
     opacity: .5;
     cursor: not-allowed;
-}
-
-/* =========================================================
-   HAMBURGER MENU — LEFT SIDE, SIDEBAR
-========================================================= */
-
-.hamburger-menu {
-    position: relative;
-    z-index: 6001;
-}
-
-.hamburger-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border: none;
-    background: transparent;
-    color: var(--text);
-    padding: 0;
-    border-radius: 10px;
-    transition: color .2s, background .2s;
-}
-
-.hamburger-btn:hover {
-    color: var(--purple2);
-    background: rgba(200,95,60,.1);
-}
-
-.hamburger-btn:focus-visible {
-    outline: 2px solid var(--purple3);
-    outline-offset: 2px;
-}
-
-.hamburger-lines {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    width: 22px;
-    height: 16px;
-    justify-content: center;
-}
-
-.hamburger-line {
-    display: block;
-    width: 100%;
-    height: 2.5px;
-    border-radius: 2px;
-    background: var(--text);
-    transition: transform .3s cubic-bezier(.4,0,.2,1), opacity .3s cubic-bezier(.4,0,.2,1);
-    transform-origin: center;
-}
-
-.hamburger-btn[aria-expanded="true"] .hamburger-line:nth-child(1) {
-    transform: translateY(6.75px) rotate(45deg);
-}
-
-.hamburger-btn[aria-expanded="true"] .hamburger-line:nth-child(2) {
-    opacity: 0;
-}
-
-.hamburger-btn[aria-expanded="true"] .hamburger-line:nth-child(3) {
-    transform: translateY(-6.75px) rotate(-45deg);
-}
-
-/* Sidebar panel - slides from left */
-.hamburger-panel {
-    position: fixed;
-    left: -320px;
-    top: 0;
-    bottom: 0;
-    z-index: 6000;
-    width: 300px;
-    max-width: 85vw;
-    padding: 80px 24px 24px;
-    border-right: 1px solid var(--border2);
-    background: var(--panel);
-    box-shadow: 24px 0 48px rgba(0,0,0,.35);
-    transform: translateX(0);
-    transition: left .4s cubic-bezier(.2,.8,.2,1);
-    overflow-y: auto;
-}
-
-.hamburger-panel.open {
-    left: 0;
-}
-
-/* Overlay backdrop */
-.hamburger-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 5999;
-    background: rgba(0,0,0,.5);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity .3s ease, visibility .3s ease;
-}
-
-.hamburger-overlay.open {
-    opacity: 1;
-    visibility: visible;
-}
-
-.hamburger-item {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 16px 16px;
-    border-radius: 12px;
-    color: var(--text);
-    text-decoration: none;
-    font-size: 16px;
-    font-weight: 600;
-    transition: background .15s, color .15s, transform .15s;
-}
-
-.hamburger-item:hover,
-.hamburger-item:focus-visible {
-    background: var(--button);
-    color: var(--purple3);
-    transform: translateX(4px);
-}
-
-.hamburger-icon {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-    color: var(--muted);
-    transition: color .15s, transform .15s;
-}
-
-.hamburger-item:hover .hamburger-icon {
-    color: var(--purple3);
-    transform: scale(1.1);
-}
-
-.hamburger-divider {
-    border: none;
-    border-top: 1px solid var(--border);
-    margin: 12px 4px;
-}
-
-/* Nav layout adjustment for left hamburger */
-.nav-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-/* Mobile: ensure hamburger is first in nav-left */
-@media (max-width: 768px) {
-    .nav-left {
-        gap: 12px;
-    }
-    .hamburger-btn {
-        width: 40px;
-        height: 40px;
-    }
-    .hamburger-lines {
-        width: 20px;
-        height: 14px;
-        gap: 4px;
-    }
-    .hamburger-line {
-        height: 2px;
-    }
-    .hamburger-panel {
-        width: 280px;
-        padding: 72px 20px 20px;
-    }
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-    .hamburger-line,
-    .hamburger-panel,
-    .hamburger-overlay,
-    .hamburger-item {
-        transition: none !important;
-    }
 }
 
 /* =========================================================
@@ -1823,7 +1646,6 @@ nav {
 }
 .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .nav-left { display: flex; align-items: center; gap: 0; }
-.hamburger-menu { display: none; }
 .logo { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: .14em; }
 .logo-img { width: 30px; height: 30px; border-radius: 8px; background: #08050f; object-fit: contain; display: block; }
 .nav-links { display: flex; align-items: center; gap: 28px; margin-left: 46px; }
@@ -1861,7 +1683,6 @@ kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 3px 7px; border
 .hero h1 .u::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: -.04em; height: .15em; background: var(--accent); }
 .hero p { max-width: 580px; margin: 0 0 24px; font-size: 16.5px; line-height: 1.7; color: var(--muted); }
 .stats { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-bottom: 34px; font-size: 14px; color: var(--muted); }
-.stats > span { text-transform: lowercase; }
 .stats b { color: var(--ink); font-size: 15.5px; font-weight: 700; margin-right: 5px; }
 .search {
     width: min(630px, 100%); margin: 0; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 22px; height: 58px;
@@ -1940,12 +1761,109 @@ footer { margin-top: 0; padding: 44px 0 28px; text-align: left; border-top: 1px 
 }
 @media (max-width: 560px) { .tools-grid { grid-template-columns: 1fr; } .nav-links { display: none; } }
 
+/* =========================================================
+   MENÚ LATERAL (hamburguesa) — acceso a Community Tools
+   Panel y fondo viven DEBAJO de la barra (z-index < nav), así el
+   botón sigue visible y se transforma en X mientras el panel está abierto.
+========================================================= */
+.hamburger-btn {
+    position: absolute; left: 20px; top: 50%; translate: 0 -50%;
+    width: 34px; height: 34px; padding: 0;
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink);
+    transition: border-color .15s;
+}
+.hamburger-btn:hover { border-color: var(--line-strong); }
+.hamburger-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.hamburger-line {
+    display: block; width: 15px; height: 2px; border-radius: 1px; background: currentColor;
+    transition: transform .3s cubic-bezier(.16,1,.3,1), opacity .15s ease;
+}
+.hamburger-btn[aria-expanded="true"] .hamburger-line:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+.hamburger-btn[aria-expanded="true"] .hamburger-line:nth-child(2) { opacity: 0; transform: scaleX(.2); }
+.hamburger-btn[aria-expanded="true"] .hamburger-line:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+
+/* Debajo de 1240px no cabe en la esquina sin tocar el contenido: pasa a ir antes del logo */
+@media (max-width: 1239px) {
+    .hamburger-btn { position: static; translate: none; margin-right: 12px; flex: none; }
+}
+
+.hamburger-overlay {
+    position: fixed; top: 63px; right: 0; bottom: 0; left: 0; z-index: 4990;
+    background: rgba(10,12,11,.5);
+    opacity: 0; visibility: hidden;
+    transition: opacity .2s ease, visibility 0s linear .2s;
+}
+.hamburger-overlay.is-open { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s; }
+
+.hamburger-panel {
+    position: fixed; top: 63px; bottom: 0; left: 0; z-index: 4995;
+    width: min(300px, 86vw); padding: 16px 14px;
+    background: var(--card); border-right: 1px solid var(--line);
+    box-shadow: 14px 0 40px rgba(10,12,11,.16);
+    overflow-y: auto; overscroll-behavior: contain;
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform .2s cubic-bezier(.4,0,1,1), visibility 0s linear .2s;
+}
+.hamburger-panel.is-open {
+    transform: none; visibility: visible;
+    transition: transform .42s cubic-bezier(.16,1,.3,1), visibility 0s;
+}
+
+.hamburger-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 10px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+    color: var(--ink); text-decoration: none;
+    font-family: var(--font-display); font-size: 15px; font-weight: 700; letter-spacing: -.01em;
+    opacity: 0; transform: translateX(-10px);
+    transition: opacity .12s ease, transform .12s ease, border-color .15s, background-color .15s;
+}
+.hamburger-panel.is-open .hamburger-item {
+    opacity: 1; transform: none;
+    transition: opacity .3s ease calc(90ms + var(--i, 0) * 45ms), transform .42s cubic-bezier(.16,1,.3,1) calc(90ms + var(--i, 0) * 45ms), border-color .15s, background-color .15s;
+}
+.hamburger-item:hover { border-color: var(--line-strong); background: var(--icon-bg); }
+.hamburger-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.hamburger-icon {
+    width: 36px; height: 36px; flex: none; padding: 8px; box-sizing: border-box;
+    background: var(--icon-bg); border: 1px solid var(--line); border-radius: 9px; color: var(--ink);
+    fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.hamburger-label { flex: 1; min-width: 0; }
+.hamburger-arrow {
+    width: 16px; height: 16px; flex: none; color: var(--muted);
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    transition: transform .2s cubic-bezier(.16,1,.3,1), color .15s;
+}
+.hamburger-item:hover .hamburger-arrow { transform: translateX(3px); color: var(--ink); }
+
+/* Movimiento reducido: sin desplazamientos, solo fundidos; el estado sigue siendo legible */
+@media (prefers-reduced-motion: reduce) {
+    .hamburger-panel, .hamburger-panel.is-open { transform: none; opacity: 0; transition: opacity .15s ease, visibility 0s linear .15s; }
+    .hamburger-panel.is-open { opacity: 1; transition: opacity .15s ease, visibility 0s; }
+    .hamburger-item, .hamburger-panel.is-open .hamburger-item { transform: none; transition: none; opacity: 1; }
+    .hamburger-line { transition: none; }
+    .hamburger-arrow, .hamburger-item:hover .hamburger-arrow { transition: none; transform: none; }
+}
+
 </style>
 </head>
 
 <body>
 <script>try{if(localStorage.getItem("toolboxTheme")!=="dark")document.body.classList.add("light")}catch(e){document.body.classList.add("light")}</script>
-{{FLAG_SPRITE}}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<g id="flag-es"><rect width="24" height="16" fill="#AA151B"/><rect y="4" width="24" height="8" fill="#F1BF00"/></g>
+<g id="flag-fr"><rect width="24" height="16" fill="#ED2939"/><rect width="16" height="16" fill="#FFFFFF"/><rect width="8" height="16" fill="#002395"/></g>
+<clipPath id="flag-en-clip"><path d="M12,8 h12 v8 z v8 h-12 z h-12 v-8 z v-8 h12 z"/></clipPath>
+<g id="flag-en"><rect width="24" height="16" fill="#012169"/>
+<path d="M0,0 L24,16 M24,0 L0,16" stroke="#FFFFFF" stroke-width="2.6"/>
+<path d="M0,0 L24,16 M24,0 L0,16" stroke="#C8102E" stroke-width="1.5" clip-path="url(#flag-en-clip)"/>
+<path d="M12,0 V16 M0,8 H24" stroke="#FFFFFF" stroke-width="4.4"/>
+<path d="M12,0 V16 M0,8 H24" stroke="#C8102E" stroke-width="2.6"/></g>
+<g id="flag-ar"><rect width="24" height="16" fill="#006C35"/><text x="12" y="11" text-anchor="middle" fill="#FFFFFF" font-family="Arial" font-size="9" font-weight="bold">ﷲ</text></g>
+</defs>
+</svg>
 
 <!-- =========================================================
      NAVBAR
@@ -1957,42 +1875,40 @@ footer { margin-top: 0; padding: 44px 0 28px; text-align: left; border-top: 1px 
   <div class="wrap nav-inner">
     <div class="nav-left">
         <div class="hamburger-menu">
-            <button class="hamburger-btn" aria-expanded="false" aria-controls="hamburgerPanel" aria-label="Menú">
-                <span class="hamburger-lines">
-                    <span class="hamburger-line"></span>
-                    <span class="hamburger-line"></span>
-                    <span class="hamburger-line"></span>
-                </span>
+            <button type="button" class="hamburger-btn" aria-expanded="false" aria-controls="hamburgerPanel" aria-label="Menú">
+                <span class="hamburger-line"></span><span class="hamburger-line"></span><span class="hamburger-line"></span>
             </button>
-            <div class="hamburger-overlay" id="hamburgerOverlay" aria-hidden="true"></div>
-            <div class="hamburger-panel" id="hamburgerPanel" role="menu" aria-label="Menú principal">
-                <a href="{{HOME}}community.html" class="hamburger-item" role="menuitem">
-                    <svg class="hamburger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                    Community Tools
-                </a>
-            </div>
         </div>
-        <a class="logo" href="{{HOME}}" aria-label="TOOLBOX"><img class="logo-img" src="/favicon.png" alt="" width="30" height="30"><span>TOOLBOX</span></a>
+        <a class="logo" href="/" aria-label="TOOLBOX"><img class="logo-img" src="/favicon.png" alt="" width="30" height="30"><span>TOOLBOX</span></a>
         <div class="nav-links">
             <a href="#herramientas" class="nav-link keep">Herramientas</a>
-            <a href="/blog.html" class="nav-link" hreflang="es"><span>Blog</span>{{ES_TAG}}</a>
+            <a href="/blog.html" class="nav-link" hreflang="es">Blog</a>
             <a href="#planner" class="nav-link" onclick="abrir('planner');return false;">Planificador</a>
         </div>
     </div>
     <div class="nav-right">
         <button type="button" class="nav-search" id="navSearch" aria-label="Buscar herramientas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Buscar</span><kbd>Ctrl K</kbd></button>
         <button id="themeButton" class="theme" onclick="tema()" type="button" title="Cambiar tema" aria-label="Cambiar tema"></button>
-        {{LANG_SWITCH}}
+        <div class="lang-switch" id="langSwitch"><button type="button" class="lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="Idioma: Español" title="Idioma / Language / Langue"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><use href="#flag-es"/></svg><span>ES</span><span class="caret" aria-hidden="true">▾</span></button><ul class="lang-menu" id="langMenu" hidden><li><a href="/" hreflang="es" lang="es" data-lang="es" aria-current="true"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><use href="#flag-es"/></svg><span>Español</span><span class="check" aria-hidden="true">✓</span></a></li><li><a href="/en/" hreflang="en" lang="en" data-lang="en"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><use href="#flag-en"/></svg><span>English</span></a></li><li><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><use href="#flag-fr"/></svg><span>Français</span></a></li><li><a href="/ar/" hreflang="ar" lang="ar" data-lang="ar"><svg class="flag" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><use href="#flag-ar"/></svg><span>العربية</span></a></li></ul></div>
     </div>
   </div>
 </nav>
+
+<div class="hamburger-overlay" id="hamburgerOverlay" aria-hidden="true"></div>
+<div class="hamburger-panel" id="hamburgerPanel" role="navigation" aria-label="Menú principal">
+    <a href="/community.html" class="hamburger-item" style="--i:0">
+        <svg class="hamburger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="hamburger-label">Community Tools</span>
+        <svg class="hamburger-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+</div>
 
 <section class="hero">
   <div class="wrap">
     <p class="eyebrow"><span class="dot"></span>18 herramientas · gratis</p>
     <h1>Tu caja de<br><span class="u">herramientas</span> digital.</h1>
     <p>Estudiar, escribir, convertir archivos, editar imágenes y trabajar con inteligencia artificial. Todo en un mismo sitio, sin instalar nada.</p>
-    <div class="stats"><span><b>18</b>Herramientas</span><span><b>4</b>Idiomas</span><span><b>0 €</b>Sin coste</span></div>
+    <div class="stats"><span><b>18</b>herramientas</span><span><b>4</b>idiomas</span><span><b>0 €</b>sin coste</span></div>
     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="search" type="text" placeholder="Busca una herramienta: PDF, contraseñas, color..." oninput="buscar()" aria-label="Buscar herramientas" autocomplete="off"><kbd>Ctrl K</kbd></div>
   </div>
 </section>
@@ -2015,28 +1931,28 @@ footer { margin-top: 0; padding: 44px 0 28px; text-align: left; border-top: 1px 
             <h3>Humanizador de texto</h3>
             <p>Reescribe textos para que suenen más naturales y cercanos.</p>
             <span class="tool-tag">IA</span>
-            <button class="open" type="button" onclick="abrir('humanizador')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('humanizador')" aria-label="Abrir Humanizador de texto"><span class="sr-only">Abrir</span></button>
         </div>
         <div class="tool-card" data-category="ia" data-name="corrector texto ia ortografia gramatica">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg></div>
             <h3>Corrector de texto IA</h3>
             <p>Corrige y mejora tus textos con la inteligencia artificial de TOOLBOX.</p>
             <span class="tool-tag">IA</span>
-            <button class="open" type="button" onclick="abrir('corrector')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('corrector')" aria-label="Abrir Corrector de texto IA"><span class="sr-only">Abrir</span></button>
         </div>
         <div class="tool-card" data-category="ia" data-name="simplificador textos ia">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6H3M15 12H3M17 18H3"/></svg></div>
             <h3>Simplificador de textos</h3>
             <p>Convierte textos complicados en explicaciones fáciles de entender.</p>
             <span class="tool-tag">IA</span>
-            <button class="open" type="button" onclick="abrir('simplificador')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('simplificador')" aria-label="Abrir Simplificador de textos"><span class="sr-only">Abrir</span></button>
         </div>
         <div class="tool-card" data-category="ia" data-name="planificador inteligente ia semana tareas horario productividad organizador">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
             <h3>Planificador inteligente</h3>
             <p>Indica tus tareas y tu disponibilidad, y TOOLBOX organiza la semana.</p>
             <span class="tool-tag">IA</span>
-            <button class="open" type="button" onclick="abrir('planner')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('planner')" aria-label="Abrir Planificador inteligente"><span class="sr-only">Abrir</span></button>
         </div>
         </div>
     </section>
@@ -2049,56 +1965,56 @@ footer { margin-top: 0; padding: 44px 0 28px; text-align: left; border-top: 1px 
             <h3>Texto de imagen</h3>
             <p>Extrae el texto de una foto y conviértelo en texto copiable.</p>
             <span class="tool-tag">Imagen y PDF</span>
-            <button class="open" type="button" onclick="abrir('ocr')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('ocr')" aria-label="Abrir Texto de imagen"><span class="sr-only">Abrir</span></button>
         </div>
         <div class="tool-card" data-category="imagen" data-name="editor imagen fotos brillo contraste saturacion">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></div>
             <h3>Editor de imágenes</h3>
             <p>Ajusta brillo, contraste, saturación, rotación y filtros.</p>
             <span class="tool-tag">Imagen y PDF</span>
-            <button class="open" type="button" onclick="abrir('imageEditor')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('imageEditor')" aria-label="Abrir Editor de imágenes"><span class="sr-only">Abrir</span></button>
         </div>
         <div class="tool-card" data-category="imagen" data-name="png jpg convertir imagen conversor archivos">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg></div>
             <h3>PNG a JPG</h3>
             <p>Convierte imágenes directamente en tu navegador, sin subirlas.</p>
             <span class="tool-tag">Imagen y PDF</span>
-            <button class="open" type="button" onclick="abrir('pngjpg')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('pngjpg')" aria-label="Abrir PNG a JPG"><span class="sr-only">Abrir</span></button>
         </div>
         <div class="tool-card" data-category="pdf" data-name="unir pdf juntar combinar fusionar varios pdf en uno merge">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></div>
             <h3>Unir PDF</h3>
             <p>Combina varios PDF en uno solo y elige el orden de las páginas.</p>
             <span class="tool-tag">Imagen y PDF</span>
-            <button class="open" type="button" onclick="abrir('pdfMerge')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('pdfMerge')" aria-label="Abrir Unir PDF"><span class="sr-only">Abrir</span></button>
         </div>
         <div class="tool-card" data-category="pdf" data-name="dividir pdf separar partir cortar paginas split">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-6M12 8V2M4 12H2M10 12H8M16 12h-2M22 12h-2M15 19l-3-3-3 3M15 5l-3 3-3-3"/></svg></div>
             <h3>Dividir PDF</h3>
             <p>Separa un PDF en páginas sueltas, por rangos o cada N páginas.</p>
             <span class="tool-tag">Imagen y PDF</span>
-            <button class="open" type="button" onclick="abrir('pdfSplit')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('pdfSplit')" aria-label="Abrir Dividir PDF"><span class="sr-only">Abrir</span></button>
         </div>
         <div class="tool-card" data-category="pdf" data-name="comprimir pdf reducir peso tamaño archivo ligero compress">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg></div>
             <h3>Comprimir PDF</h3>
             <p>Reduce el peso de tu PDF para enviarlo o subirlo más fácil.</p>
             <span class="tool-tag">Imagen y PDF</span>
-            <button class="open" type="button" onclick="abrir('pdfCompress')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('pdfCompress')" aria-label="Abrir Comprimir PDF"><span class="sr-only">Abrir</span></button>
         </div>
         <div class="tool-card" data-category="pdf" data-name="imagenes a pdf fotos jpg png convertir crear pdf imagen">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg></div>
             <h3>Imágenes a PDF</h3>
             <p>Convierte fotos y capturas en un PDF ordenado y con el tamaño que quieras.</p>
             <span class="tool-tag">Imagen y PDF</span>
-            <button class="open" type="button" onclick="abrir('imgToPdf')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('imgToPdf')" aria-label="Abrir Imágenes a PDF"><span class="sr-only">Abrir</span></button>
         </div>
         <div class="tool-card" data-category="pdf" data-name="extraer paginas pdf sacar seleccionar eliminar paginas extract">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2v4a2 2 0 0 0 2 2h4M4 7V4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2h-4M2 15h10M9 18l3-3-3-3"/></svg></div>
             <h3>Extraer páginas de PDF</h3>
             <p>Saca solo las páginas que necesitas de un documento.</p>
             <span class="tool-tag">Imagen y PDF</span>
-            <button class="open" type="button" onclick="abrir('pdfExtract')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('pdfExtract')" aria-label="Abrir Extraer páginas de PDF"><span class="sr-only">Abrir</span></button>
         </div>
         </div>
     </section>
@@ -2111,42 +2027,42 @@ footer { margin-top: 0; padding: 44px 0 28px; text-align: left; border-top: 1px 
             <h3>Estilizador de texto</h3>
             <p>Convierte textos normales en estilos para perfiles y biografías.</p>
             <span class="tool-tag">Utilidades</span>
-            <button class="open" type="button" onclick="abrir('styler')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('styler')" aria-label="Abrir Estilizador de texto"><span class="sr-only">Abrir</span></button>
         </div>
         <div class="tool-card" data-category="utilidad" data-name="calculadora matematicas">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></div>
             <h3>Calculadora</h3>
             <p>Calculadora rápida para operaciones del día a día.</p>
             <span class="tool-tag">Utilidades</span>
-            <button class="open" type="button" onclick="abrir('calculator')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('calculator')" aria-label="Abrir Calculadora"><span class="sr-only">Abrir</span></button>
         </div>
         <div class="tool-card" data-category="utilidad" data-name="pomodoro temporizador estudio trabajo descanso productividad">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg></div>
             <h3>Temporizador Pomodoro</h3>
             <p>Sesiones de estudio o trabajo con descansos automáticos.</p>
             <span class="tool-tag">Utilidades</span>
-            <button class="open" type="button" onclick="abrir('pomodoro')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('pomodoro')" aria-label="Abrir Temporizador Pomodoro"><span class="sr-only">Abrir</span></button>
         </div>
         <div class="tool-card" data-category="utilidad" data-name="generador contraseñas password seguras">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
             <h3>Contraseñas seguras</h3>
             <p>Genera contraseñas aleatorias con la longitud y caracteres que quieras.</p>
             <span class="tool-tag">Utilidades</span>
-            <button class="open" type="button" onclick="abrir('password')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('password')" aria-label="Abrir Contraseñas seguras"><span class="sr-only">Abrir</span></button>
         </div>
         <div class="tool-card" data-category="utilidad" data-name="generador de contraseñas faciles">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
             <h3>Contraseñas memorables</h3>
             <p>Crea contraseñas fuertes pero fáciles de recordar.</p>
             <span class="tool-tag">Utilidades</span>
-            <button class="open" type="button" onclick="abrir('passwordMemorable')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('passwordMemorable')" aria-label="Abrir Contraseñas memorables"><span class="sr-only">Abrir</span></button>
         </div>
         <div class="tool-card" data-category="utilidad" data-name="colores hexadecimal color picker">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/></svg></div>
             <h3>Generador de colores</h3>
             <p>Crea colores y copia su código hexadecimal.</p>
             <span class="tool-tag">Utilidades</span>
-            <button class="open" type="button" onclick="abrir('color')" ><span class="sr-only">Abrir</span></button>
+            <button class="open" type="button" onclick="abrir('color')" aria-label="Abrir Generador de colores"><span class="sr-only">Abrir</span></button>
         </div>
         </div>
     </section>
@@ -3467,18 +3383,18 @@ También quiero dejar algo de tiempo libre esta semana."></textarea>
   <div class="wrap">
     <div class="footer-top">
       <div class="footer-brand">
-        <a class="logo" href="{{HOME}}" aria-label="TOOLBOX"><img class="logo-img" src="/favicon.png" alt="" width="30" height="30"><span>TOOLBOX</span></a>
+        <a class="logo" href="/" aria-label="TOOLBOX"><img class="logo-img" src="/favicon.png" alt="" width="30" height="30"><span>TOOLBOX</span></a>
         <p>Todas tus herramientas en un solo sitio. Sin coste, sin complicaciones.</p>
       </div>
       <div class="footer-cols">
         <div class="footer-col"><h4>Producto</h4><a href="#herramientas">Herramientas</a><a href="#planner" onclick="abrir('planner');return false;">Planificador</a><a href="/TOOLBOXAI">TOOLBOX AI</a></div>
-        <div class="footer-col"><h4>Recursos</h4><a href="/blog.html" hreflang="es"><span>Blog y tutoriales</span>{{ES_TAG}}</a><a href="/contacto.html" hreflang="es"><span>Contacto</span>{{ES_TAG}}</a><a href="{{HOME}}community.html">Community Tools</a></div>
-        <div class="footer-col"><h4>Legal</h4><a href="/privacidad.html" hreflang="es"><span>Privacidad</span>{{ES_TAG}}</a><a href="/terminos.html" hreflang="es"><span>Términos</span>{{ES_TAG}}</a><a href="/cookies.html" hreflang="es"><span>Cookies</span>{{ES_TAG}}</a></div>
+        <div class="footer-col"><h4>Recursos</h4><a href="/blog.html" hreflang="es">Blog y tutoriales</a><a href="/contacto.html" hreflang="es">Contacto</a><a href="/community.html">Community Tools</a></div>
+        <div class="footer-col"><h4>Legal</h4><a href="/privacidad.html" hreflang="es">Privacidad</a><a href="/terminos.html" hreflang="es">Términos</a><a href="/cookies.html" hreflang="es">Cookies</a></div>
       </div>
     </div>
     <div class="footer-bottom">
       <span>© 2026 TOOLBOX</span>
-      {{FOOTER_LANGS}}
+      <div class="footer-langs" aria-label="Idiomas / Languages / Langues"><a href="/" hreflang="es" lang="es" aria-current="true" title="Español">ES</a><a href="/en/" hreflang="en" lang="en" title="English">EN</a><a href="/fr/" hreflang="fr" lang="fr" title="Français">FR</a><a href="/ar/" hreflang="ar" lang="ar" title="العربية">AR</a></div>
     </div>
   </div>
 </footer>
@@ -3501,8 +3417,8 @@ También quiero dejar algo de tiempo libre esta semana."></textarea>
    IDIOMA (se genera una página por idioma)
 ========================================================= */
 
-const LANG = {{LANG_JSON}};
-const I18N = {{I18N_JSON}};
+const LANG = "es";
+const I18N = {"color_copied": "Color copiado.", "styler_empty": "Tu texto aparecerá aquí.", "text_copied": "Texto copiado.", "pw_select_one": "Selecciona al menos un tipo de carácter.", "pw_copied": "Contraseña copiada.", "img_load_first": "Primero carga una imagen.", "err_invalid_response": "El servidor no devolvió una respuesta válida.", "err_no_reply": "TOOLBOX AI no devolvió ninguna respuesta.", "err_connect": "Error conectando con TOOLBOX AI.", "corr_write_first": "Escribe un texto primero.", "corr_loading": "🤖 Mejorando...", "corr_analyzing": "TOOLBOX AI está analizando tu texto...", "corr_button": "✨ Mejorar con IA", "paste_first": "Pega un texto primero.", "simp_loading": "🧠 Simplificando...", "simp_working": "TOOLBOX AI está preparando una explicación sencilla...", "simp_button": "🧠 Hacerlo fácil", "pwm_complete": "⚠️ Completa las dos palabras y el número.", "pwm_copied": "✅ ¡Copiada!", "pwm_copy_failed": "No se pudo copiar automáticamente.", "words_suffix": " palabras", "hum_empty": "Aquí aparecerá el texto reescrito.", "copied_ok": "✅ Copiado", "hum_longer": "Pega un texto un poco más largo para obtener una reescritura útil.", "hum_style_simple": "Usa un español sencillo, directo y natural. Prioriza palabras habituales, frases claras y una lectura fácil. No rebajes la precisión ni elimines información.", "hum_style_pro": "Usa una redacción profesional y, cuando corresponda, académica. Debe ser precisa, clara y seria, pero sin sonar rígida, excesivamente formal o mecánica.", "hum_loading": "🧠 Reescribiendo...", "hum_analyzing": "Analizando el texto...", "hum_checking": "Revisando vocabulario, estructura, ritmo, repeticiones y claridad...", "hum_empty_ai": "La IA no devolvió un texto. Inténtalo de nuevo.", "hum_done": "✅ Texto reescrito. Revísalo antes de utilizarlo.", "hum_status_default": "Mantiene el significado y mejora claridad, ritmo, variedad y naturalidad.", "hum_copy_result": "📋 Copiar resultado", "hum_failed": "No se pudo completar la reescritura.", "hum_button": "✨ Humanizar texto", "pomo_focus": "Momento de estudiar / trabajar", "pomo_short": "Descanso corto", "pomo_long": "Descanso largo", "pomo_pause": "⏸️ Pausar", "pomo_start": "▶️ Empezar", "pomo_t_all": "🍅 ¡Has terminado las sesiones!", "pomo_m_all": "Puedes hacer tu descanso largo.", "pomo_t_session": "🍅 ¡Sesión terminada!", "pomo_m_session": "Puedes descansar unos minutos.", "pomo_t_break": "⏰ ¡Descanso terminado!", "pomo_m_break": "Toca volver a estudiar o trabajar.", "pomo_t_long": "🌿 ¡Descanso largo terminado!", "pomo_m_long": "Puedes ponerte a trabajar de nuevo.", "ocr_preparing": "Preparando reconocimiento...", "ocr_ok": "✅ Texto detectado correctamente.", "ocr_none": "No se ha encontrado texto en la imagen.", "ocr_fail": "❌ No se pudo reconocer el texto. Prueba con otra imagen.", "ocr_first": "Primero detecta algún texto.", "ocr_copied": "✅ Texto copiado.", "planner_same_monday": "Horario del lunes copiado al resto de la semana.", "planner_same_all": "Mismo horario aplicado a todos los días.", "planner_clear_confirm": "¿Quieres borrar las tareas y el plan generado?", "planner_bad_json": "La IA devolvió una respuesta que no se pudo convertir en un plan. Inténtalo de nuevo.", "planner_bad_days": "La IA no devolvió la estructura de días esperada.", "planner_write_first": "Escribe primero todo lo que tienes que hacer.", "planner_activate_day": "Activa al menos un día y define un horario disponible.", "planner_time_error": "La hora de inicio debe ser anterior a la hora de fin.", "planner_loading": "🤖 Organizando...", "planner_status_creating": "Creando un plan realista con tus tareas y horarios...", "planner_done": "✅ Semana organizada correctamente.", "planner_unknown": "Error desconocido.", "planner_button": "✨ Crear mi semana", "planner_rate_limit": "Groq está limitando temporalmente las peticiones. Espera unos segundos y vuelve a intentarlo. Esta versión ya no hace reintentos automáticos para no gastar más peticiones.", "planner_title_default": "Tu semana organizada", "planner_summary_default": "He distribuido tus tareas teniendo en cuenta el tiempo disponible y sus prioridades.", "planner_unavailable": "No disponible", "planner_undo": "↶ Deshacer", "planner_mark_done": "✓ Hecho", "planner_load_fail": "No se pudo cargar el plan guardado", "planner_fail": "No se pudo crear el plan.", "pomo_session": "Sesión {n} de {total}", "ocr_lang": "spa+eng", "day_mon": "Lunes", "day_mon_s": "Lun", "day_tue": "Martes", "day_tue_s": "Mar", "day_wed": "Miércoles", "day_wed_s": "Mié", "day_thu": "Jueves", "day_thu_s": "Jue", "day_fri": "Viernes", "day_fri_s": "Vie", "day_sat": "Sábado", "day_sat_s": "Sáb", "day_sun": "Domingo", "day_sun_s": "Dom", "planner_free_word": "libre", "planner_activate": "Activar", "planner_pending_one": "pendiente", "planner_pending_many": "pendientes", "planner_planned": "planificadas", "planner_free_day": "Día libre", "planner_free_time": "Tiempo libre", "prompt_corrector": "\nEres el corrector de textos de TOOLBOX.\n\nCorrige exclusivamente el texto proporcionado por el usuario.\n\nCorrige:\n- Ortografía\n- Tildes\n- Puntuación\n- Mayúsculas y minúsculas\n- Gramática\n- Concordancia\n- Tipografía\n- Errores de escritura\n\nREGLAS IMPORTANTES:\n\n1. Mantén exactamente el significado original.\n2. No añadas información nueva.\n3. No saludes al usuario.\n4. No expliques las correcciones.\n5. No pongas introducciones como \"Aquí tienes\".\n6. No pongas despedidas.\n7. No hagas comentarios.\n8. Devuelve ÚNICAMENTE el texto corregido.\n9. Conserva los párrafos y el formato del texto original cuando sea posible.\n\nTEXTO A CORREGIR:\n\n{input}\n        ", "prompt_simplifier": "\nEres el Simplificador de Textos de TOOLBOX.\n\nTu tarea es transformar el texto complicado del usuario\nen un texto mucho más fácil de entender.\n\nREGLAS IMPORTANTES:\n\n1. Explica el mismo contenido con palabras sencillas.\n2. Mantén TODA la información importante.\n3. No inventes información.\n4. No cambies el significado.\n5. Sustituye palabras difíciles por palabras fáciles.\n6. Divide las frases demasiado largas.\n7. Si hay conceptos complicados, explícalos de forma sencilla.\n8. Puedes utilizar ejemplos cotidianos cuando ayuden a entender el concepto.\n9. NO saludes al usuario.\n10. NO digas \"Aquí tienes\".\n11. NO expliques lo que has cambiado.\n12. NO hagas comentarios al final.\n13. Devuelve ÚNICAMENTE el texto simplificado.\n14. Mantén los párrafos y la estructura cuando sea posible.\n\nTEXTO A SIMPLIFICAR:\n\n\n{input}\n        ", "prompt_humanizer": "\nReescribe el texto con total libertad de redacción. No quiero una simple sustitución de palabras:\nquiero que construyas una versión nueva, natural y coherente del texto.\n\nDICCIONARIO DE ESTILO NATURAL:\n\nEvita abusar de:\n- \"En primer lugar\"\n- \"En segundo lugar\"\n- \"Por otro lado\"\n- \"Asimismo\"\n- \"Cabe destacar que\"\n- \"Es importante señalar que\"\n- \"En este sentido\"\n- \"Por consiguiente\"\n- \"De este modo\"\n- \"En conclusión\"\n- \"En definitiva\"\n- \"A modo de conclusión\"\n- \"Resulta fundamental\"\n- \"Es necesario destacar\"\n- \"No cabe duda de que\"\n- \"En la actualidad\"\n- \"A lo largo de la historia\"\n- \"Como se ha mencionado anteriormente\"\n- \"Por último\"\n\nNo están prohibidas. Úsalas únicamente cuando realmente encajen.\n\nPREFERENCIAS DE VOCABULARIO:\n\nEn lugar de buscar constantemente palabras más sofisticadas:\n- \"utilizar\" → \"usar\" cuando el contexto lo permita\n- \"realizar\" → \"hacer\" cuando sea natural\n- \"efectuar\" → \"hacer\" o \"llevar a cabo\"\n- \"adquirir\" → \"obtener\" o \"conseguir\" según el contexto\n- \"posteriormente\" → \"después\"\n- \"previamente\" → \"antes\"\n- \"numerosos\" → \"muchos\" cuando no se necesite formalidad\n- \"aproximadamente\" → \"más o menos\" solo en contextos informales\n- \"debido a que\" → \"porque\" cuando no cambie el tono\n- \"con el objetivo de\" → \"para\" cuando sea suficiente\n- \"en relación con\" → \"sobre\" o \"respecto a\" cuando suene mejor\n- \"llevar a cabo\" → \"hacer\" cuando no sea necesario mantener un registro formal\n\nIMPORTANTE:\nNo hagas estas sustituciones automáticamente. Son ejemplos de preferencias, no reglas.\nSi la palabra original es la mejor opción, mantenla.\n\nREGLAS DE ESCRITURA:\n\n1. Reescribe las frases desde cero cuando sea necesario.\n2. No conserves la estructura del original por obligación.\n3. Puedes cambiar el orden de las ideas dentro de una explicación si mejora la lectura.\n4. Puedes fusionar frases.\n5. Puedes dividir frases demasiado largas.\n6. Puedes cambiar completamente los conectores.\n7. Puedes eliminar repeticiones.\n8. Puedes conservar repeticiones cuando sean naturales o necesarias.\n9. No intentes utilizar un sinónimo diferente cada vez que aparece una palabra.\n10. No hagas que todas las frases tengan la misma longitud.\n11. No hagas que todos los párrafos tengan exactamente la misma estructura.\n12. No empieces todas las frases de forma parecida.\n13. No fuerces conectores entre todas las ideas.\n14. Deja que algunas ideas estén directamente relacionadas sin añadir un conector artificial.\n15. Evita frases excesivamente perfectas, genéricas o de plantilla.\n16. No añadas relleno.\n17. No añadas información nueva.\n18. No cambies datos, cifras, nombres o conceptos.\n19. Mantén el significado original.\n20. Mantén el idioma original.\n\nLIBERTAD:\n\nTienes permiso para cambiar prácticamente toda la forma del texto:\nvocabulario, sintaxis, orden de las frases, longitud de las frases,\nconectores, estructura de los párrafos y manera de explicar las ideas.\n\nLo único que debes conservar es la información y el significado.\n\nEl resultado debe funcionar como un texto independiente.\nNo debe parecer una versión palabra-por-palabra del original.\n\nTIPO DE TEXTO:\n{estilo}\n\n--- TEXTO ORIGINAL ---\n{input}\n--- FIN DEL TEXTO ORIGINAL ---\n\nDevuelve únicamente la nueva versión del texto.\n", "prompt_planner": "Planifica mi semana. No uses Pomodoros.\n\nTAREAS:\n{tasks}\n\nHORARIOS:\n{availability}\n\nREGLAS:\n- Respeta exactamente los horarios.\n- Prioriza fechas límite y exámenes cercanos.\n- Respeta las duraciones indicadas; si falta duración, estima una razonable.\n- Divide tareas largas si hace falta.\n- No llenes todo: deja tiempo libre.\n- No solapes bloques.\n- Si no cabe todo, programa primero lo prioritario y manda el resto a pending.\n- Usa bloques normales como 16:00-17:30.\n- Devuelve SOLO JSON válido, sin Markdown.\n\nFORMATO:\n{\"title\":\"Semana organizada\",\"summary\":\"breve\",\"days\":[{\"day\":\"Lunes\",\"blocks\":[{\"task\":\"Matemáticas\",\"start\":\"16:00\",\"end\":\"17:30\",\"priority\":\"alta\",\"deadline\":\"viernes\",\"note\":\"\"}]},{\"day\":\"Martes\",\"blocks\":[]},{\"day\":\"Miércoles\",\"blocks\":[]},{\"day\":\"Jueves\",\"blocks\":[]},{\"day\":\"Viernes\",\"blocks\":[]},{\"day\":\"Sábado\",\"blocks\":[]},{\"day\":\"Domingo\",\"blocks\":[]}],\"insights\":[],\"pending\":[]}", "fav_add": "Añadir a favoritas", "fav_remove": "Quitar de favoritas", "pdf_err_lib": "No se pudo cargar el motor de PDF. Comprueba tu conexión a internet e inténtalo de nuevo.", "pdf_err_encrypted": "«{name}» está protegido con contraseña y no se puede procesar.", "pdf_err_invalid": "«{name}» no es un PDF válido o está dañado.", "pdf_err_type": "«{name}» no es un archivo compatible.", "pdf_err_big": "«{name}» es demasiado grande (máximo 200 MB).", "pdf_err_image": "No se pudo leer la imagen «{name}».", "pdf_page_one": "{n} página", "pdf_pages_many": "{n} páginas", "pdf_remove": "Quitar", "pdf_up": "Subir", "pdf_down": "Bajar", "pdf_need_two": "Añade al menos dos PDF para unirlos.", "pdf_need_one": "Añade primero un archivo.", "pdf_processing": "Procesando {i} de {n}…", "pdf_reading": "Leyendo archivo…", "pdf_saving": "Guardando…", "pdf_done_merge": "✅ PDF unido correctamente.", "pdf_done_split": "✅ PDF dividido en {n} archivos.", "pdf_done_extract": "✅ Páginas extraídas correctamente.", "pdf_done_images": "✅ PDF creado correctamente.", "pdf_done_compress": "✅ PDF comprimido: de {from} a {to} ({pct}% menos).", "pdf_compress_bigger": "El resultado no es más pequeño que el original ({from} → {to}). Este PDF ya está bastante optimizado.", "pdf_compress_none": "Este PDF ya está optimizado: la compresión ligera apenas lo reduce ({from} → {to}). Prueba la compresión fuerte si no necesitas seleccionar el texto.", "pdf_compress_note": "Ten en cuenta que el texto de este PDF ya no se puede seleccionar.", "pdf_download_pdf": "💾 Descargar PDF", "pdf_download_zip": "💾 Descargar ZIP", "pdf_ranges_empty": "Escribe las páginas que quieres (por ejemplo: 1-3, 5).", "pdf_range_invalid": "No entiendo «{token}». Usa números y rangos, como 1-3, 5.", "pdf_range_out": "La página {n} no existe: el PDF tiene {total}.", "pdf_range_order": "El rango «{token}» está al revés. Escríbelo de menor a mayor.", "pdf_split_n_invalid": "Indica un número de páginas válido (1 o más).", "pdf_split_ranges_empty": "Escribe los rangos (por ejemplo: 1-3; 4-6; 7).", "pdf_unknown": "Ha ocurrido un error inesperado. Inténtalo de nuevo.", "Comunidad Tools": "Comunidad Tools", "TOOLBOX AI": "TOOLBOX AI", "Menú": "Menú", "Community Tools": "Comunidad Tools", "Explora herramientas de la comunidad": "Explora herramientas de la comunidad", "Buscar herramientas...": "Buscar herramientas...", "Todas las etiquetas": "Todas las etiquetas", "Subir herramienta": "Subir herramienta", "Vista previa": "Vista previa", "Código": "Código", "Guardar": "Guardar", "Hacer fork": "Hacer fork", "Ver herramienta": "Ver herramienta", "Sin herramientas": "Sin herramientas", "Cargando...": "Cargando...", "Error al cargar": "Error al cargar", "Subir herramienta a Community Tools": "Subir herramienta a Community Tools", "Nombre de la herramienta": "Nombre de la herramienta", "Tu nombre": "Tu nombre", "Descripción": "Descripción", "Etiquetas (separadas por comas)": "Etiquetas (separadas por comas)", "Código HTML/JS": "Código HTML/JS", "Vista previa en vivo": "Vista previa en vivo", "Cancelar": "Cancelar", "Subir y revisar": "Subir y revisar", "Revisando con IA...": "Revisando con IA...", "Herramienta subida. En revisión.": "Herramienta subida. En revisión.", "Error al subir": "Error al subir", "Límite de subidas alcanzado": "Límite de subidas alcanzado", "Inténtalo más tarde": "Inténtalo más tarde", "Inténtalo mañana": "Inténtalo mañana", "Rellena todos los campos": "Rellena todos los campos", "La herramienta ya existe": "La herramienta ya existe", "Saltar al contenido": "Saltar al contenido", "Principal": "Principal", "Comunidad": "Comunidad", "Herramientas": "Herramientas", "Cambiar tema": "Cambiar tema", "Comunidad TOOLBOX": "Comunidad TOOLBOX", "Buscar": "Buscar", "Filtrar por categoría": "Filtrar por categoría", "Todas": "Todas", "Herramientas de la comunidad": "Herramientas de la comunidad", "Paginación": "Paginación", "No hay herramientas aún. ¡Sé el primero en subir una!": "No hay herramientas aún. ¡Sé el primero en subir una!", "Sin descripción": "Sin descripción", "Probar": "Probar", "Cerrar": "Cerrar", "Cerrar preview": "Cerrar preview", "Vista previa de la herramienta": "Vista previa de la herramienta", "Guardar en mi TOOLBOX": "Guardar en mi TOOLBOX", "Fork / Editar": "Fork / Editar", "Error cargando preview": "Error cargando preview", "Error copiando al portapapeles": "Error copiando al portapapeles", "Código copiado al portapapeles. Abre TOOLBOX AI para editar.": "Código copiado al portapapeles. Abre TOOLBOX AI para editar.", "Guardado en tu TOOLBOX": "Guardado en tu TOOLBOX", "Blog / Tutoriales": "Blog / Tutoriales", "← Volver a TOOLBOX": "← Volver a TOOLBOX", "community_title": "🌐 Comunidad TOOLBOX", "community_footer": "TOOLBOX Comunidad — Herramientas creadas por usuarios, revisadas por IA.", "search_aria": "Buscar herramientas", "blog_tutorials": "Blog / Tutoriales", "search": "Buscar", "search_placeholder": "Buscar herramientas...", "toggle_theme": "Cambiar tema", "cancel": "Cancelar", "loading": "Cargando...", "close": "Cerrar", "close_preview": "Cerrar preview", "community_tools": "Comunidad Tools", "community": "Comunidad", "community_toolbox": "Comunidad TOOLBOX", "code": "Código", "code_html_js": "Código HTML/JS", "code_copied": "Código copiado al portapapeles. Abre TOOLBOX AI para editar.", "description": "Descripción", "error_loading": "Error al cargar", "error_upload": "Error al subir", "error_preview": "Error cargando preview", "error_copy": "Error copiando al portapapeles", "tags_placeholder": "Etiquetas (separadas por comas)", "explore_tools": "Explora herramientas de la comunidad", "filter_label": "Filtrar por categoría", "fork_edit": "Fork / Editar", "saved_toolbox": "Guardado en tu TOOLBOX", "save": "Guardar", "save_toolbox": "Guardar en mi TOOLBOX", "make_fork": "Hacer fork", "tool_under_review": "Herramienta subida. En revisión.", "tools": "Herramientas", "tools_community": "Herramientas de la comunidad", "try_tomorrow": "Inténtalo mañana", "try_later": "Inténtalo más tarde", "tool_exists": "La herramienta ya existe", "limit_reached": "Límite de subidas alcanzado", "menu": "Menú", "empty_state": "No hay herramientas aún. ¡Sé el primero en subir una!", "tool_name": "Nombre de la herramienta", "pagination": "Paginación", "main": "Principal", "preview": "Probar", "fill_fields": "Rellena todos los campos", "reviewing_ai": "Revisando con IA...", "skip_content": "Saltar al contenido", "no_description": "Sin descripción", "no_tools": "Sin herramientas", "upload_tool": "Subir herramienta", "upload_tool_community": "Subir herramienta a Community Tools", "upload_review": "Subir y revisar", "toolbox_ai": "TOOLBOX AI", "all_tags": "Todas", "all_tags_full": "Todas las etiquetas", "your_name": "Tu nombre", "view_tool": "Ver herramienta", "preview_short": "Vista previa", "preview_tool": "Vista previa de la herramienta", "live_preview": "Vista previa en vivo", "back_toolbox": "← Volver a TOOLBOX", "register": "Registrarse", "login": "Iniciar sesión", "logout": "Cerrar sesión", "email": "Email", "password": "Contraseña", "name": "Nombre", "confirm_password": "Confirmar contraseña", "register_title": "Crear cuenta", "login_title": "Iniciar sesión", "my_tools": "Mis herramientas", "my_tools_empty": "Aún no has subido ninguna herramienta.", "edit_tool": "Editar", "delete_tool": "Eliminar", "delete_confirm": "¿Seguro que quieres eliminar esta herramienta?", "auth_required_upload": "Inicia sesión para subir herramientas.", "auth_required_dashboard": "Inicia sesión para ver tus herramientas.", "password_min": "Mínimo 8 caracteres", "email_invalid": "Email inválido", "user_exists": "El email ya está registrado", "invalid_credentials": "Credenciales inválidas", "logged_out": "Sesión cerrada correctamente"};
 
 function t(key, vars) {
     let text = (I18N[key] !== undefined) ? I18N[key] : key;
@@ -3592,48 +3508,37 @@ function initHamburgerMenu() {
     const overlay = document.getElementById("hamburgerOverlay");
     if (!btn || !panel || !overlay) return;
 
-    function closePanel() {
+    const isOpen = () => panel.classList.contains("is-open");
+
+    function closePanel(returnFocus) {
+        if (!isOpen()) return;
         btn.setAttribute("aria-expanded", "false");
-        panel.classList.remove("open");
-        overlay.classList.remove("open");
-        overlay.setAttribute("aria-hidden", "true");
+        panel.classList.remove("is-open");
+        overlay.classList.remove("is-open");
         document.body.style.overflow = "";
+        document.body.style.paddingRight = "";
+        if (returnFocus) btn.focus();
     }
 
     function openPanel() {
         btn.setAttribute("aria-expanded", "true");
-        panel.classList.add("open");
-        overlay.classList.add("open");
-        overlay.setAttribute("aria-hidden", "false");
+        panel.classList.add("is-open");
+        overlay.classList.add("is-open");
+        const sb = window.innerWidth - document.documentElement.clientWidth;
         document.body.style.overflow = "hidden";
+        if (sb > 0) document.body.style.paddingRight = sb + "px";
+        const first = panel.querySelector("a");
+        if (first) setTimeout(() => { if (isOpen()) first.focus({ preventScroll: true }); }, 60);
     }
 
-    function togglePanel() {
-        const expanded = btn.getAttribute("aria-expanded") === "true";
-        if (expanded) {
-            closePanel();
-        } else {
-            openPanel();
-        }
-    }
-
-    btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        togglePanel();
-    });
-
-    overlay.addEventListener("click", closePanel);
+    btn.addEventListener("click", () => (isOpen() ? closePanel(false) : openPanel()));
+    overlay.addEventListener("click", () => closePanel(false));
+    panel.querySelectorAll("a").forEach(a => a.addEventListener("click", () => closePanel(false)));
 
     document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && panel.classList.contains("open")) {
-            closePanel();
-            btn.focus();
-        }
+        if (e.key === "Escape" && isOpen()) closePanel(true);
     });
-
-    panel.querySelectorAll("a").forEach(a => {
-        a.addEventListener("click", closePanel);
-    });
+    window.addEventListener("pageshow", () => closePanel(false));
 }
 
 
@@ -7397,6 +7302,5 @@ syncThemeButton();
 openToolFromHash();
 </script>
 
-<script>window.addEventListener("load",function(){if(location.hash==="#planner"&&typeof abrir==="function")abrir("planner")})</script>
 </body>
 </html>
