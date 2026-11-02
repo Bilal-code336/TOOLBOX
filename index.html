@@ -117,187 +117,6 @@ button:disabled {
 }
 
 /* =========================================================
-   HAMBURGER MENU — LEFT SIDE, SIDEBAR
-========================================================= */
-
-.hamburger-menu {
-    position: relative;
-    z-index: 6001;
-}
-
-.hamburger-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border: none;
-    background: transparent;
-    color: var(--text);
-    padding: 0;
-    border-radius: 10px;
-    transition: color .2s, background .2s;
-}
-
-.hamburger-btn:hover {
-    color: var(--purple2);
-    background: rgba(200,95,60,.1);
-}
-
-.hamburger-btn:focus-visible {
-    outline: 2px solid var(--purple3);
-    outline-offset: 2px;
-}
-
-.hamburger-lines {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    width: 22px;
-    height: 16px;
-    justify-content: center;
-}
-
-.hamburger-line {
-    display: block;
-    width: 100%;
-    height: 2.5px;
-    border-radius: 2px;
-    background: var(--text);
-    transition: transform .3s cubic-bezier(.4,0,.2,1), opacity .3s cubic-bezier(.4,0,.2,1);
-    transform-origin: center;
-}
-
-.hamburger-btn[aria-expanded="true"] .hamburger-line:nth-child(1) {
-    transform: translateY(6.75px) rotate(45deg);
-}
-
-.hamburger-btn[aria-expanded="true"] .hamburger-line:nth-child(2) {
-    opacity: 0;
-}
-
-.hamburger-btn[aria-expanded="true"] .hamburger-line:nth-child(3) {
-    transform: translateY(-6.75px) rotate(-45deg);
-}
-
-/* Sidebar panel - slides from left */
-.hamburger-panel {
-    position: fixed;
-    left: -320px;
-    top: 0;
-    bottom: 0;
-    z-index: 6000;
-    width: 300px;
-    max-width: 85vw;
-    padding: 80px 24px 24px;
-    border-right: 1px solid var(--border2);
-    background: var(--panel);
-    box-shadow: 24px 0 48px rgba(0,0,0,.35);
-    transform: translateX(0);
-    transition: left .4s cubic-bezier(.2,.8,.2,1);
-    overflow-y: auto;
-}
-
-.hamburger-panel.open {
-    left: 0;
-}
-
-/* Overlay backdrop */
-.hamburger-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 5999;
-    background: rgba(0,0,0,.5);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity .3s ease, visibility .3s ease;
-}
-
-.hamburger-overlay.open {
-    opacity: 1;
-    visibility: visible;
-}
-
-.hamburger-item {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 16px 16px;
-    border-radius: 12px;
-    color: var(--text);
-    text-decoration: none;
-    font-size: 16px;
-    font-weight: 600;
-    transition: background .15s, color .15s, transform .15s;
-}
-
-.hamburger-item:hover,
-.hamburger-item:focus-visible {
-    background: var(--button);
-    color: var(--purple3);
-    transform: translateX(4px);
-}
-
-.hamburger-icon {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-    color: var(--muted);
-    transition: color .15s, transform .15s;
-}
-
-.hamburger-item:hover .hamburger-icon {
-    color: var(--purple3);
-    transform: scale(1.1);
-}
-
-.hamburger-divider {
-    border: none;
-    border-top: 1px solid var(--border);
-    margin: 12px 4px;
-}
-
-/* Nav layout adjustment for left hamburger */
-.nav-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-/* Mobile: ensure hamburger is first in nav-left */
-@media (max-width: 768px) {
-    .nav-left {
-        gap: 12px;
-    }
-    .hamburger-btn {
-        width: 40px;
-        height: 40px;
-    }
-    .hamburger-lines {
-        width: 20px;
-        height: 14px;
-        gap: 4px;
-    }
-    .hamburger-line {
-        height: 2px;
-    }
-    .hamburger-panel {
-        width: 280px;
-        padding: 72px 20px 20px;
-    }
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-    .hamburger-line,
-    .hamburger-panel,
-    .hamburger-overlay,
-    .hamburger-item {
-        transition: none !important;
-    }
-}
-
-/* =========================================================
    PANELES
 ========================================================= */
 
@@ -1827,7 +1646,6 @@ nav {
 }
 .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .nav-left { display: flex; align-items: center; gap: 0; }
-.hamburger-menu { display: none; }
 .logo { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: .14em; }
 .logo-img { width: 30px; height: 30px; border-radius: 8px; background: #08050f; object-fit: contain; display: block; }
 .nav-links { display: flex; align-items: center; gap: 28px; margin-left: 46px; }
@@ -1943,6 +1761,91 @@ footer { margin-top: 0; padding: 44px 0 28px; text-align: left; border-top: 1px 
 }
 @media (max-width: 560px) { .tools-grid { grid-template-columns: 1fr; } .nav-links { display: none; } }
 
+/* =========================================================
+   MENÚ LATERAL (hamburguesa) — acceso a Community Tools
+   Panel y fondo viven DEBAJO de la barra (z-index < nav), así el
+   botón sigue visible y se transforma en X mientras el panel está abierto.
+========================================================= */
+.hamburger-btn {
+    position: absolute; left: 20px; top: 50%; translate: 0 -50%;
+    width: 34px; height: 34px; padding: 0;
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink);
+    transition: border-color .15s;
+}
+.hamburger-btn:hover { border-color: var(--line-strong); }
+.hamburger-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.hamburger-line {
+    display: block; width: 15px; height: 2px; border-radius: 1px; background: currentColor;
+    transition: transform .3s cubic-bezier(.16,1,.3,1), opacity .15s ease;
+}
+.hamburger-btn[aria-expanded="true"] .hamburger-line:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+.hamburger-btn[aria-expanded="true"] .hamburger-line:nth-child(2) { opacity: 0; transform: scaleX(.2); }
+.hamburger-btn[aria-expanded="true"] .hamburger-line:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+
+/* Debajo de 1240px no cabe en la esquina sin tocar el contenido: pasa a ir antes del logo */
+@media (max-width: 1239px) {
+    .hamburger-btn { position: static; translate: none; margin-right: 12px; flex: none; }
+}
+
+.hamburger-overlay {
+    position: fixed; top: 63px; right: 0; bottom: 0; left: 0; z-index: 4990;
+    background: rgba(10,12,11,.5);
+    opacity: 0; visibility: hidden;
+    transition: opacity .2s ease, visibility 0s linear .2s;
+}
+.hamburger-overlay.is-open { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s; }
+
+.hamburger-panel {
+    position: fixed; top: 63px; bottom: 0; left: 0; z-index: 4995;
+    width: min(300px, 86vw); padding: 16px 14px;
+    background: var(--card); border-right: 1px solid var(--line);
+    box-shadow: 14px 0 40px rgba(10,12,11,.16);
+    overflow-y: auto; overscroll-behavior: contain;
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform .2s cubic-bezier(.4,0,1,1), visibility 0s linear .2s;
+}
+.hamburger-panel.is-open {
+    transform: none; visibility: visible;
+    transition: transform .42s cubic-bezier(.16,1,.3,1), visibility 0s;
+}
+
+.hamburger-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 10px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+    color: var(--ink); text-decoration: none;
+    font-family: var(--font-display); font-size: 15px; font-weight: 700; letter-spacing: -.01em;
+    opacity: 0; transform: translateX(-10px);
+    transition: opacity .12s ease, transform .12s ease, border-color .15s, background-color .15s;
+}
+.hamburger-panel.is-open .hamburger-item {
+    opacity: 1; transform: none;
+    transition: opacity .3s ease calc(90ms + var(--i, 0) * 45ms), transform .42s cubic-bezier(.16,1,.3,1) calc(90ms + var(--i, 0) * 45ms), border-color .15s, background-color .15s;
+}
+.hamburger-item:hover { border-color: var(--line-strong); background: var(--icon-bg); }
+.hamburger-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.hamburger-icon {
+    width: 36px; height: 36px; flex: none; padding: 8px; box-sizing: border-box;
+    background: var(--icon-bg); border: 1px solid var(--line); border-radius: 9px; color: var(--ink);
+    fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.hamburger-label { flex: 1; min-width: 0; }
+.hamburger-arrow {
+    width: 16px; height: 16px; flex: none; color: var(--muted);
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    transition: transform .2s cubic-bezier(.16,1,.3,1), color .15s;
+}
+.hamburger-item:hover .hamburger-arrow { transform: translateX(3px); color: var(--ink); }
+
+/* Movimiento reducido: sin desplazamientos, solo fundidos; el estado sigue siendo legible */
+@media (prefers-reduced-motion: reduce) {
+    .hamburger-panel, .hamburger-panel.is-open { transform: none; opacity: 0; transition: opacity .15s ease, visibility 0s linear .15s; }
+    .hamburger-panel.is-open { opacity: 1; transition: opacity .15s ease, visibility 0s; }
+    .hamburger-item, .hamburger-panel.is-open .hamburger-item { transform: none; transition: none; opacity: 1; }
+    .hamburger-line { transition: none; }
+    .hamburger-arrow, .hamburger-item:hover .hamburger-arrow { transition: none; transform: none; }
+}
+
 </style>
 </head>
 
@@ -1972,20 +1875,9 @@ footer { margin-top: 0; padding: 44px 0 28px; text-align: left; border-top: 1px 
   <div class="wrap nav-inner">
     <div class="nav-left">
         <div class="hamburger-menu">
-            <button class="hamburger-btn" aria-expanded="false" aria-controls="hamburgerPanel" aria-label="Menú">
-                <span class="hamburger-lines">
-                    <span class="hamburger-line"></span>
-                    <span class="hamburger-line"></span>
-                    <span class="hamburger-line"></span>
-                </span>
+            <button type="button" class="hamburger-btn" aria-expanded="false" aria-controls="hamburgerPanel" aria-label="Menú">
+                <span class="hamburger-line"></span><span class="hamburger-line"></span><span class="hamburger-line"></span>
             </button>
-            <div class="hamburger-overlay" id="hamburgerOverlay" aria-hidden="true"></div>
-            <div class="hamburger-panel" id="hamburgerPanel" role="menu" aria-label="Menú principal">
-                <a href="/community.html" class="hamburger-item" role="menuitem">
-                    <svg class="hamburger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                    Community Tools
-                </a>
-            </div>
         </div>
         <a class="logo" href="/" aria-label="TOOLBOX"><img class="logo-img" src="/favicon.png" alt="" width="30" height="30"><span>TOOLBOX</span></a>
         <div class="nav-links">
@@ -2001,6 +1893,15 @@ footer { margin-top: 0; padding: 44px 0 28px; text-align: left; border-top: 1px 
     </div>
   </div>
 </nav>
+
+<div class="hamburger-overlay" id="hamburgerOverlay" aria-hidden="true"></div>
+<div class="hamburger-panel" id="hamburgerPanel" role="navigation" aria-label="Menú principal">
+    <a href="/community.html" class="hamburger-item" style="--i:0">
+        <svg class="hamburger-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="hamburger-label">Community Tools</span>
+        <svg class="hamburger-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+</div>
 
 <section class="hero">
   <div class="wrap">
@@ -3607,48 +3508,37 @@ function initHamburgerMenu() {
     const overlay = document.getElementById("hamburgerOverlay");
     if (!btn || !panel || !overlay) return;
 
-    function closePanel() {
+    const isOpen = () => panel.classList.contains("is-open");
+
+    function closePanel(returnFocus) {
+        if (!isOpen()) return;
         btn.setAttribute("aria-expanded", "false");
-        panel.classList.remove("open");
-        overlay.classList.remove("open");
-        overlay.setAttribute("aria-hidden", "true");
+        panel.classList.remove("is-open");
+        overlay.classList.remove("is-open");
         document.body.style.overflow = "";
+        document.body.style.paddingRight = "";
+        if (returnFocus) btn.focus();
     }
 
     function openPanel() {
         btn.setAttribute("aria-expanded", "true");
-        panel.classList.add("open");
-        overlay.classList.add("open");
-        overlay.setAttribute("aria-hidden", "false");
+        panel.classList.add("is-open");
+        overlay.classList.add("is-open");
+        const sb = window.innerWidth - document.documentElement.clientWidth;
         document.body.style.overflow = "hidden";
+        if (sb > 0) document.body.style.paddingRight = sb + "px";
+        const first = panel.querySelector("a");
+        if (first) setTimeout(() => { if (isOpen()) first.focus({ preventScroll: true }); }, 60);
     }
 
-    function togglePanel() {
-        const expanded = btn.getAttribute("aria-expanded") === "true";
-        if (expanded) {
-            closePanel();
-        } else {
-            openPanel();
-        }
-    }
-
-    btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        togglePanel();
-    });
-
-    overlay.addEventListener("click", closePanel);
+    btn.addEventListener("click", () => (isOpen() ? closePanel(false) : openPanel()));
+    overlay.addEventListener("click", () => closePanel(false));
+    panel.querySelectorAll("a").forEach(a => a.addEventListener("click", () => closePanel(false)));
 
     document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && panel.classList.contains("open")) {
-            closePanel();
-            btn.focus();
-        }
+        if (e.key === "Escape" && isOpen()) closePanel(true);
     });
-
-    panel.querySelectorAll("a").forEach(a => {
-        a.addEventListener("click", closePanel);
-    });
+    window.addEventListener("pageshow", () => closePanel(false));
 }
 
 
