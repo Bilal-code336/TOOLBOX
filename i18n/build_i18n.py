@@ -270,7 +270,7 @@ for code, cfg in LANGS.items():
     # 3) marcadores
     doc = (doc.replace('{{FLAG_SPRITE}}', FLAG_SPRITE)
               .replace('{{LANG_SWITCH}}', switch_html(code))
-              .replace('{{FOOTER_LANGS}}', footer_langs(code))
+              .replace('{{FOOTER_LANGS}}', footer_langs(code, chips=True))
               .replace('{{ALTERNATES}}', alternates())
               .replace('{{HOME}}', cfg['path'])
               .replace('{{CANONICAL}}', BASE + cfg['path'] + 'community.html')
