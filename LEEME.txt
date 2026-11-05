@@ -1,0 +1,22 @@
+LOGIN DE COMMUNITY TOOLS  (login_comunidad_v1)
+
+ARCHIVOS (sustituyen a los tuyos, misma ruta):
+  auth.py                  -> raíz del proyecto
+  TOOLBOXMOTOR.py          -> raíz del proyecto
+  community.html           -> donde tengas community.html (si se genera desde i18n/community.tpl.html, aplica el cambio ahí)
+  admin.html               -> junto a community.html (panel solo para ti)
+  community/storage.py     -> carpeta community/
+
+VARIABLES DE ENTORNO EN RENDER
+  ADMIN_KEY          clave larga (mín. 16 caracteres) para entrar en /admin.html. Sin ella el panel está desactivado.
+  GOOGLE_CLIENT_ID   (opcional) activa el botón de Google. Sin ella solo hay email + contraseña.
+  REGISTRATION_OPEN  (opcional) pon 0 para cerrar los registros nuevos.
+  AUTH_DATA_DIR y COMMUNITY_DATA_DIR  -> rutas dentro de un DISCO PERSISTENTE de Render.
+      Sin esto, cuentas y herramientas se borran en cada despliegue.
+
+GOOGLE (cuando quieras activarlo)
+  Google Cloud Console > APIs y servicios > Credenciales > ID de cliente de OAuth > Aplicación web.
+  Orígenes de JavaScript autorizados: https://toolbox-zci6.onrender.com
+  Copia el ID de cliente en GOOGLE_CLIENT_ID. No hace falta secreto de cliente.
+
+DEPENDENCIAS: requests (ya la usas) y, recomendado, bcrypt en requirements.txt.

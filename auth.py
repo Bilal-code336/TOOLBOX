@@ -1,27 +1,47 @@
+"""Cuentas de Community Tools: email + contraseña, Google y control de cuentas por el administrador.
+
+Los datos viven en TUS archivos (users.json / sessions.json), no en un servicio externo:
+tú decides quién entra, quién está suspendido y quién se borra.
+"""
 import os
+import re
 import json
 import uuid
 import time
 import hashlib
 import hmac
-import base64
 import threading
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Optional, Dict, Any
+from typing import Optional
+
 try:
     import fcntl
 except ImportError:
-    fcntl = None  # Windows fallback
+    fcntl = None  # Windows
 
 try:
     import bcrypt
 except ImportError:
     bcrypt = None
 
-# JWT implementation without external dependencies
 import secrets
 
+SESSION_DAYS = 30
+EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$")
+PUBLIC_FIELDS = ("id", "email", "name", "created_at", "tools_count", "provider", "picture")
 
+
+def _hash_sid(session_id: str) -> str:
+    """En disco solo se guarda el hash de la sesión: si se filtra el archivo, no sirven para entrar."""
+    return hashlib.sha256((session_id or "").encode()).hexdigest()
+
+
+def public_user(user: dict) -> dict:
+    return {k: user.get(k) for k in PUBLIC_FIELDS if k in user}
+
+
+# ---------------------------------------------------------------- almacenamiento
 class AuthStorage:
     def __init__(self, data_dir: str = None):
         if data_dir is None:
@@ -30,164 +50,196 @@ class AuthStorage:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.users_file = self.data_dir / "users.json"
         self.sessions_file = self.data_dir / "sessions.json"
-        self._lock = threading.Lock()
-        self._init_files()
+        self.lock_file = self.data_dir / ".lock"
+        self._lock = threading.RLock()
+        for f, key in ((self.users_file, "users"), (self.sessions_file, "sessions")):
+            if not f.exists():
+                self._dump(f, {key: [], "version": 1})
 
-    def _init_files(self):
-        if not self.users_file.exists():
-            self._write_atomic(self.users_file, {"users": [], "version": 1})
-        if not self.sessions_file.exists():
-            self._write_atomic(self.sessions_file, {"sessions": [], "version": 1})
-
-    def _read(self, file: Path) -> dict:
+    @contextmanager
+    def _tx(self):
+        """Bloqueo de todo el ciclo leer-modificar-guardar (hilos y procesos)."""
         with self._lock:
-            with open(file, 'r', encoding='utf-8') as f:
+            fh = None
+            try:
                 if fcntl:
-                    fcntl.flock(f.fileno(), fcntl.LOCK_SH)
-                try:
-                    return json.load(f)
-                finally:
-                    if fcntl:
-                        fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+                    fh = open(self.lock_file, "a")
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+                yield
+            finally:
+                if fh:
+                    try:
+                        fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+                    finally:
+                        fh.close()
 
-    def _write_atomic(self, file: Path, data: dict):
-        with self._lock:
-            tmp_file = file.with_suffix('.tmp')
-            with open(tmp_file, 'w', encoding='utf-8') as f:
-                if fcntl:
-                    fcntl.flock(f.fileno(), fcntl.LOCK_EX)
-                json.dump(data, f, ensure_ascii=False, indent=2)
-                if fcntl:
-                    fcntl.flock(f.fileno(), fcntl.LOCK_UN)
-            tmp_file.replace(file)
+    def _load(self, f: Path) -> dict:
+        with open(f, "r", encoding="utf-8") as fh:
+            return json.load(fh)
 
-    # User management
+    def _dump(self, f: Path, data: dict):
+        tmp = f.with_suffix(".tmp")
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False, indent=2)
+            fh.flush()
+            os.fsync(fh.fileno())
+        tmp.replace(f)
+
+    # --- usuarios
     def get_user_by_email(self, email: str) -> Optional[dict]:
-        data = self._read(self.users_file)
-        for user in data.get("users", []):
-            if user.get("email", "").lower() == email.lower():
-                return user
+        email = (email or "").lower()
+        with self._tx():
+            for u in self._load(self.users_file)["users"]:
+                if u.get("email", "").lower() == email:
+                    return u
         return None
 
     def get_user_by_id(self, user_id: str) -> Optional[dict]:
-        data = self._read(self.users_file)
-        for user in data.get("users", []):
-            if user.get("id") == user_id:
-                return user
+        with self._tx():
+            for u in self._load(self.users_file)["users"]:
+                if u.get("id") == user_id:
+                    return u
         return None
 
-    def create_user(self, email: str, password_hash: str, name: str) -> str:
-        user_id = uuid.uuid4().hex[:12]
-        now = time.time()
+    def get_user_by_google_sub(self, sub: str) -> Optional[dict]:
+        with self._tx():
+            for u in self._load(self.users_file)["users"]:
+                if u.get("google_sub") and u["google_sub"] == sub:
+                    return u
+        return None
 
-        user = {
-            "id": user_id,
-            "email": email.lower(),
-            "name": name[:50],
-            "password_hash": password_hash,
-            "created_at": now,
-            "email_verified": False,
-            "tools_count": 0
-        }
+    def list_users(self) -> list:
+        with self._tx():
+            return list(self._load(self.users_file)["users"])
 
-        data = self._read(self.users_file)
-        data["users"].append(user)
-        self._write_atomic(self.users_file, data)
-        return user_id
+    def create_user(self, email: str, password_hash: str, name: str, **extra) -> Optional[str]:
+        """Devuelve el id, o None si el email ya existe (comprobado dentro del bloqueo)."""
+        with self._tx():
+            data = self._load(self.users_file)
+            if any(u.get("email", "").lower() == email.lower() for u in data["users"]):
+                return None
+            user = {
+                "id": uuid.uuid4().hex[:12], "email": email.lower(), "name": name[:50],
+                "password_hash": password_hash, "created_at": time.time(),
+                "email_verified": False, "tools_count": 0,
+                "status": "active", "provider": "password",
+            }
+            user.update(extra)
+            data["users"].append(user)
+            self._dump(self.users_file, data)
+            return user["id"]
 
     def update_user(self, user_id: str, updates: dict) -> bool:
-        data = self._read(self.users_file)
-        for user in data.get("users", []):
-            if user.get("id") == user_id:
-                user.update(updates)
-                user["updated_at"] = time.time()
-                self._write_atomic(self.users_file, data)
-                return True
+        with self._tx():
+            data = self._load(self.users_file)
+            for u in data["users"]:
+                if u.get("id") == user_id:
+                    u.update(updates)
+                    u["updated_at"] = time.time()
+                    self._dump(self.users_file, data)
+                    return True
         return False
+
+    def delete_user(self, user_id: str) -> bool:
+        with self._tx():
+            data = self._load(self.users_file)
+            n = len(data["users"])
+            data["users"] = [u for u in data["users"] if u.get("id") != user_id]
+            if len(data["users"]) == n:
+                return False
+            self._dump(self.users_file, data)
+            s = self._load(self.sessions_file)
+            s["sessions"] = [x for x in s["sessions"] if x.get("user_id") != user_id]
+            self._dump(self.sessions_file, s)
+            return True
+
+    def _bump_tools(self, user_id: str, delta: int):
+        with self._tx():
+            data = self._load(self.users_file)
+            for u in data["users"]:
+                if u.get("id") == user_id:
+                    u["tools_count"] = max(0, u.get("tools_count", 0) + delta)
+                    self._dump(self.users_file, data)
+                    return
 
     def increment_tools_count(self, user_id: str):
-        data = self._read(self.users_file)
-        for user in data.get("users", []):
-            if user.get("id") == user_id:
-                user["tools_count"] = user.get("tools_count", 0) + 1
-                self._write_atomic(self.users_file, data)
-                break
+        self._bump_tools(user_id, 1)
 
     def decrement_tools_count(self, user_id: str):
-        data = self._read(self.users_file)
-        for user in data.get("users", []):
-            if user.get("id") == user_id:
-                user["tools_count"] = max(0, user.get("tools_count", 0) - 1)
-                self._write_atomic(self.users_file, data)
-                break
+        self._bump_tools(user_id, -1)
 
-    # Session management
+    # --- sesiones
     def create_session(self, user_id: str, ip: str = "", user_agent: str = "") -> str:
-        session_id = secrets.token_urlsafe(32)
+        token = secrets.token_urlsafe(32)
         now = time.time()
-        expires = now + 30 * 24 * 3600  # 30 days
+        with self._tx():
+            data = self._load(self.sessions_file)
+            data["sessions"] = [s for s in data["sessions"] if s.get("expires_at", 0) > now]  # limpia caducadas
+            data["sessions"].append({
+                "id": _hash_sid(token), "user_id": user_id, "created_at": now,
+                "expires_at": now + SESSION_DAYS * 86400, "ip": ip, "user_agent": (user_agent or "")[:200],
+            })
+            self._dump(self.sessions_file, data)
+        return token
 
-        session = {
-            "id": session_id,
-            "user_id": user_id,
-            "created_at": now,
-            "expires_at": expires,
-            "ip": ip,
-            "user_agent": user_agent
-        }
-
-        data = self._read(self.sessions_file)
-        data["sessions"].append(session)
-        self._write_atomic(self.sessions_file, data)
-        return session_id
-
-    def get_session(self, session_id: str) -> Optional[dict]:
-        data = self._read(self.sessions_file)
-        now = time.time()
-        for session in data.get("sessions", []):
-            if session.get("id") == session_id and session.get("expires_at", 0) > now:
-                return session
+    def get_session(self, token: str) -> Optional[dict]:
+        h, now = _hash_sid(token), time.time()
+        with self._tx():
+            for s in self._load(self.sessions_file)["sessions"]:
+                if s.get("id") == h and s.get("expires_at", 0) > now:
+                    return s
         return None
 
-    def delete_session(self, session_id: str) -> bool:
-        data = self._read(self.sessions_file)
-        sessions = data.get("sessions", [])
-        for i, session in enumerate(sessions):
-            if session.get("id") == session_id:
-                sessions.pop(i)
-                self._write_atomic(self.sessions_file, data)
-                return True
-        return False
+    def delete_session(self, token: str) -> bool:
+        h = _hash_sid(token)
+        with self._tx():
+            data = self._load(self.sessions_file)
+            n = len(data["sessions"])
+            data["sessions"] = [s for s in data["sessions"] if s.get("id") != h]
+            if len(data["sessions"]) == n:
+                return False
+            self._dump(self.sessions_file, data)
+            return True
 
     def delete_user_sessions(self, user_id: str):
-        data = self._read(self.sessions_file)
-        data["sessions"] = [s for s in data.get("sessions", []) if s.get("user_id") != user_id]
-        self._write_atomic(self.sessions_file, data)
+        with self._tx():
+            data = self._load(self.sessions_file)
+            data["sessions"] = [s for s in data["sessions"] if s.get("user_id") != user_id]
+            self._dump(self.sessions_file, data)
 
     def cleanup_expired_sessions(self):
-        data = self._read(self.sessions_file)
         now = time.time()
-        data["sessions"] = [s for s in data.get("sessions", []) if s.get("expires_at", 0) > now]
-        self._write_atomic(self.sessions_file, data)
+        with self._tx():
+            data = self._load(self.sessions_file)
+            data["sessions"] = [s for s in data["sessions"] if s.get("expires_at", 0) > now]
+            self._dump(self.sessions_file, data)
 
 
+# ---------------------------------------------------------------- contraseñas
 def hash_password(password: str) -> str:
-    """Hash password using bcrypt."""
-    if bcrypt is None:
-        # Fallback: simple hash (NOT secure, only for dev without bcrypt)
-        return hashlib.sha256(password.encode()).hexdigest()
-    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    """bcrypt si está instalado; si no, scrypt (stdlib). Nunca SHA-256 a pelo."""
+    if bcrypt is not None:
+        return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    salt = secrets.token_bytes(16)
+    dk = hashlib.scrypt(password.encode(), salt=salt, n=2 ** 14, r=8, p=1, dklen=32)
+    return "scrypt$" + salt.hex() + "$" + dk.hex()
 
 
-def verify_password(password: str, password_hash: str) -> bool:
-    """Verify password against hash."""
-    if bcrypt is None:
-        # Fallback: simple hash verification
-        return hashlib.sha256(password.encode()).hexdigest() == password_hash
+def verify_password(password: str, stored: str) -> bool:
+    if not stored:
+        return False  # cuentas solo-Google no tienen contraseña
     try:
-        return bcrypt.checkpw(password.encode(), password_hash.encode())
+        if stored.startswith("$2"):
+            return bcrypt is not None and bcrypt.checkpw(password.encode(), stored.encode())
+        if stored.startswith("scrypt$"):
+            _, salt, dk = stored.split("$")
+            test = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=2 ** 14, r=8, p=1, dklen=32)
+            return hmac.compare_digest(test.hex(), dk)
+        if re.fullmatch(r"[0-9a-f]{64}", stored):  # formato antiguo (SHA-256): se acepta y se re-hashea al entrar
+            return hmac.compare_digest(hashlib.sha256(password.encode()).hexdigest(), stored)
     except Exception:
         return False
+    return False
 
 
 def generate_csrf_token() -> str:
@@ -195,80 +247,168 @@ def generate_csrf_token() -> str:
 
 
 def verify_csrf_token(token: str, expected: str) -> bool:
-    return hmac.compare_digest(token, expected)
+    return hmac.compare_digest(token or "", expected or "")
 
 
-# User session helper for Flask
+# ---------------------------------------------------------------- límite de intentos
+class AttemptLimiter:
+    """Frena fuerza bruta: por email y por IP, ventana deslizante en memoria."""
+
+    def __init__(self, max_per_key: int = 8, max_per_ip: int = 40, window: int = 900):
+        self.max_key, self.max_ip, self.window = max_per_key, max_per_ip, window
+        self._hits = {}
+        self._lock = threading.Lock()
+
+    def _recent(self, k):
+        now = time.time()
+        q = [t for t in self._hits.get(k, []) if now - t < self.window]
+        self._hits[k] = q
+        return q
+
+    def blocked(self, ip: str, key: str = "") -> bool:
+        with self._lock:
+            if len(self._recent(("ip", ip))) >= self.max_ip:
+                return True
+            return bool(key) and len(self._recent(("key", key.lower()))) >= self.max_key
+
+    def fail(self, ip: str, key: str = ""):
+        with self._lock:
+            now = time.time()
+            self._recent(("ip", ip)).append(now)
+            if key:
+                self._recent(("key", key.lower())).append(now)
+            if len(self._hits) > 5000:  # no crecer sin límite
+                self._hits = {k: v for k, v in self._hits.items() if v and now - v[-1] < self.window}
+
+    def reset(self, key: str):
+        with self._lock:
+            self._hits.pop(("key", key.lower()), None)
+
+
+# ---------------------------------------------------------------- Google
+def verify_google_credential(credential: str, client_id: str) -> dict:
+    """Valida el ID token de Google en el servidor (firma, caducidad y audiencia)."""
+    import requests
+    if not client_id:
+        raise ValueError("Google no está configurado")
+    r = requests.get("https://oauth2.googleapis.com/tokeninfo", params={"id_token": credential}, timeout=8)
+    if r.status_code != 200:
+        raise ValueError("Token de Google no válido")
+    info = r.json()
+    if info.get("aud") != client_id:
+        raise ValueError("Token de Google para otra aplicación")
+    if info.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
+        raise ValueError("Emisor no válido")
+    if str(info.get("email_verified")).lower() != "true" or not info.get("email") or not info.get("sub"):
+        raise ValueError("Tu email de Google no está verificado")
+    return info
+
+
+# ---------------------------------------------------------------- gestor
 class AuthManager:
     def __init__(self, storage: AuthStorage):
         self.storage = storage
+        self.limiter = AttemptLimiter()
 
+    # sesión actual (cookie o cabecera Bearer)
     def get_current_user(self, request) -> Optional[dict]:
-        """Get current user from session cookie or Authorization header."""
-        # Try cookie first
-        session_id = request.cookies.get("session_id")
-        if not session_id:
-            # Try Authorization header
+        token = request.cookies.get("session_id")
+        if not token:
             auth = request.headers.get("Authorization", "")
             if auth.startswith("Bearer "):
-                session_id = auth[7:]
-
-        if not session_id:
+                token = auth[7:]
+        if not token:
             return None
-
-        session = self.storage.get_session(session_id)
+        session = self.storage.get_session(token)
         if not session:
             return None
-
         user = self.storage.get_user_by_id(session["user_id"])
-        if not user:
+        if not user or user.get("status", "active") != "active":
             return None
-
-        # Don't expose password hash
-        safe_user = {k: v for k, v in user.items() if k != "password_hash"}
-        return safe_user
+        return public_user(user)
 
     def require_auth(self, request) -> dict:
-        """Get current user or raise 401."""
         user = self.get_current_user(request)
         if not user:
             from flask import abort
             abort(401, description="Authentication required")
         return user
 
-    def login(self, email: str, password: str, ip: str = "", user_agent: str = "") -> Optional[dict]:
-        """Authenticate user and create session."""
+    def _start(self, user: dict, ip: str, ua: str) -> dict:
+        self.storage.update_user(user["id"], {"last_login_at": time.time()})
+        sid = self.storage.create_session(user["id"], ip, ua)
+        return {"user": public_user(user), "session_id": sid}
+
+    def register(self, email: str, password: str, name: str, ip: str = "", user_agent: str = "") -> dict:
+        if os.environ.get("REGISTRATION_OPEN", "1") == "0":
+            return {"error": "El registro está cerrado por ahora.", "status": 403}
+        email, name = (email or "").strip().lower(), (name or "").strip()
+        if self.limiter.blocked(ip):
+            return {"error": "Demasiados intentos. Prueba en unos minutos.", "status": 429}
+        if not EMAIL_RE.match(email):
+            return {"error": "Email no válido", "status": 400}
+        if not (8 <= len(password or "") <= 128):
+            return {"error": "La contraseña debe tener entre 8 y 128 caracteres", "status": 400}
+        if not name or len(name) > 50:
+            return {"error": "Nombre requerido (máx. 50 caracteres)", "status": 400}
+        uid = self.storage.create_user(email, hash_password(password), name)
+        self.limiter.fail(ip)  # cada registro cuenta para el límite por IP (anti-spam de cuentas)
+        if not uid:
+            return {"error": "Ese email ya está registrado. Inicia sesión o usa Google.", "status": 409}
+        return self._start(self.storage.get_user_by_id(uid), ip, user_agent)
+
+    def login(self, email: str, password: str, ip: str = "", user_agent: str = "") -> dict:
+        email = (email or "").strip().lower()
+        if self.limiter.blocked(ip, email):
+            return {"error": "Demasiados intentos. Prueba en unos minutos.", "status": 429}
         user = self.storage.get_user_by_email(email)
-        if not user:
-            return None
+        # se verifica siempre (aunque no exista el usuario) para no delatar emails por el tiempo de respuesta
+        ok = verify_password(password or "", (user or {}).get("password_hash", "") or hash_password("x"))
+        if not user or not ok:
+            self.limiter.fail(ip, email)
+            return {"error": "Credenciales inválidas", "status": 401}
+        if user.get("status", "active") != "active":
+            return {"error": "Tu cuenta está suspendida. Contacta con el administrador.", "status": 403}
+        self.limiter.reset(email)
+        stored = user.get("password_hash", "")
+        if re.fullmatch(r"[0-9a-f]{64}", stored or ""):  # sube el hash antiguo a uno fuerte
+            self.storage.update_user(user["id"], {"password_hash": hash_password(password)})
+        return self._start(user, ip, user_agent)
 
-        if not verify_password(password, user["password_hash"]):
-            return None
-
-        session_id = self.storage.create_session(user["id"], ip, user_agent)
-        safe_user = {k: v for k, v in user.items() if k != "password_hash"}
-        return {"user": safe_user, "session_id": session_id}
-
-    def register(self, email: str, password: str, name: str, ip: str = "", user_agent: str = "") -> Optional[dict]:
-        """Register new user and create session."""
-        # Check if email exists
-        if self.storage.get_user_by_email(email):
-            return {"error": "Email ya registrado"}
-
-        # Validate
-        if len(password) < 8:
-            return {"error": "La contraseña debe tener al menos 8 caracteres"}
-
-        if not name.strip():
-            return {"error": "Nombre requerido"}
-
-        password_hash = hash_password(password)
-        user_id = self.storage.create_user(email, password_hash, name.strip())
-        session_id = self.storage.create_session(user_id, ip, user_agent)
-
-        user = self.storage.get_user_by_id(user_id)
-        safe_user = {k: v for k, v in user.items() if k != "password_hash"}
-        return {"user": safe_user, "session_id": session_id}
+    def login_google(self, credential: str, ip: str = "", user_agent: str = "") -> dict:
+        if self.limiter.blocked(ip):
+            return {"error": "Demasiados intentos. Prueba en unos minutos.", "status": 429}
+        try:
+            info = verify_google_credential(credential or "", os.environ.get("GOOGLE_CLIENT_ID", ""))
+        except Exception as e:
+            self.limiter.fail(ip)
+            return {"error": str(e) if isinstance(e, ValueError) else "No se pudo verificar con Google", "status": 401}
+        sub, email = info["sub"], info["email"].lower()
+        name = (info.get("name") or email.split("@")[0]).strip()[:50]
+        user = self.storage.get_user_by_google_sub(sub) or self.storage.get_user_by_email(email)
+        if user and user.get("status", "active") != "active":
+            return {"error": "Tu cuenta está suspendida. Contacta con el administrador.", "status": 403}
+        if user is None:
+            if os.environ.get("REGISTRATION_OPEN", "1") == "0":
+                return {"error": "El registro está cerrado por ahora.", "status": 403}
+            uid = self.storage.create_user(email, "", name, provider="google", google_sub=sub,
+                                           email_verified=True, picture=(info.get("picture") or "")[:300])
+            user = self.storage.get_user_by_id(uid) if uid else self.storage.get_user_by_email(email)
+        elif not user.get("google_sub"):
+            # Cuenta con ese email creada con contraseña: Google demuestra que el email es de quien entra.
+            # Se quita la contraseña y se cierran sus sesiones por si alguien registró ese email antes (secuestro previo).
+            self.storage.update_user(user["id"], {"google_sub": sub, "provider": "google", "email_verified": True,
+                                                  "password_hash": "", "picture": (info.get("picture") or "")[:300]})
+            self.storage.delete_user_sessions(user["id"])
+            user = self.storage.get_user_by_id(user["id"])
+        return self._start(user, ip, user_agent)
 
     def logout(self, session_id: str) -> bool:
         return self.storage.delete_session(session_id)
+
+    # --- control del administrador
+    def admin_set_suspended(self, user_id: str, suspended: bool) -> bool:
+        ok = self.storage.update_user(user_id, {"status": "suspended" if suspended else "active"})
+        if ok and suspended:
+            self.storage.delete_user_sessions(user_id)
+        return ok

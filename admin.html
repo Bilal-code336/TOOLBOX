@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Administración · TOOLBOX</title>
+<style>
+:root{color-scheme:dark;--bg:#111412;--card:#1a1d1b;--ink:#f1f2ee;--muted:#9aa39d;--line:#2b302d;--line-strong:#3a403c;--icon-bg:#232825;--accent:#e07a56;--ok:#3fb27f;--bad:#d4574b;--chip-bg:#f1f2ee;--chip-fg:#121614;
+--font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f5f2;--card:#fff;--ink:#121614;--muted:#5a635e;--line:#dcdfd8;--line-strong:#c2c7bf;--icon-bg:#edefea;--accent:#c85f3c;--ok:#1f8a5b;--bad:#b83b30;--chip-bg:#121614;--chip-fg:#fff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font)}
+header{border-bottom:1px solid var(--line);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+header b{font-family:var(--mono);letter-spacing:.12em;font-size:13px}
+header span{color:var(--muted);font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:28px 24px 60px}
+h1{margin:0 0 4px;font-size:24px;letter-spacing:-.02em}
+p.sub{margin:0 0 24px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+input,select,button{font:inherit;color:inherit}
+input,select{height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer;font-size:13px;font-weight:600}
+button:hover{border-color:var(--line-strong)}
+button.primary{background:var(--chip-bg);color:var(--chip-fg);border-color:transparent;height:40px;padding:0 18px}
+button.danger{color:var(--bad)}
+button.ok{color:var(--ok)}
+#login{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#login input{flex:1;min-width:240px}
+.err{color:var(--bad);margin:12px 0 0;font-size:14px}
+.tabs{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap;align-items:center}
+.tabs button[aria-selected=true]{background:var(--icon-bg);border-color:var(--line-strong)}
+.tabs .sp{flex:1}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.acts{white-space:nowrap;display:flex;gap:6px}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;border:1px solid var(--line-strong);font-size:12px;font-weight:600}
+.badge.active,.badge.approved{color:var(--ok);border-color:var(--ok)}
+.badge.suspended,.badge.rejected{color:var(--bad);border-color:var(--bad)}
+.badge.pending_review{color:var(--accent);border-color:var(--accent)}
+.muted{color:var(--muted)}
+.tool{padding:18px;margin-bottom:12px}
+.tool h3{margin:0 0 2px;font-size:17px}
+.tool .meta{font-size:13px;color:var(--muted);margin-bottom:8px}
+.tool .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+details{margin-top:8px}
+summary{cursor:pointer;font-size:13px;color:var(--muted)}
+pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><b>TOOLBOX · ADMIN</b><span id="who"></span></header>
+<main>
+  <h1>Administración</h1>
+  <p class="sub">Cuentas y herramientas de Community Tools. Solo tú, con tu clave.</p>
+
+  <section class="card" id="gate">
+    <form id="login">
+      <input type="password" id="key" placeholder="Clave de administrador (ADMIN_KEY)" autocomplete="current-password" aria-label="Clave de administrador">
+      <button class="primary" type="submit">Entrar</button>
+    </form>
+    <p class="err" id="gateErr" role="alert" hidden></p>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tUsers" aria-selected="true">Cuentas</button>
+      <button type="button" role="tab" id="tTools" aria-selected="false">Herramientas</button>
+      <span class="sp"></span>
+      <select id="toolFilter" aria-label="Filtrar herramientas" hidden>
+        <option value="pending_review">Pendientes</option>
+        <option value="approved">Aprobadas</option>
+        <option value="rejected">Rechazadas</option>
+        <option value="">Todas</option>
+      </select>
+      <button type="button" id="reload">Recargar</button>
+      <button type="button" id="out">Salir</button>
+    </div>
+    <div class="card wrap" id="usersBox"></div>
+    <div id="toolsBox" hidden></div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let KEY = '';
+  let view = 'users';
+
+  const el = (tag, props = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+    }
+    kids.flat().forEach(c => n.append(c));
+    return n;
+  };
+  const fmt = ts => ts ? new Date(ts * 1000).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+
+  async function api(path, method = 'GET', body) {
+    const r = await fetch('/api/admin' + path, {
+      method, credentials: 'same-origin',
+      headers: { 'X-Admin-Key': KEY, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    let d = {}; try { d = await r.json(); } catch (e) {}
+    if (!r.ok) throw Object.assign(new Error(d.error || ('Error ' + r.status)), { status: r.status });
+    return d;
+  }
+
+  function gateError(msg) { $('gateErr').textContent = msg; $('gateErr').hidden = !msg; }
+
+  async function enter(key) {
+    KEY = key;
+    try {
+      await load();
+      sessionStorage.setItem('tb_admin_key', key);
+      $('gate').hidden = true; $('panel').hidden = false; $('who').textContent = 'Sesión de administrador';
+    } catch (e) {
+      KEY = ''; sessionStorage.removeItem('tb_admin_key');
+      gateError(e.status === 404 ? 'El panel no está activado: falta ADMIN_KEY en el servidor (mín. 16 caracteres).'
+        : e.status === 429 ? 'Demasiados intentos. Espera unos minutos.' : e.status === 403 ? 'Clave incorrecta.' : e.message);
+    }
+  }
+
+  async function load() { return view === 'users' ? loadUsers() : loadTools(); }
+
+  async function loadUsers() {
+    const { users } = await api('/users');
+    const box = $('usersBox'); box.textContent = '';
+    if (!users.length) return box.append(el('div', { class: 'empty', text: 'Aún no hay cuentas.' }));
+    const head = el('tr', {}, ...['Nombre', 'Email', 'Acceso', 'Alta', 'Último acceso', 'Herr.', 'Estado', ''].map(h => el('th', { text: h })));
+    const rows = users.map(u => {
+      const susp = u.status === 'suspended';
+      return el('tr', {},
+        el('td', { text: u.name }), el('td', { text: u.email }),
+        el('td', { text: u.provider === 'google' ? 'Google' : 'Contraseña' }),
+        el('td', { class: 'muted', text: fmt(u.created_at) }), el('td', { class: 'muted', text: fmt(u.last_login_at) }),
+        el('td', { text: String(u.tools_count || 0) }),
+        el('td', {}, el('span', { class: 'badge ' + (susp ? 'suspended' : 'active'), text: susp ? 'Suspendida' : 'Activa' })),
+        el('td', { class: 'acts' },
+          el('button', { type: 'button', class: susp ? 'ok' : '', text: susp ? 'Reactivar' : 'Suspender',
+            onclick: () => act(() => api(`/users/${u.id}/suspend`, 'POST', { suspended: !susp })) }),
+          el('button', { type: 'button', class: 'danger', text: 'Eliminar',
+            onclick: () => confirm(`¿Eliminar la cuenta de ${u.email} y todas sus herramientas? No se puede deshacer.`) && act(() => api(`/users/${u.id}`, 'DELETE')) })));
+    });
+    box.append(el('table', {}, el('thead', {}, head), el('tbody', {}, rows)));
+  }
+
+  async function loadTools() {
+    const st = $('toolFilter').value;
+    const { tools } = await api('/tools' + (st ? '?status=' + st : ''));
+    const box = $('toolsBox'); box.textContent = '';
+    if (!tools.length) return box.append(el('div', { class: 'card empty', text: 'No hay herramientas en este filtro.' }));
+    const labels = { approved: 'Aprobada', rejected: 'Rechazada', pending_review: 'Pendiente' };
+    tools.forEach(t => box.append(el('div', { class: 'card tool' },
+      el('h3', { text: t.name }),
+      el('div', { class: 'meta', text: `${t.author || 'Anónimo'} · ${fmt(t.created_at)} · ${(t.tags || []).join(', ') || 'sin etiquetas'}` }),
+      el('span', { class: 'badge ' + t.status, text: labels[t.status] || t.status }),
+      el('p', { class: 'muted', text: t.description || 'Sin descripción' }),
+      el('details', {}, el('summary', { text: 'Ver código (' + (t.code || '').length + ' caracteres)' }), el('pre', { text: t.code || '' })),
+      el('div', { class: 'acts' },
+        t.status !== 'approved' ? el('button', { type: 'button', class: 'ok', text: 'Aprobar', onclick: () => act(() => api(`/tools/${t.id}/status`, 'POST', { status: 'approved' })) }) : '',
+        t.status !== 'rejected' ? el('button', { type: 'button', text: 'Rechazar', onclick: () => act(() => api(`/tools/${t.id}/status`, 'POST', { status: 'rejected' })) }) : '',
+        el('button', { type: 'button', class: 'danger', text: 'Eliminar', onclick: () => confirm(`¿Eliminar "${t.name}"?`) && act(() => api(`/tools/${t.id}`, 'DELETE')) })))));
+  }
+
+  async function act(fn) {
+    try { await fn(); await load(); } catch (e) { alert(e.message); }
+  }
+
+  function setView(v) {
+    view = v;
+    $('tUsers').setAttribute('aria-selected', String(v === 'users'));
+    $('tTools').setAttribute('aria-selected', String(v === 'tools'));
+    $('usersBox').hidden = v !== 'users'; $('toolsBox').hidden = v !== 'tools'; $('toolFilter').hidden = v !== 'tools';
+    load().catch(e => alert(e.message));
+  }
+
+  $('login').addEventListener('submit', e => { e.preventDefault(); gateError(''); const k = $('key').value.trim(); if (k) enter(k); });
+  $('tUsers').addEventListener('click', () => setView('users'));
+  $('tTools').addEventListener('click', () => setView('tools'));
+  $('toolFilter').addEventListener('change', () => load().catch(e => alert(e.message)));
+  $('reload').addEventListener('click', () => load().catch(e => alert(e.message)));
+  $('out').addEventListener('click', () => { sessionStorage.removeItem('tb_admin_key'); location.reload(); });
+  const saved = sessionStorage.getItem('tb_admin_key'); if (saved) enter(saved);
+})();
+</script>
+</body>
+</html>

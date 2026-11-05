@@ -41,7 +41,9 @@ from community.security_review import SecurityReview
 from community.rate_limit import UploadRateLimiter
 
 # Auth imports
-from auth import AuthStorage, AuthManager, hash_password, verify_password
+from auth import AuthStorage, AuthManager, AttemptLimiter, public_user, hash_password, verify_password
+from werkzeug.exceptions import HTTPException
+import hmac
 
 # Community tools initialization
 # Default to local data dir for dev; on Render set COMMUNITY_DATA_DIR env var to persistent disk path
@@ -465,7 +467,7 @@ def community_upload():
         return jsonify({
             "ok": True,
             "tool_id": tool_id,
-            "message": "Herramienta subida y aprobada. ¡Gracias por contribuir!",
+            "message": "Herramienta recibida. Pasó la revisión automática y queda pendiente de aprobación. ¡Gracias por contribuir!",
             "review": review
         })
 
@@ -504,88 +506,189 @@ def community_tool_fork(tool_id):
 # AUTHENTICATION API
 # ============================================================
 
+def _cookie_secure():
+    return request.is_secure or request.headers.get("X-Forwarded-Proto", "").split(",")[0].strip() == "https"
+
+
+def _respuesta_sesion(result):
+    """Convierte el resultado de login/registro/Google en respuesta JSON + cookie de sesión."""
+    if "error" in result:
+        return jsonify({"ok": False, "error": result["error"]}), result.get("status", 400)
+    response = jsonify({"ok": True, "user": result["user"]})
+    response.set_cookie("session_id", result["session_id"], httponly=True, secure=_cookie_secure(),
+                        samesite="Lax", max_age=30 * 24 * 3600, path="/")
+    return response
+
+
+@app.before_request
+def _comprobar_origen_api():
+    """Las acciones que cambian datos solo se aceptan desde esta misma web (defensa extra contra CSRF)."""
+    if request.method in ("POST", "PUT", "DELETE", "PATCH") and request.path.startswith(
+            ("/api/auth/", "/api/user/", "/api/community/", "/api/admin/")):
+        origin = request.headers.get("Origin")
+        if origin and urlparse(origin).netloc != request.host:
+            return jsonify({"ok": False, "error": "Origen no permitido"}), 403
+
+
+@app.errorhandler(HTTPException)
+def _errores_api_json(e):
+    if request.path.startswith("/api/"):
+        return jsonify({"ok": False, "error": e.description or e.name}), e.code
+    return e
+
+
+@app.route("/api/auth/config")
+def auth_config():
+    """Lo que necesita la página para pintar el login (el client id de Google es público)."""
+    return jsonify({
+        "ok": True,
+        "google_client_id": os.environ.get("GOOGLE_CLIENT_ID", ""),
+        "registration_open": os.environ.get("REGISTRATION_OPEN", "1") != "0",
+    })
+
+
 @app.route("/api/auth/register", methods=["POST"])
 def auth_register():
-    """Register new user."""
     try:
-        ip = ip_cliente()
-        user_agent = request.headers.get("User-Agent", "")
         data = request.get_json(silent=True) or {}
-        email = (data.get("email") or "").strip().lower()
-        password = data.get("password") or ""
-        name = (data.get("name") or "").strip()
-
-        if not email or not password or not name:
-            return jsonify({"ok": False, "error": "Email, contraseña y nombre requeridos"}), 400
-
-        if len(password) < 8:
-            return jsonify({"ok": False, "error": "La contraseña debe tener al menos 8 caracteres"}), 400
-
-        result = auth_manager.register(email, password, name, ip, user_agent)
-        if "error" in result:
-            return jsonify({"ok": False, "error": result["error"]}), 400
-
-        response = jsonify({"ok": True, "user": result["user"]})
-        response.set_cookie("session_id", result["session_id"],
-                            httponly=True, secure=True, samesite="Lax", max_age=30*24*3600)
-        return response
-
+        result = auth_manager.register(data.get("email"), data.get("password") or "", data.get("name"),
+                                       ip_cliente(), request.headers.get("User-Agent", ""))
+        return _respuesta_sesion(result)
     except Exception as e:
         print(traceback.format_exc())
-        return jsonify({"ok": False, "error": str(e)}), 500
+        return jsonify({"ok": False, "error": "Error interno"}), 500
 
 
 @app.route("/api/auth/login", methods=["POST"])
 def auth_login():
-    """Login user."""
     try:
-        ip = ip_cliente()
-        user_agent = request.headers.get("User-Agent", "")
         data = request.get_json(silent=True) or {}
-        email = (data.get("email") or "").strip().lower()
-        password = data.get("password") or ""
-
-        if not email or not password:
-            return jsonify({"ok": False, "error": "Email y contraseña requeridos"}), 400
-
-        result = auth_manager.login(email, password, ip, user_agent)
-        if not result:
-            return jsonify({"ok": False, "error": "Credenciales inválidas"}), 401
-
-        response = jsonify({"ok": True, "user": result["user"]})
-        response.set_cookie("session_id", result["session_id"],
-                            httponly=True, secure=True, samesite="Lax", max_age=30*24*3600)
-        return response
-
+        result = auth_manager.login(data.get("email"), data.get("password") or "",
+                                    ip_cliente(), request.headers.get("User-Agent", ""))
+        return _respuesta_sesion(result)
     except Exception as e:
         print(traceback.format_exc())
-        return jsonify({"ok": False, "error": str(e)}), 500
+        return jsonify({"ok": False, "error": "Error interno"}), 500
+
+
+@app.route("/api/auth/google", methods=["POST"])
+def auth_google():
+    try:
+        data = request.get_json(silent=True) or {}
+        result = auth_manager.login_google(data.get("credential"), ip_cliente(), request.headers.get("User-Agent", ""))
+        return _respuesta_sesion(result)
+    except Exception as e:
+        print(traceback.format_exc())
+        return jsonify({"ok": False, "error": "Error interno"}), 500
 
 
 @app.route("/api/auth/logout", methods=["POST"])
 def auth_logout():
-    """Logout user."""
     try:
         session_id = request.cookies.get("session_id")
         if session_id:
             auth_manager.logout(session_id)
         response = jsonify({"ok": True})
-        response.delete_cookie("session_id")
+        response.delete_cookie("session_id", path="/")
         return response
     except Exception as e:
-        return jsonify({"ok": False, "error": str(e)}), 500
+        return jsonify({"ok": False, "error": "Error interno"}), 500
 
 
 @app.route("/api/auth/me")
 def auth_me():
-    """Get current authenticated user."""
     try:
         user = auth_manager.get_current_user(request)
-        if not user:
-            return jsonify({"ok": True, "user": None})
-        return jsonify({"ok": True, "user": user})
+        resp = jsonify({"ok": True, "user": user})
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
     except Exception as e:
-        return jsonify({"ok": False, "error": str(e)}), 500
+        return jsonify({"ok": False, "error": "Error interno"}), 500
+
+
+# ============================================================
+# ADMINISTRACIÓN (solo tú): cuentas y herramientas
+# Se activa poniendo ADMIN_KEY (mín. 16 caracteres) en las variables de entorno de Render.
+# El panel está en /admin.html y pide esa clave; sin ADMIN_KEY estas rutas responden 404.
+# ============================================================
+
+admin_limiter = AttemptLimiter(max_per_key=10, max_per_ip=10, window=900)
+
+
+def admin_required():
+    key = os.environ.get("ADMIN_KEY", "")
+    if len(key) < 16:
+        abort(404)
+    ip = ip_cliente()
+    if admin_limiter.blocked(ip):
+        abort(429, description="Demasiados intentos")
+    sent = request.headers.get("X-Admin-Key", "")
+    if not hmac.compare_digest(sent.encode(), key.encode()):
+        admin_limiter.fail(ip)
+        abort(403, description="Clave de administrador incorrecta")
+
+
+@app.route("/api/admin/users")
+def admin_users():
+    admin_required()
+    users = sorted(auth_storage.list_users(), key=lambda u: u.get("created_at", 0), reverse=True)
+    out = []
+    for u in users:
+        d = public_user(u)
+        d.update({"status": u.get("status", "active"), "last_login_at": u.get("last_login_at"),
+                  "email_verified": bool(u.get("email_verified"))})
+        out.append(d)
+    return jsonify({"ok": True, "users": out})
+
+
+@app.route("/api/admin/users/<user_id>/suspend", methods=["POST"])
+def admin_user_suspend(user_id):
+    admin_required()
+    suspended = bool((request.get_json(silent=True) or {}).get("suspended", True))
+    if not auth_manager.admin_set_suspended(user_id, suspended):
+        abort(404, description="Usuario no encontrado")
+    return jsonify({"ok": True})
+
+
+@app.route("/api/admin/users/<user_id>", methods=["DELETE"])
+def admin_user_delete(user_id):
+    admin_required()
+    if not auth_storage.get_user_by_id(user_id):
+        abort(404, description="Usuario no encontrado")
+    for tool in community_storage.list_all():
+        if tool.get("user_id") == user_id:
+            community_storage.delete_tool(tool["id"])
+    auth_storage.delete_user(user_id)
+    return jsonify({"ok": True})
+
+
+@app.route("/api/admin/tools")
+def admin_tools():
+    admin_required()
+    status = request.args.get("status") or None
+    return jsonify({"ok": True, "tools": community_storage.list_all(status)})
+
+
+@app.route("/api/admin/tools/<tool_id>/status", methods=["POST"])
+def admin_tool_status(tool_id):
+    admin_required()
+    status = (request.get_json(silent=True) or {}).get("status")
+    if status not in ("approved", "rejected", "pending_review"):
+        abort(400, description="Estado no válido")
+    if not community_storage.update_tool(tool_id, {"status": status}):
+        abort(404, description="Herramienta no encontrada")
+    return jsonify({"ok": True})
+
+
+@app.route("/api/admin/tools/<tool_id>", methods=["DELETE"])
+def admin_tool_delete(tool_id):
+    admin_required()
+    tool = community_storage.get_tool(tool_id)
+    if not tool or not community_storage.delete_tool(tool_id):
+        abort(404, description="Herramienta no encontrada")
+    if tool.get("user_id"):
+        auth_storage.decrement_tools_count(tool["user_id"])
+    return jsonify({"ok": True})
 
 
 # ============================================================
@@ -624,6 +727,8 @@ def user_tools():
             "pages": result["pages"],
             "per_page": result["per_page"]
         })
+    except HTTPException:
+        raise
     except Exception as e:
         print(traceback.format_exc())
         return jsonify({"ok": False, "error": str(e)}), 500
@@ -646,6 +751,8 @@ def user_delete_tool(tool_id):
         auth_storage.decrement_tools_count(user["id"])
 
         return jsonify({"ok": True, "message": "Herramienta eliminada"})
+    except HTTPException:
+        raise
     except Exception as e:
         print(traceback.format_exc())
         return jsonify({"ok": False, "error": str(e)}), 500
@@ -699,6 +806,8 @@ def user_update_tool(tool_id):
         })
 
         return jsonify({"ok": True, "message": "Herramienta actualizada"})
+    except HTTPException:
+        raise
     except Exception as e:
         print(traceback.format_exc())
         return jsonify({"ok": False, "error": str(e)}), 500
