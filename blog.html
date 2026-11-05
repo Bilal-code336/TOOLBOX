@@ -354,20 +354,83 @@ a{color:inherit}
 #toTop{border-radius:12px}
 #toTop:hover{background:var(--chip-bg);color:var(--chip-fg)}
 footer.tb-footer{margin-top:80px}
-</style>
+
+/* Tipografía variable de TOOLBOX y navegación editorial */
+.hero h1 .toolbox-word{display:inline-block;min-width:7ch;transform-origin:left center;transition:opacity 320ms ease,transform 420ms cubic-bezier(.2,.8,.2,1)}
+.hero h1 .toolbox-word.is-changing{opacity:.12;transform:translateY(.08em) scale(.98)}
+.hero h1 .toolbox-word[data-font="0"]{font-family:var(--font-display)!important;font-style:normal;font-weight:800;letter-spacing:-.05em}
+.hero h1 .toolbox-word[data-font="1"]{font-family:Georgia,"Times New Roman",serif!important;font-style:normal;font-weight:700;letter-spacing:-.055em}
+.hero h1 .toolbox-word[data-font="2"]{font-family:var(--font-mono)!important;font-style:normal;font-weight:700;letter-spacing:-.09em}
+.hero h1 .toolbox-word[data-font="3"]{font-family:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif!important;font-style:normal;font-weight:900;letter-spacing:-.035em}
+.hero h1 .toolbox-word[data-font="4"]{font-family:"Segoe Script","Brush Script MT",cursive!important;font-style:normal;font-weight:700;letter-spacing:-.025em}
+.hero h1 .toolbox-word[data-font="5"]{font-family:"Arial Black",Arial,sans-serif!important;font-style:normal;font-weight:900;letter-spacing:-.065em}
+.container{display:grid;grid-template-columns:minmax(205px,238px) minmax(0,1fr);column-gap:32px;row-gap:22px;align-items:start}
+.container>.featured,.container>.ai-banner{grid-column:1/-1}
+.container>#indice{grid-column:1;grid-row:3 / span 2;position:sticky;top:86px;display:block;align-self:start;margin:0;max-height:calc(100vh - 104px);overflow:hidden;padding:18px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);}
+.blog-index-title{margin:0 0 12px;font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--ink)}
+.blog-index-links{display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 164px);overflow:auto;overscroll-behavior:contain;padding-right:3px}
+.blog-index-links a{position:relative;display:block;padding:8px 9px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:13px;line-height:1.35;text-decoration:none;transition:background-color .16s ease,color .16s ease,transform .16s ease}
+.blog-index-links a:hover{background:var(--card2);color:var(--ink);transform:translateX(2px)}
+.blog-index-links a.active{background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--ink)}
+.blog-index-links a.active:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;background:var(--accent);border-radius:2px}
+.container>#ultimos,.container>#guias{grid-column:2;min-width:0;width:100%;padding-top:0}
+.container>#guias{padding-top:8px}
+.card-icon{display:none!important}
+.tb-top{position:sticky}
+.tb-inner{position:relative}
+.tb-menu-button{display:none}
+@media(max-width:920px){
+ .container{grid-template-columns:minmax(185px,210px) minmax(0,1fr);column-gap:22px}
+ .hero{padding-left:24px;padding-right:24px}
+}
+@media(max-width:760px){
+ .tb-menu-button{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+ .tb-links{display:none;position:absolute;z-index:20;top:54px;right:0;left:0;margin:0;padding:9px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.16)}
+ .tb-links.is-open{display:flex;flex-direction:column;gap:2px}
+ .tb-links a{padding:11px 12px;border-radius:7px}
+ .tb-links a:hover{background:var(--card2);text-decoration:none}
+ .container{display:flex;flex-direction:column;gap:18px}
+ .container>*{width:100%;min-width:0}
+ .container>#indice{position:sticky;top:70px;z-index:15;max-height:none;overflow:visible;margin:0;padding:11px 12px;border-radius:12px}
+ .blog-index-title{font-size:13px;margin-bottom:8px}
+ .blog-index-links{display:flex;flex-direction:row;gap:6px;max-height:none;overflow-x:auto;overflow-y:hidden;padding:1px 1px 5px;scrollbar-width:thin}
+ .blog-index-links a{flex:none;white-space:nowrap;padding:7px 9px;border:1px solid var(--line);border-radius:7px;font-size:12px}
+ .blog-index-links a.active:before{left:8px;right:8px;top:auto;bottom:0;width:auto;height:2px}
+ .container>#ultimos,.container>#guias{padding-top:8px}
+}
+@media(max-width:520px){
+ .tb-wrap,.container{width:calc(100% - 32px)}
+ .hero{padding:56px 16px 38px}
+ .hero h1{font-size:clamp(36px,11vw,52px);letter-spacing:-.045em}
+ .hero p{font-size:16px;line-height:1.6}
+ .hero-actions{align-items:stretch}
+ .hero-actions .btn{justify-content:center;width:100%}
+ .section{padding-top:34px}
+ .section-head h2{font-size:26px}
+ .article{padding:22px 18px}
+ .article h2{font-size:23px}
+ .blog-index-links a{min-height:38px;display:flex;align-items:center}
+ .tb-logo{gap:8px;font-size:11px;letter-spacing:.1em}
+ .tb-logo img{width:27px;height:27px}
+ .tb-right{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ .hero h1 .toolbox-word,.blog-index-links a,.tb-links,.tb-links a,.card,.btn{transition:none!important}
+}</style>
 </head>
 <body>
 <script>try{if(localStorage.getItem("toolboxTheme")!=="dark")document.body.classList.add("light")}catch(e){document.body.classList.add("light")}</script>
 <div id="readBar" aria-hidden="true"></div>
 <header class="tb-top"><div class="tb-wrap tb-inner">
   <div class="tb-left"><a class="tb-logo" href="/" aria-label="TOOLBOX"><img src="/favicon.png" alt="" width="30" height="30"><span>TOOLBOX</span></a>
-  <div class="tb-links" role="navigation" aria-label="Principal"><a href="/#herramientas">Herramientas</a><a href="/blog.html" aria-current="page">Blog</a><a href="/TOOLBOXAI">TOOLBOX AI</a></div></div>
+  <button class="tb-menu-button" id="tbMenuButton" type="button" aria-expanded="false" aria-controls="tbSiteNav">Menú <span aria-hidden="true">⌄</span></button><nav class="tb-links" id="tbSiteNav" aria-label="Principal"><a href="/#herramientas">Herramientas</a><a href="/blog.html" aria-current="page">Blog</a><a href="/TOOLBOXAI">TOOLBOX AI</a></nav></div>
   <div class="tb-right"><button id="themeButton" onclick="tema()" class="tb-btn" type="button" aria-label="Cambiar tema" title="Cambiar tema"></button></div>
 </div></header>
 <header class="hero">
-  <div class="badge">📚 BLOG · GUÍAS · TUTORIALES · IA</div>
+  <div class="badge">Blog de TOOLBOX</div>
   <h1>Aprende a hacer más con <span>TOOLBOX.</span></h1>
-  <p>Guías prácticas y explicaciones sencillas para estudiar, trabajar, escribir, usar la inteligencia artificial y aprovechar mejor las herramientas online gratuitas, sin descargar programas ni instalar ninguna app — funcionan igual desde Android, Windows o cualquier otra plataforma.</p>
+  <p>Guías claras para usar TOOLBOX: inteligencia artificial, texto, imágenes, archivos y productividad.</p>
   <div class="hero-actions"><a class="btn" href="#ultimos">Ver tutoriales →</a><a class="btn btn-ghost" href="/TOOLBOXAI">✦ Probar TOOLBOX AI</a></div>
 </header>
 <main class="container">
@@ -384,33 +447,18 @@ footer.tb-footer{margin-top:80px}
   </section>
   <section class="ai-banner" aria-label="TOOLBOX AI">
     <div class="ai-banner-icon" aria-hidden="true">✦</div>
-    <div class="ai-banner-text"><strong>Conoce TOOLBOX AI</strong><span>Un asistente gratuito para hacer esquemas, resúmenes y tablas, explicarte temas, buscar en la web mostrando las fuentes y ayudarte a programar. Tus conversaciones se guardan en tu dispositivo.</span></div>
+    <div class="ai-banner-text"><strong>Conoce TOOLBOX AI</strong><span>Pide explicaciones, resúmenes, esquemas o ayuda con tus textos desde un chat.</span></div>
     <a class="btn" href="/TOOLBOXAI">Probar TOOLBOX AI →</a>
   </section>
   <div class="blog-index" id="indice">
-  <div class="blog-index-title">🧭 Índice rápido · salta directamente al tutorial que buscas</div>
+  <div class="blog-index-title">En esta página</div>
   <div class="blog-index-links">
-    <a href="#elegir-herramienta">🧰 Elegir herramienta</a>
-    <a href="#que-es-ia">🤖 Qué es la IA</a>
-    <a href="#ia-toolbox">✦ TOOLBOX AI</a>
-    <a href="#prompts">💬 Prompts</a>
-    <a href="#estudiar-ia">🎓 Estudiar con IA</a>
-    <a href="#textos-ia">✍️ Textos con IA</a>
-    <a href="#limites-ia">⚠️ Límites de la IA</a>
-    <a href="#png-jpg">📄 PNG vs JPG</a>
-    <a href="#ocr">🔎 OCR</a>
-    <a href="#pomodoro">🍅 Pomodoro</a>
-    <a href="#contrasenas">🔐 Contraseñas</a>
-    <a href="#colores">🎨 Colores</a>
-    <a href="#calculadora">🧮 Calculadora</a>
-    <a href="#pdf">📄 PDF</a>
-    <a href="#sin-instalar">📱 Sin instalar</a>
-    <a href="#privacidad-seguridad">🛡️ Privacidad</a>
+    <a href="#elegir-herramienta">Elegir herramienta</a><a href="#que-es-ia">Qué es la IA</a><a href="#ia-toolbox">TOOLBOX AI</a><a href="#prompts">Escribir prompts</a><a href="#estudiar-ia">Estudiar con IA</a><a href="#textos-ia">Herramientas de texto</a><a href="#limites-ia">Límites de la IA</a><a href="#png-jpg">PNG y JPG</a><a href="#ocr">Extraer texto (OCR)</a><a href="#pomodoro">Pomodoro</a><a href="#contrasenas">Contraseñas</a><a href="#colores">Colores</a><a href="#calculadora">Calculadora</a><a href="#pdf">PDF</a><a href="#sin-instalar">Usar sin instalar</a><a href="#privacidad-seguridad">Privacidad</a>
   </div>
 </div>
 <section class="section" id="ultimos">
     <div class="section-head">
-      <div><h2>✨ Tutoriales y guías</h2><p>Contenido práctico relacionado con las herramientas que puedes encontrar en TOOLBOX.</p></div>
+      <div><h2>Tutoriales y guías</h2><p>Instrucciones claras para resolver tareas habituales con TOOLBOX.</p></div>
     </div>
     <div class="blog-filters" id="blogFilters">
       <div class="filter-search"><span aria-hidden="true">⌕</span><input id="blogSearch" type="search" placeholder="Buscar tutorial…" autocomplete="off" aria-label="Buscar tutorial"></div>
@@ -424,21 +472,21 @@ footer.tb-footer{margin-top:80px}
       </div>
     </div>
     <div class="grid">
-      <article class="card" data-cat="ia"><div class="card-icon">🤖</div><div class="tag">IA</div><h3>Qué es la inteligencia artificial generativa, explicada fácil</h3><p>Cómo funciona un asistente de IA, qué se le da bien y qué no, sin tecnicismos.</p><a class="read" href="#que-es-ia">Leer guía →</a></article>
-      <article class="card" data-cat="ia"><div class="card-icon">✦</div><div class="tag">IA · TOOLBOX AI</div><h3>TOOLBOX AI: qué puede hacer y cómo sacarle partido</h3><p>Conversaciones, nombres automáticos, esquemas, tablas, búsqueda en la web con fuentes y atajos de teclado.</p><a class="read" href="#ia-toolbox">Leer guía →</a></article>
-      <article class="card" data-cat="ia"><div class="card-icon">💬</div><div class="tag">IA</div><h3>Cómo escribir buenos prompts para obtener mejores respuestas</h3><p>Una fórmula sencilla, ejemplos antes y después y una plantilla que puedes reutilizar.</p><a class="read" href="#prompts">Leer guía →</a></article>
-      <article class="card" data-cat="ia"><div class="card-icon">🎓</div><div class="tag">IA · Estudio</div><h3>Cómo estudiar con IA sin dejar de aprender</h3><p>Esquemas, resúmenes, tests y un flujo de estudio para entender de verdad.</p><a class="read" href="#estudiar-ia">Leer guía →</a></article>
-      <article class="card" data-cat="ia"><div class="card-icon">✍️</div><div class="tag">IA · Texto</div><h3>Humanizador, corrector y simplificador: cuál usar</h3><p>Qué hace cada herramienta de texto con IA y en qué orden combinarlas.</p><a class="read" href="#textos-ia">Leer guía →</a></article>
-      <article class="card" data-cat="ia"><div class="card-icon">⚠️</div><div class="tag">IA · Uso responsable</div><h3>Límites de la IA: errores, invenciones y cómo comprobar</h3><p>Señales de alerta y hábitos para no fiarte ciegamente de una respuesta.</p><a class="read" href="#limites-ia">Leer guía →</a></article>
-      <article class="card" data-cat="archivos"><div class="card-icon">📄</div><div class="tag">Archivos</div><h3>PNG a JPG: qué formato elegir y cuándo</h3><p>Descubre las diferencias entre PNG y JPG y cuándo conviene convertir una imagen para compartirla o ahorrar espacio.</p><a class="read" href="#png-jpg">Leer tutorial →</a></article>
-      <article class="card" data-cat="archivos"><div class="card-icon">🔎</div><div class="tag">Texto e imágenes</div><h3>Cómo extraer texto de una imagen con OCR</h3><p>Aprende qué es el OCR, para qué sirve y cómo convertir una foto de un documento en texto editable.</p><a class="read" href="#ocr">Leer tutorial →</a></article>
-      <article class="card" data-cat="productividad"><div class="card-icon">🍅</div><div class="tag">Productividad</div><h3>Pomodoro: una forma sencilla de organizar el estudio</h3><p>Una guía práctica para trabajar por bloques, hacer descansos y mantener una rutina sin complicarla.</p><a class="read" href="#pomodoro">Leer tutorial →</a></article>
-      <article class="card" data-cat="seguridad"><div class="card-icon">🔐</div><div class="tag">Seguridad</div><h3>Qué debe tener una contraseña segura</h3><p>Longitud, variedad y hábitos básicos para mejorar la seguridad de tus cuentas y evitar contraseñas fáciles de adivinar.</p><a class="read" href="#contrasenas">Leer guía →</a></article>
-      <article class="card" data-cat="utilidades"><div class="card-icon">🎨</div><div class="tag">Imágenes</div><h3>Cómo elegir colores para una página web</h3><p>Aprende a crear una combinación de colores clara, legible y coherente para una web o proyecto digital.</p><a class="read" href="#colores">Leer guía →</a></article>
-      <article class="card" data-cat="utilidades"><div class="card-icon">🧮</div><div class="tag">Utilidades</div><h3>Cuándo usar una calculadora online</h3><p>Desde operaciones rápidas hasta cálculos cotidianos: ideas para aprovechar una calculadora digital sin perder tiempo.</p><a class="read" href="#calculadora">Leer guía →</a></article>
-      <article class="card" data-cat="archivos"><div class="card-icon">📄</div><div class="tag">Archivos</div><h3>Pasar un documento o imagen a PDF sin instalar nada</h3><p>Cuándo conviene un PDF frente a otros formatos y cómo conseguirlo sin descargar programas en tu ordenador.</p><a class="read" href="#pdf">Leer guía →</a></article>
-      <article class="card" data-cat="utilidades"><div class="card-icon">📱</div><div class="tag">Compatibilidad</div><h3>Herramientas online en Android, Windows y cualquier plataforma</h3><p>Por qué no necesitas una app ni un software distinto para cada sistema: todo funciona igual desde el navegador.</p><a class="read" href="#sin-instalar">Leer guía →</a></article>
-      <article class="card" data-cat="seguridad"><div class="card-icon">🛡️</div><div class="tag">Privacidad</div><h3>¿Es seguro usar herramientas online con tus datos?</h3><p>Qué mirar antes de confiar en un sitio web y por qué el procesado en tu propio navegador es más seguro.</p><a class="read" href="#privacidad-seguridad">Leer guía →</a></article>
+      <article class="card" data-cat="ia"><div class="tag">IA</div><h3>Qué es la inteligencia artificial generativa, explicada fácil</h3><p>Cómo funciona un asistente de IA, qué se le da bien y qué no, sin tecnicismos.</p><a class="read" href="#que-es-ia">Leer guía →</a></article>
+      <article class="card" data-cat="ia"><div class="tag">IA · TOOLBOX AI</div><h3>TOOLBOX AI: qué puede hacer y cómo sacarle partido</h3><p>Conversaciones, nombres automáticos, esquemas, tablas, búsqueda en la web con fuentes y atajos de teclado.</p><a class="read" href="#ia-toolbox">Leer guía →</a></article>
+      <article class="card" data-cat="ia"><div class="tag">IA</div><h3>Cómo escribir buenos prompts para obtener mejores respuestas</h3><p>Una fórmula sencilla, ejemplos antes y después y una plantilla que puedes reutilizar.</p><a class="read" href="#prompts">Leer guía →</a></article>
+      <article class="card" data-cat="ia"><div class="tag">IA · Estudio</div><h3>Cómo estudiar con IA sin dejar de aprender</h3><p>Esquemas, resúmenes, tests y un flujo de estudio para entender de verdad.</p><a class="read" href="#estudiar-ia">Leer guía →</a></article>
+      <article class="card" data-cat="ia"><div class="tag">IA · Texto</div><h3>Humanizador, corrector y simplificador: cuál usar</h3><p>Qué hace cada herramienta de texto con IA y en qué orden combinarlas.</p><a class="read" href="#textos-ia">Leer guía →</a></article>
+      <article class="card" data-cat="ia"><div class="tag">IA · Uso responsable</div><h3>Límites de la IA: errores, invenciones y cómo comprobar</h3><p>Señales de alerta y hábitos para no fiarte ciegamente de una respuesta.</p><a class="read" href="#limites-ia">Leer guía →</a></article>
+      <article class="card" data-cat="archivos"><div class="tag">Archivos</div><h3>PNG a JPG: qué formato elegir y cuándo</h3><p>Descubre las diferencias entre PNG y JPG y cuándo conviene convertir una imagen para compartirla o ahorrar espacio.</p><a class="read" href="#png-jpg">Leer tutorial →</a></article>
+      <article class="card" data-cat="archivos"><div class="tag">Texto e imágenes</div><h3>Cómo extraer texto de una imagen con OCR</h3><p>Aprende qué es el OCR, para qué sirve y cómo convertir una foto de un documento en texto editable.</p><a class="read" href="#ocr">Leer tutorial →</a></article>
+      <article class="card" data-cat="productividad"><div class="tag">Productividad</div><h3>Pomodoro: una forma sencilla de organizar el estudio</h3><p>Una guía práctica para trabajar por bloques, hacer descansos y mantener una rutina sin complicarla.</p><a class="read" href="#pomodoro">Leer tutorial →</a></article>
+      <article class="card" data-cat="seguridad"><div class="tag">Seguridad</div><h3>Qué debe tener una contraseña segura</h3><p>Longitud, variedad y hábitos básicos para mejorar la seguridad de tus cuentas y evitar contraseñas fáciles de adivinar.</p><a class="read" href="#contrasenas">Leer guía →</a></article>
+      <article class="card" data-cat="utilidades"><div class="tag">Imágenes</div><h3>Cómo elegir colores para una página web</h3><p>Aprende a crear una combinación de colores clara, legible y coherente para una web o proyecto digital.</p><a class="read" href="#colores">Leer guía →</a></article>
+      <article class="card" data-cat="utilidades"><div class="tag">Utilidades</div><h3>Cuándo usar una calculadora online</h3><p>Desde operaciones rápidas hasta cálculos cotidianos: ideas para aprovechar una calculadora digital sin perder tiempo.</p><a class="read" href="#calculadora">Leer guía →</a></article>
+      <article class="card" data-cat="archivos"><div class="tag">Archivos</div><h3>Pasar un documento o imagen a PDF sin instalar nada</h3><p>Cuándo conviene un PDF frente a otros formatos y cómo conseguirlo sin descargar programas en tu ordenador.</p><a class="read" href="#pdf">Leer guía →</a></article>
+      <article class="card" data-cat="utilidades"><div class="tag">Compatibilidad</div><h3>Herramientas online en Android, Windows y cualquier plataforma</h3><p>Por qué no necesitas una app ni un software distinto para cada sistema: todo funciona igual desde el navegador.</p><a class="read" href="#sin-instalar">Leer guía →</a></article>
+      <article class="card" data-cat="seguridad"><div class="tag">Privacidad</div><h3>¿Es seguro usar herramientas online con tus datos?</h3><p>Qué mirar antes de confiar en un sitio web y por qué el procesado en tu propio navegador es más seguro.</p><a class="read" href="#privacidad-seguridad">Leer guía →</a></article>
     </div>
     <p class="no-results" id="noResults" hidden>No hay tutoriales que coincidan con tu búsqueda. Prueba con otra palabra o elige «Todos».</p>
   </section>
@@ -974,19 +1022,20 @@ function paintTheme(){
   const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
   const arts=[...map.keys()].map(id=>document.getElementById(id)).filter(Boolean);
   if(!('IntersectionObserver' in window)||!arts.length)return;
-  const io=new IntersectionObserver(es=>{
-    es.forEach(e=>{
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
       if(!e.isIntersecting)return;
-      links.forEach(l=>l.classList.remove('active'));
+      links.forEach(l=>{l.classList.remove('active');l.removeAttribute('aria-current');});
       const a=map.get(e.target.id);
-      if(a){a.classList.add('active');
+      if(a){a.classList.add('active');a.setAttribute('aria-current','location');
         const box=a.parentElement;
-        box.scrollTo({left:a.offsetLeft-box.clientWidth/2+a.clientWidth/2,behavior:'smooth'});}
+        if(window.matchMedia('(max-width:760px)').matches){box.scrollTo({left:a.offsetLeft-box.clientWidth/2+a.clientWidth/2,behavior:'smooth'});}
+        else{box.scrollTo({top:a.offsetTop-box.offsetTop-box.clientHeight/2+a.clientHeight/2,behavior:'smooth'});}
+      }
     });
   },{rootMargin:'-30% 0px -60% 0px'});
   arts.forEach(a=>io.observe(a));
 })();
-
 (function(){
   const $=(q,r)=>(r||document).querySelector(q), $$=(q,r)=>[...(r||document).querySelectorAll(q)];
   const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1030,6 +1079,27 @@ function paintTheme(){
     if(top)top.classList.toggle('show',h.scrollTop>700);};
   top&&top.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
   window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+})();
+</script>
+<script>
+(()=>{
+  const titleWord=document.querySelector('.hero h1 span');
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!titleWord||!titleWord.textContent.trim().toUpperCase().startsWith('TOOLBOX'))return;
+  titleWord.classList.add('toolbox-word');
+  titleWord.textContent='TOOLBOX';
+  const dot=document.createElement('span');dot.textContent='.';dot.setAttribute('aria-hidden','true');titleWord.after(dot);
+  titleWord.dataset.font='0';
+  if(!reduced){let font=0;window.setInterval(()=>{titleWord.classList.add('is-changing');window.setTimeout(()=>{font=(font+1)%6;titleWord.dataset.font=String(font);titleWord.classList.remove('is-changing');},260);},3400);}
+})();
+(()=>{
+  const button=document.getElementById('tbMenuButton'),nav=document.getElementById('tbSiteNav');
+  if(!button||!nav)return;
+  const close=()=>{nav.classList.remove('is-open');button.setAttribute('aria-expanded','false');};
+  button.addEventListener('click',()=>{const open=!nav.classList.contains('is-open');nav.classList.toggle('is-open',open);button.setAttribute('aria-expanded',String(open));});
+  nav.addEventListener('click',e=>{if(e.target.closest('a'))close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();button.focus();}});
+  document.addEventListener('click',e=>{if(!nav.contains(e.target)&&!button.contains(e.target))close();});
 })();
 </script>
 </body>
