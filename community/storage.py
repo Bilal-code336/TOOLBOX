@@ -46,9 +46,11 @@ class CommunityStorage:
                     fcntl.flock(f.fileno(), fcntl.LOCK_UN)
             tmp_file.replace(self.tools_file)
 
-    def get_tools(self, page: int = 1, per_page: int = 12, tag: str = None, search: str = None) -> dict:
+    def get_tools(self, page: int = 1, per_page: int = 12, tag: str = None, search: str = None, status: str = "approved") -> dict:
         data = self._read()
         tools = data.get("tools", [])
+        if status:  # la galería pública solo muestra lo aprobado
+            tools = [t for t in tools if t.get("status") == status]
 
         if tag:
             tools = [t for t in tools if tag in t.get("tags", [])]
@@ -84,6 +86,8 @@ class CommunityStorage:
         data = self._read()
         tags = set()
         for tool in data.get("tools", []):
+            if tool.get("status") != "approved":
+                continue
             for tag in tool.get("tags", []):
                 tags.add(tag)
         return sorted(tags)
@@ -166,3 +170,10 @@ class CommunityStorage:
                 self._write_atomic(data)
                 return True
         return False
+
+    def list_all(self, status: str = None) -> list:
+        """Todas las herramientas (para el panel de administración)."""
+        tools = self._read().get("tools", [])
+        if status:
+            tools = [t for t in tools if t.get("status") == status]
+        return sorted(tools, key=lambda t: t.get("created_at", 0), reverse=True)
