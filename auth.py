@@ -26,10 +26,39 @@ except ImportError:
     bcrypt = None
 
 import secrets
+import unicodedata
 
 SESSION_DAYS = 30
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$")
-PUBLIC_FIELDS = ("id", "email", "name", "created_at", "tools_count", "provider", "picture")
+PUBLIC_FIELDS = ("id", "email", "name", "created_at", "tools_count", "provider", "picture", "handle", "bio")
+HANDLE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,22}[a-z0-9]$")  # 3-24, sin guion al principio ni al final
+RESERVED_HANDLES = {"admin", "administrator", "api", "u", "me", "toolbox", "community", "comunidad", "login", "register",
+                    "root", "null", "undefined", "www", "support", "soporte", "staff", "moderator", "system"}
+BIO_MAX = 500
+_CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def slugify_handle(text: str) -> str:
+    t = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()
+    t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:24].strip("-")
+    return t if len(t) >= 3 else (t + "-user").strip("-")[:24]
+
+
+def _unique_handle(base: str, taken: set) -> str:
+    base = slugify_handle(base)
+    if base in RESERVED_HANDLES:
+        base = (base + "-user")[:24]
+    cand, i = base, 2
+    while cand in taken or cand in RESERVED_HANDLES or not HANDLE_RE.match(cand):
+        suffix = "-" + str(i)
+        cand = (base[: 24 - len(suffix)].strip("-") + suffix)
+        i += 1
+    return cand
+
+
+def clean_text(s: str, limit: int) -> str:
+    s = _CTRL.sub("", (s or "").replace("\r\n", "\n")).strip()
+    return re.sub(r"\n{3,}", "\n\n", s)[:limit]
 
 
 def _hash_sid(session_id: str) -> str:
@@ -38,7 +67,9 @@ def _hash_sid(session_id: str) -> str:
 
 
 def public_user(user: dict) -> dict:
-    return {k: user.get(k) for k in PUBLIC_FIELDS if k in user}
+    d = {k: user.get(k) for k in PUBLIC_FIELDS if k in user}
+    d["is_admin"] = user.get("role") == "admin"
+    return d
 
 
 # ---------------------------------------------------------------- almacenamiento
@@ -55,6 +86,7 @@ class AuthStorage:
         for f, key in ((self.users_file, "users"), (self.sessions_file, "sessions")):
             if not f.exists():
                 self._dump(f, {key: [], "version": 1})
+        self.ensure_handles()
 
     @contextmanager
     def _tx(self):
@@ -101,6 +133,58 @@ class AuthStorage:
                     return u
         return None
 
+    def ensure_handles(self):
+        """Las cuentas antiguas (sin página de usuario) reciben su @usuario automáticamente."""
+        with self._tx():
+            data = self._load(self.users_file)
+            taken = {u.get("handle") for u in data["users"] if u.get("handle")}
+            changed = False
+            for u in data["users"]:
+                if not u.get("handle"):
+                    u["handle"] = _unique_handle(u.get("name") or u.get("email", "").split("@")[0], taken)
+                    taken.add(u["handle"])
+                    changed = True
+                if "bio" not in u:
+                    u["bio"] = ""
+                    changed = True
+            if changed:
+                self._dump(self.users_file, data)
+
+    def get_user_by_handle(self, handle: str) -> Optional[dict]:
+        handle = (handle or "").lower()
+        with self._tx():
+            for u in self._load(self.users_file)["users"]:
+                if u.get("handle") == handle:
+                    return u
+        return None
+
+    def update_profile(self, user_id: str, name=None, bio=None, handle=None):
+        """Devuelve (usuario, None) o (None, (mensaje, estado_http)). La unicidad del @usuario se comprueba dentro del bloqueo."""
+        with self._tx():
+            data = self._load(self.users_file)
+            me = next((u for u in data["users"] if u.get("id") == user_id), None)
+            if not me:
+                return None, ("Usuario no encontrado", 404)
+            if name is not None:
+                name = clean_text(name, 50)
+                if not name:
+                    return None, ("El nombre no puede estar vacío", 400)
+                me["name"] = name
+            if bio is not None:
+                me["bio"] = clean_text(bio, BIO_MAX)
+            if handle is not None:
+                h = (handle or "").strip().lower().lstrip("@")
+                if not HANDLE_RE.match(h):
+                    return None, ("El usuario debe tener 3-24 caracteres: letras minúsculas, números y guiones (sin guion al principio ni al final).", 400)
+                if h in RESERVED_HANDLES:
+                    return None, ("Ese nombre de usuario está reservado.", 400)
+                if any(u.get("handle") == h and u.get("id") != user_id for u in data["users"]):
+                    return None, ("Ese nombre de usuario ya está en uso.", 409)
+                me["handle"] = h
+            me["updated_at"] = time.time()
+            self._dump(self.users_file, data)
+            return dict(me), None
+
     def get_user_by_google_sub(self, sub: str) -> Optional[dict]:
         with self._tx():
             for u in self._load(self.users_file)["users"]:
@@ -124,6 +208,8 @@ class AuthStorage:
                 "email_verified": False, "tools_count": 0,
                 "status": "active", "provider": "password",
             }
+            user["handle"] = _unique_handle(name, {u.get("handle") for u in data["users"] if u.get("handle")})
+            user["bio"] = ""
             user.update(extra)
             data["users"].append(user)
             self._dump(self.users_file, data)
@@ -327,6 +413,14 @@ class AuthManager:
             return None
         return public_user(user)
 
+    def get_admin(self, request) -> Optional[dict]:
+        """La cuenta de la sesión actual, solo si es administradora y está activa."""
+        pub = self.get_current_user(request)
+        if not pub:
+            return None
+        user = self.storage.get_user_by_id(pub["id"])
+        return public_user(user) if user and user.get("role") == "admin" else None
+
     def require_auth(self, request) -> dict:
         user = self.get_current_user(request)
         if not user:
@@ -406,7 +500,16 @@ class AuthManager:
     def logout(self, session_id: str) -> bool:
         return self.storage.delete_session(session_id)
 
+    def update_profile(self, user_id: str, name=None, bio=None, handle=None) -> dict:
+        user, err = self.storage.update_profile(user_id, name, bio, handle)
+        if err:
+            return {"error": err[0], "status": err[1]}
+        return {"user": public_user(user)}
+
     # --- control del administrador
+    def admin_set_role(self, user_id: str, admin: bool) -> bool:
+        return self.storage.update_user(user_id, {"role": "admin" if admin else "user"})
+
     def admin_set_suspended(self, user_id: str, suspended: bool) -> bool:
         ok = self.storage.update_user(user_id, {"status": "suspended" if suspended else "active"})
         if ok and suspended:

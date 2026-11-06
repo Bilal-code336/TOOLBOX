@@ -44,6 +44,8 @@ from community.rate_limit import UploadRateLimiter
 from auth import AuthStorage, AuthManager, AttemptLimiter, public_user, hash_password, verify_password
 from werkzeug.exceptions import HTTPException
 import hmac
+from flask import redirect as _redirect
+from urllib.parse import quote as _quote
 
 # Community tools initialization
 # Default to local data dir for dev; on Render set COMMUNITY_DATA_DIR env var to persistent disk path
@@ -355,18 +357,8 @@ def community_tools_list():
 
         result = community_storage.get_tools(page=page, per_page=per_page, tag=tag, search=search)
 
-        safe_tools = []
-        for tool in result["tools"]:
-            safe_tools.append({
-                "id": tool["id"],
-                "name": tool["name"],
-                "description": tool["description"],
-                "tags": tool["tags"],
-                "author": tool["author"],
-                "views": tool.get("views", 0),
-                "forks": tool.get("forks", 0),
-                "created_at": tool.get("created_at", 0)
-            })
+        autores = _autores()
+        safe_tools = [_resumen_herramienta(tool, autores) for tool in result["tools"]]
 
         return jsonify({
             "ok": True,
@@ -381,24 +373,111 @@ def community_tools_list():
         return jsonify({"ok": False, "error": str(e)}), 500
 
 
+def _autores():
+    """id de usuario -> datos públicos del autor (para enlazar cada herramienta con su página)."""
+    return {u["id"]: {"name": u.get("name"), "handle": u.get("handle"), "status": u.get("status", "active")}
+            for u in auth_storage.list_users()}
+
+
+def _resumen_herramienta(tool, autores, incluir_estado=False):
+    au = autores.get(tool.get("user_id"), {})
+    d = {
+        "id": tool["id"], "name": tool["name"], "description": tool.get("description", ""),
+        "tags": tool.get("tags", []), "author": au.get("name") or tool.get("author", "Anónimo"),
+        "author_handle": au.get("handle"), "views": tool.get("views", 0), "forks": tool.get("forks", 0),
+        "created_at": tool.get("created_at", 0), "updated_at": tool.get("updated_at", 0),
+    }
+    if incluir_estado:
+        d["status"] = tool.get("status", "pending_review")
+    return d
+
+
+def _estado_tras_revision(review):
+    """Por defecto, toda herramienta nueva o editada espera tu aprobación. AUTO_APPROVE=1 aprueba sola las de riesgo bajo."""
+    if os.environ.get("AUTO_APPROVE") == "1" and review.get("approved") and review.get("risk_level") == "low":
+        return "approved"
+    return "pending_review"
+
+
 @app.route("/api/community/tools/<tool_id>")
 def community_tool_get(tool_id):
-    """Get single tool with full code for sandbox preview."""
+    """Una herramienta con su código (para la vista previa aislada)."""
     try:
         tool = community_storage.get_tool(tool_id)
         if not tool:
             return jsonify({"ok": False, "error": "Herramienta no encontrada"}), 404
-
-        if tool.get("status") != "approved":
+        viewer = auth_manager.get_current_user(request)
+        es_dueno = bool(viewer and tool.get("user_id") and viewer["id"] == tool["user_id"])
+        au = _autores().get(tool.get("user_id"), {})
+        if not es_dueno and (tool.get("status") != "approved" or au.get("status", "active") != "active"):
             return jsonify({"ok": False, "error": "Herramienta no disponible"}), 404
-
-        return jsonify({
-            "ok": True,
-            "tool": tool
-        })
+        data = dict(tool)
+        data.pop("user_id", None)
+        data.update({"author": au.get("name") or tool.get("author", "Anónimo"), "author_handle": au.get("handle"), "is_owner": es_dueno})
+        resp = jsonify({"ok": True, "tool": data})
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
     except Exception as e:
         print(traceback.format_exc())
         return jsonify({"ok": False, "error": str(e)}), 500
+
+
+@app.route("/api/community/users/<handle>")
+def community_user_profile(handle):
+    """Página pública de un usuario: nombre, bio y sus herramientas (el dueño ve también las pendientes)."""
+    try:
+        user = auth_storage.get_user_by_handle(handle)
+        viewer = auth_manager.get_current_user(request)
+        es_dueno = bool(viewer and user and viewer["id"] == user["id"])
+        if not user or (user.get("status", "active") != "active" and not es_dueno):
+            return jsonify({"ok": False, "error": "Usuario no encontrado"}), 404
+        autores = {user["id"]: {"name": user.get("name"), "handle": user.get("handle")}}
+        propias = [x for x in community_storage.list_all() if x.get("user_id") == user["id"]]
+        visibles = propias if es_dueno else [x for x in propias if x.get("status") == "approved"]
+        resp = jsonify({
+            "ok": True,
+            "profile": {"handle": user["handle"], "name": user.get("name"), "bio": user.get("bio", ""),
+                        "created_at": user.get("created_at", 0), "is_owner": es_dueno,
+                        "tools_count": len([x for x in propias if x.get("status") == "approved"])},
+            "tools": [_resumen_herramienta(x, autores, incluir_estado=es_dueno) for x in visibles],
+        })
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+    except Exception as e:
+        print(traceback.format_exc())
+        return jsonify({"ok": False, "error": str(e)}), 500
+
+
+@app.route("/u/<handle>")
+def usuario_pagina(handle):
+    """Enlace corto y compartible a la página de un usuario."""
+    return _redirect("/community.html?u=" + _quote(handle.lower(), safe=""), code=302)
+
+
+@app.route("/api/user/profile", methods=["PUT"])
+def user_profile_update():
+    user = auth_manager.require_auth(request)
+    data = request.get_json(silent=True) or {}
+    result = auth_manager.update_profile(user["id"], data.get("name"), data.get("bio"), data.get("handle"))
+    if "error" in result:
+        return jsonify({"ok": False, "error": result["error"]}), result.get("status", 400)
+    return jsonify({"ok": True, "user": result["user"]})
+
+
+@app.route("/api/user/tools/<tool_id>")
+def user_tool_get(tool_id):
+    """Una herramienta propia completa (para editarla), esté aprobada o no."""
+    user = auth_manager.require_auth(request)
+    tool = community_storage.get_tool(tool_id)
+    if not tool:
+        return jsonify({"ok": False, "error": "Herramienta no encontrada"}), 404
+    if tool.get("user_id") != user["id"]:
+        return jsonify({"ok": False, "error": "No autorizado"}), 403
+    data = dict(tool)
+    data.pop("user_id", None)
+    resp = jsonify({"ok": True, "tool": data})
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 @app.route("/api/community/tags")
@@ -420,6 +499,9 @@ def community_upload():
         user = auth_manager.get_current_user(request)
         if not user:
             return jsonify({"ok": False, "error": "Autenticación requerida"}), 401
+
+        if user.get("tools_count", 0) >= int(os.environ.get("MAX_TOOLS_PER_USER", "30")):
+            return jsonify({"ok": False, "error": "Has alcanzado el máximo de herramientas por cuenta."}), 400
 
         ip = ip_cliente()
 
@@ -461,13 +543,17 @@ def community_upload():
             "user_id": user["id"]
         })
 
+        estado = _estado_tras_revision(review)
+        if estado != "pending_review":
+            community_storage.update_tool(tool_id, {"status": estado})
         auth_storage.increment_tools_count(user["id"])
         upload_rate_limiter.record_upload(ip)
 
         return jsonify({
             "ok": True,
             "tool_id": tool_id,
-            "message": "Herramienta recibida. Pasó la revisión automática y queda pendiente de aprobación. ¡Gracias por contribuir!",
+            "status": estado,
+            "message": "Herramienta publicada." if estado == "approved" else "Herramienta recibida. Pasó la revisión automática y queda pendiente de aprobación. ¡Gracias por contribuir!",
             "review": review
         })
 
@@ -607,25 +693,42 @@ def auth_me():
 
 
 # ============================================================
-# ADMINISTRACIÓN (solo tú): cuentas y herramientas
-# Se activa poniendo ADMIN_KEY (mín. 16 caracteres) en las variables de entorno de Render.
-# El panel está en /admin.html y pide esa clave; sin ADMIN_KEY estas rutas responden 404.
+# ADMINISTRACIÓN (solo tu cuenta): cuentas y herramientas
+# Tu cuenta pasa a ser administradora UNA vez, en /admin.html, con la clave ADMIN_KEY (mín. 16 caracteres)
+# puesta en las variables de entorno de Render. Después entras con tu sesión normal y la clave ya no hace falta.
 # ============================================================
 
-admin_limiter = AttemptLimiter(max_per_key=10, max_per_ip=10, window=900)
+admin_limiter = AttemptLimiter(max_per_key=5, max_per_ip=10, window=900)
 
 
 def admin_required():
+    """Devuelve la cuenta administradora de la sesión actual; si no hay sesión, 401; si no es admin, 403."""
+    if not auth_manager.get_current_user(request):
+        abort(401, description="Inicia sesión para entrar en el panel")
+    admin = auth_manager.get_admin(request)
+    if not admin:
+        abort(403, description="Esta cuenta no es administradora")
+    return admin
+
+
+@app.route("/api/admin/claim", methods=["POST"])
+def admin_claim():
+    """Convierte en administradora la cuenta con sesión iniciada, si se aporta la clave ADMIN_KEY correcta."""
+    user = auth_manager.get_current_user(request)
+    if not user:
+        abort(401, description="Inicia sesión primero")
     key = os.environ.get("ADMIN_KEY", "")
     if len(key) < 16:
-        abort(404)
+        abort(404, description="El panel no está activado: falta ADMIN_KEY en el servidor (mínimo 16 caracteres)")
     ip = ip_cliente()
-    if admin_limiter.blocked(ip):
-        abort(429, description="Demasiados intentos")
-    sent = request.headers.get("X-Admin-Key", "")
+    if admin_limiter.blocked(ip, user["id"]):
+        abort(429, description="Demasiados intentos. Espera unos minutos.")
+    sent = str((request.get_json(silent=True) or {}).get("key", ""))
     if not hmac.compare_digest(sent.encode(), key.encode()):
-        admin_limiter.fail(ip)
-        abort(403, description="Clave de administrador incorrecta")
+        admin_limiter.fail(ip, user["id"])
+        abort(403, description="Clave incorrecta")
+    auth_manager.admin_set_role(user["id"], True)
+    return jsonify({"ok": True})
 
 
 @app.route("/api/admin/users")
@@ -643,16 +746,31 @@ def admin_users():
 
 @app.route("/api/admin/users/<user_id>/suspend", methods=["POST"])
 def admin_user_suspend(user_id):
-    admin_required()
+    admin = admin_required()
+    if user_id == admin["id"]:
+        abort(400, description="No puedes suspender tu propia cuenta")
     suspended = bool((request.get_json(silent=True) or {}).get("suspended", True))
     if not auth_manager.admin_set_suspended(user_id, suspended):
         abort(404, description="Usuario no encontrado")
     return jsonify({"ok": True})
 
 
+@app.route("/api/admin/users/<user_id>/role", methods=["POST"])
+def admin_user_role(user_id):
+    admin = admin_required()
+    if user_id == admin["id"]:
+        abort(400, description="No puedes quitarte el rol a ti mismo")
+    make_admin = bool((request.get_json(silent=True) or {}).get("admin", False))
+    if not auth_manager.admin_set_role(user_id, make_admin):
+        abort(404, description="Usuario no encontrado")
+    return jsonify({"ok": True})
+
+
 @app.route("/api/admin/users/<user_id>", methods=["DELETE"])
 def admin_user_delete(user_id):
-    admin_required()
+    admin = admin_required()
+    if user_id == admin["id"]:
+        abort(400, description="No puedes eliminar tu propia cuenta desde aquí")
     if not auth_storage.get_user_by_id(user_id):
         abort(404, description="Usuario no encontrado")
     for tool in community_storage.list_all():
@@ -797,15 +915,17 @@ def user_update_tool(tool_id):
                 "review": review
             }), 400
 
+        estado = _estado_tras_revision(review)
         community_storage.update_tool(tool_id, {
             "name": name,
             "description": description,
             "code": code,
             "tags": tags,
+            "status": estado,
             "updated_at": time.time()
         })
 
-        return jsonify({"ok": True, "message": "Herramienta actualizada"})
+        return jsonify({"ok": True, "status": estado, "message": "Herramienta actualizada" if estado == "approved" else "Herramienta actualizada. Vuelve a quedar pendiente de aprobación."})
     except HTTPException:
         raise
     except Exception as e:

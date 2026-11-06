@@ -1229,6 +1229,77 @@ footer.tb-footer{margin-top:60px}
 .auth-submit:disabled{opacity:.6;cursor:progress}
 .auth-submit:focus-visible,.auth-tabs button:focus-visible,.auth-close:focus-visible,.auth-login:focus-visible,.auth-avatar:focus-visible,.auth-menu button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.auth-dialog[open],.auth-dialog::backdrop,.auth-menu{animation:authFade .15s ease}}
+
+/* ===== Páginas de usuario y editor de herramientas ===== */
+#profileView [hidden],#editorView [hidden]{display:none!important}
+.view-in{animation:viewIn .35s cubic-bezier(.16,1,.3,1)}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.back-link{display:inline-flex;align-items:center;gap:6px;margin:0 0 24px -6px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--muted);font:600 13px var(--font-display,inherit);cursor:pointer}
+.back-link:hover{color:var(--ink);background:var(--icon-bg)}
+.back-link:focus-visible,.pbtn:focus-visible,.pcard:focus-visible,.linkbtn:focus-visible,.new-tool-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.new-tool-btn{height:44px;padding:0 18px;border:0;border-radius:11px;background:var(--chip-bg);color:var(--chip-fg);font:700 14px var(--font-display,inherit);white-space:nowrap;cursor:pointer;transition:opacity .15s}
+.new-tool-btn:hover{opacity:.9}
+.prof-head{display:flex;gap:24px;align-items:flex-start;margin-bottom:32px}
+.prof-avatar{width:84px;height:84px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:22px;background:var(--icon-bg);color:var(--ink);font:700 34px var(--font-display,inherit)}
+.prof-id{flex:1;min-width:0}
+.prof-id h1{margin:0;font:700 clamp(26px,4vw,36px)/1.1 var(--font-display,inherit);letter-spacing:-.03em;overflow-wrap:anywhere;outline:none}
+.prof-handle{margin-top:6px;font:500 13px var(--font-mono);color:var(--muted)}
+.prof-bio{margin:14px 0 0;max-width:62ch;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.prof-bio.empty{color:var(--muted)}
+.prof-stats{margin-top:14px;font-size:13px;color:var(--muted)}
+.prof-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pbtn{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 13px var(--font-display,inherit);cursor:pointer;transition:border-color .15s,opacity .15s}
+.pbtn:hover{border-color:var(--line-strong)}
+.pbtn.primary{background:var(--chip-bg);color:var(--chip-fg);border-color:transparent}
+.pbtn.primary:hover{opacity:.9}
+.pbtn.danger{color:#d4574b}
+.pbtn:disabled{opacity:.6;cursor:progress}
+.linkbtn{padding:0;border:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;cursor:pointer}
+.prof-form{max-width:560px;margin:0 0 32px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card);animation:viewIn .3s cubic-bezier(.16,1,.3,1)}
+.pf-prefix{display:flex;align-items:center;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.pf-prefix span{padding-left:12px;color:var(--muted);font:500 15px var(--font-mono)}
+.pf-prefix input{margin:0!important;border:0!important;background:none!important;height:40px}
+.pf-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.auth-form textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font-display,inherit);resize:vertical}
+.auth-form textarea:hover{border-color:var(--line-strong)}
+.auth-form textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.prof-h2{margin:0 0 14px;font:700 18px var(--font-display,inherit);letter-spacing:-.01em}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.pcard{display:flex;flex-direction:column;gap:8px;text-align:left;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .15s,transform .2s cubic-bezier(.16,1,.3,1)}
+.pcard:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.pcard[aria-current="true"]{border-color:var(--accent)}
+.pcard h3{margin:0;font:700 16px var(--font-display,inherit);letter-spacing:-.01em;overflow-wrap:anywhere}
+.pcard p{margin:0;font-size:14px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcard .pmeta{margin-top:auto;display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+.pbadge{display:inline-block;padding:2px 9px;border:1px solid var(--line-strong);border-radius:20px;font:600 11px var(--font-display,inherit)}
+.pbadge.pending_review{color:var(--accent);border-color:var(--accent)}
+.pbadge.rejected{color:#d4574b;border-color:#d4574b}
+.ptags{display:flex;gap:6px;flex-wrap:wrap}
+.ptag{padding:2px 9px;border-radius:20px;background:var(--icon-bg);font:500 11px var(--font-mono);color:var(--muted)}
+.stage{scroll-margin-top:84px;margin:0 0 36px;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;animation:viewIn .35s cubic-bezier(.16,1,.3,1)}
+.stage-head{padding:20px 22px 16px;border-bottom:1px solid var(--line)}
+.stage-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.stage-title{margin:0;font:700 22px var(--font-display,inherit);letter-spacing:-.02em;outline:none;overflow-wrap:anywhere}
+.stage-desc{margin:8px 0 10px;max-width:70ch;line-height:1.55;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.stage-loading{padding:40px 22px;text-align:center;color:var(--muted)}
+.stage-frame{display:block;width:100%;height:min(70vh,640px);border:0;background:#fff}
+.stage-foot{display:flex;gap:8px;flex-wrap:wrap;padding:14px 22px;border-top:1px solid var(--line)}
+.ed-title{margin:0 0 6px;font:700 clamp(26px,4vw,34px)/1.15 var(--font-display,inherit);letter-spacing:-.03em;outline:none}
+.ed-sub{margin:0 0 24px;max-width:70ch;line-height:1.55;color:var(--muted)}
+.ed-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.ed-code{font:13px/1.55 var(--font-mono)!important;tab-size:2;white-space:pre}
+.ed-pv{position:sticky;top:84px}
+.ed-pv-head{margin-bottom:8px;font:500 11px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ed-pv iframe{display:block;width:100%;height:min(66vh,560px);border:1px solid var(--line);border-radius:14px;background:#fff}
+.ed-rules{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.ed-rules summary{cursor:pointer}
+.ed-rules ul{margin:8px 0 0;padding-left:18px;line-height:1.6}
+.ed-findings{margin:0 0 12px;padding:10px 12px 10px 28px;border:1px solid var(--line);border-radius:10px;font:12px/1.6 var(--font-mono);color:var(--muted);overflow-wrap:anywhere}
+.ed-gate{max-width:480px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.ed-gate p{margin:0 0 14px;line-height:1.55}
+@media (max-width:980px){.ed-grid{grid-template-columns:1fr}.ed-pv{position:static}}
+@media (max-width:640px){.prof-head{flex-direction:column;gap:16px}.prof-avatar{width:64px;height:64px;font-size:26px;border-radius:18px}.prof-actions{justify-content:flex-start}.stage-frame{height:70vh}}
+@media (prefers-reduced-motion:reduce){.view-in,.stage,.prof-form{animation:none}.pcard:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -1299,6 +1370,7 @@ footer.tb-footer{margin-top:60px}
             <input type="search" id="searchInput" placeholder="Buscar herramientas..." autocomplete="off" aria-label="Buscar herramientas">
             <button id="searchBtn" type="button" aria-label="Buscar">Buscar</button>
         </div>
+        <button type="button" class="new-tool-btn" id="newToolBtn">+ Crear herramienta</button>
     </header>
 
     <div class="filters" id="filters" role="group" aria-label="Filtrar por categoría"></div>
@@ -1369,6 +1441,85 @@ footer.tb-footer{margin-top:60px}
     </section>
 
 </main>
+
+<main id="profileView" class="container" role="main" aria-labelledby="profName" hidden>
+    <button type="button" class="back-link" id="profBack">&larr; Comunidad</button>
+    <div id="profMissing" hidden>
+        <h1 class="ed-title">Este usuario no existe</h1>
+        <p class="prof-bio empty">Puede que haya cambiado su nombre de usuario o que ya no esté disponible.</p>
+    </div>
+    <div id="profMain">
+        <section class="prof-head">
+            <div class="prof-avatar" id="profAvatar" aria-hidden="true"></div>
+            <div class="prof-id">
+                <h1 id="profName" tabindex="-1"></h1>
+                <div class="prof-handle" id="profHandle"></div>
+                <p class="prof-bio" id="profBio"></p>
+                <div class="prof-stats" id="profStats"></div>
+            </div>
+            <div class="prof-actions" id="profActions"></div>
+        </section>
+        <form class="auth-form prof-form" id="profForm" hidden novalidate>
+            <label>Nombre<input type="text" id="pfName" maxlength="50" autocomplete="nickname"></label>
+            <label>Usuario (es tu enlace)<span class="pf-prefix"><span>@</span><input type="text" id="pfHandle" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"></span></label>
+            <p class="auth-hint" id="pfLink"></p>
+            <label>Bio<textarea id="pfBio" rows="4" maxlength="500" placeholder="Cuéntales quién eres y qué herramientas haces."></textarea></label>
+            <p class="auth-hint"><span id="pfCount">0</span> / 500</p>
+            <p class="auth-error" id="pfError" role="alert" hidden></p>
+            <div class="pf-actions"><button class="pbtn primary" type="submit" id="pfSave">Guardar</button><button class="pbtn" type="button" id="pfCancel">Cancelar</button></div>
+        </form>
+        <section class="stage" id="toolStage" hidden aria-label="Herramienta abierta">
+            <div class="stage-head">
+                <div class="stage-top"><h2 class="stage-title" id="stageTitle" tabindex="-1"></h2><span class="pbadge" id="stageBadge" hidden></span></div>
+                <p class="stage-desc" id="stageDesc"></p>
+                <div class="ptags" id="stageTags"></div>
+            </div>
+            <div class="stage-loading" id="stageLoading" role="status">Cargando herramienta…</div>
+            <iframe class="stage-frame" id="stageFrame" title="Herramienta" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" hidden></iframe>
+            <div class="stage-foot" id="stageActions"></div>
+        </section>
+        <h2 class="prof-h2" id="profToolsTitle">Herramientas</h2>
+        <div class="pgrid" id="profGrid"></div>
+        <p class="prof-bio empty" id="profEmpty" hidden></p>
+    </div>
+</main>
+
+<main id="editorView" class="container" role="main" aria-labelledby="edTitle" hidden>
+    <button type="button" class="back-link" id="edBack">&larr; Volver</button>
+    <h1 class="ed-title" id="edTitle" tabindex="-1">Nueva herramienta</h1>
+    <p class="ed-sub">Una herramienta es un único archivo HTML con su CSS y su JavaScript dentro. Se ejecuta aislada: sin red, sin cookies y sin acceso a esta página.</p>
+    <div class="ed-gate" id="edGate" hidden>
+        <p>Necesitas una cuenta para crear herramientas.</p>
+        <button type="button" class="pbtn primary" id="edGateBtn">Iniciar sesión</button>
+    </div>
+    <div class="ed-grid" id="edGrid">
+        <form class="auth-form ed-form" id="edForm" novalidate>
+            <label>Nombre<input type="text" id="edName" maxlength="100" required></label>
+            <label>Descripción<textarea id="edDesc" rows="3" maxlength="1000" placeholder="¿Qué hace tu herramienta?"></textarea></label>
+            <label>Etiquetas (separadas por comas)<input type="text" id="edTags" placeholder="texto, utilidades" autocomplete="off"></label>
+            <label>Código (HTML + CSS + JS)<textarea id="edCode" class="ed-code" rows="18" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></label>
+            <p class="auth-hint"><span id="edCount">0</span> / 50.000 caracteres · <button type="button" class="linkbtn" id="edExample">Insertar ejemplo</button></p>
+            <details class="ed-rules">
+                <summary>Qué no se permite</summary>
+                <ul>
+                    <li>Red: <code>fetch</code>, <code>XMLHttpRequest</code>, <code>WebSocket</code>, <code>sendBeacon</code>.</li>
+                    <li>Almacenamiento: <code>localStorage</code>, <code>sessionStorage</code>, <code>indexedDB</code>, cookies.</li>
+                    <li>Ejecutar texto como código: <code>eval</code>, <code>Function</code>, <code>import()</code>, <code>require</code>.</li>
+                    <li>Salir de la herramienta: <code>window.open</code>, <code>location.href</code>, <code>postMessage</code>, portapapeles, geolocalización.</li>
+                </ul>
+            </details>
+            <p class="auth-error" id="edError" role="alert" hidden></p>
+            <ul class="ed-findings" id="edFindings" hidden></ul>
+            <div class="pf-actions"><button type="button" class="pbtn" id="edTest">Probar</button><button type="submit" class="pbtn primary" id="edSubmit">Publicar</button></div>
+        </form>
+        <div class="ed-pv">
+            <div class="ed-pv-head">Vista previa</div>
+            <iframe id="edFrame" title="Vista previa de tu herramienta" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe>
+            <p class="auth-hint" id="edPvHint">Pulsa «Probar» para ver tu herramienta.</p>
+        </div>
+    </div>
+</main>
+
 
 <!-- =========================================================
      FOOTER
@@ -1531,6 +1682,7 @@ function initLangSwitch() {
 ========================================================= */
 
 function switchView(view) {
+    ['profileView', 'editorView'].forEach(i => { const e = $(i); if (e) e.hidden = true; });
     const galleryView = $('galleryView');
     const previewView = $('previewView');
     const skipLink = $('skipLink');
@@ -1579,21 +1731,21 @@ function renderTools(tools) {
         $('grid').innerHTML = '';
         return;
     }
-    $('grid').innerHTML = tools.map(t => `
-        <article class="card" role="listitem" data-id="${t.id}">
+    $('grid').innerHTML = tools.map(tl => `
+        <article class="card" role="listitem" data-id="${tl.id}">
             <div class="card-header">
                 <div class="card-icon">✦</div>
                 <div>
-                    <div class="card-title">${escapeHtml(t.name)}</div>
-                    <div class="card-desc">${escapeHtml(t.description || t('no_description'))}</div>
+                    <div class="card-title">${escapeHtml(tl.name)}</div>
+                    <div class="card-desc">${escapeHtml(tl.description || t('no_description'))}</div>
                 </div>
             </div>
-            <div class="card-tags">${(t.tags||[]).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}</div>
+            <div class="card-tags">${(tl.tags||[]).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}</div>
             <div class="card-footer">
                 <div class="card-meta">
-                    <span>👁 ${t.views||0}</span>
-                    <span>📥 ${t.downloads||0}</span>
-                    <span>👤 ${escapeHtml(t.author)}</span>
+                    <span>👁 ${tl.views||0}</span>
+                    <span>📥 ${tl.downloads||0}</span>
+                    <span>👤 ${escapeHtml(tl.author)}</span>
                 </div>
                 <div class="card-actions">
                     <button class="btn-sm btn-secondary" data-act="preview">${t('preview')}</button>
@@ -1856,7 +2008,17 @@ function renderAuth() {
     id.append(n, e);
     const out = document.createElement('button'); out.type = 'button'; out.textContent = 'Cerrar sesión';
     out.addEventListener('click', doLogout);
-    menu.append(id, out);
+    const mine = document.createElement('button'); mine.type = 'button'; mine.textContent = 'Mi perfil';
+    mine.addEventListener('click', () => { close(); go(userUrl(me.handle)); });
+    const mk2 = document.createElement('button'); mk2.type = 'button'; mk2.textContent = 'Crear herramienta';
+    mk2.addEventListener('click', () => { close(); go('?new=1'); });
+    menu.append(id, mine, mk2);
+    if (me.is_admin) {
+        const adm = document.createElement('button'); adm.type = 'button'; adm.textContent = 'Panel de administración';
+        adm.addEventListener('click', () => { location.href = '/admin.html'; });
+        menu.append(adm);
+    }
+    menu.append(out);
     const close = () => { menu.hidden = true; b.setAttribute('aria-expanded', 'false'); };
     b.addEventListener('click', (ev) => { ev.stopPropagation(); menu.hidden = !menu.hidden; b.setAttribute('aria-expanded', String(!menu.hidden)); });
     document.addEventListener('click', (ev) => { if (!slot.contains(ev.target)) close(); });
@@ -1982,25 +2144,303 @@ async function initAuth() {
 /* Para las acciones que exijan cuenta (p. ej. subir una herramienta): requireLogin(() => subir()) */
 window.requireLogin = (after) => { if (me) { if (after) after(); } else openAuth('login', after); };
 
+
+/* =========================================================
+   PÁGINAS DE USUARIO, EDITOR DE HERRAMIENTAS Y RUTAS
+========================================================= */
+const GALLERY_TITLE = document.title;
+const VIEW_IDS = ['galleryView', 'previewView', 'profileView', 'editorView'];
+const USER_API = '/api/user';
+const EXAMPLE_CODE = `<div class="box">
+  <h2>Contador de palabras</h2>
+  <textarea id="txt" rows="6" placeholder="Escribe o pega tu texto..."></textarea>
+  <p><strong id="w">0</strong> palabras · <strong id="c">0</strong> caracteres</p>
+</div>
+<style>
+  .box { max-width: 520px; margin: 0 auto; }
+  textarea { width: 100%; box-sizing: border-box; padding: 10px; font: inherit; border: 1px solid #ccc; border-radius: 8px; }
+  p { color: #444; }
+</style>
+<script>
+  const txt = document.getElementById('txt');
+  txt.addEventListener('input', () => {
+    const s = txt.value.trim();
+    document.getElementById('w').textContent = s ? s.split(/\\s+/).length : 0;
+    document.getElementById('c').textContent = txt.value.length;
+  });
+<\/script>`;
+let routeSeq = 0, editingId = null;
+
+function mk(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    Object.entries(props || {}).forEach(([k, v]) => {
+        if (k === 'class') n.className = v;
+        else if (k === 'text') n.textContent = v;
+        else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+        else n.setAttribute(k, v);
+    });
+    kids.flat().forEach(c => c != null && c !== false && n.append(c));
+    return n;
+}
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const userUrl = (handle, tool) => '?u=' + encodeURIComponent(handle) + (tool ? '&tool=' + encodeURIComponent(tool) : '');
+
+function showOnly(id) {
+    VIEW_IDS.forEach(v => {
+        const el = $(v);
+        if (!el) return;
+        el.hidden = v !== id;
+        if (v === 'previewView') el.classList.toggle('active', v === id);
+    });
+    currentView = id.replace('View', '');
+    const el = $(id);
+    el.classList.remove('view-in'); void el.offsetWidth; if (id === 'profileView' || id === 'editorView') el.classList.add('view-in');
+    window.scrollTo(0, 0);
+}
+
+function setNoindex(on) {
+    let m = document.querySelector('meta[name="robots"][data-dyn]');
+    if (on && !m) { m = document.createElement('meta'); m.name = 'robots'; m.setAttribute('data-dyn', '1'); document.head.appendChild(m); }
+    if (m) { if (on) m.content = 'noindex, follow'; else m.remove(); }
+}
+
+function go(search, replace) {
+    history[replace ? 'replaceState' : 'pushState']({}, '', '/community.html' + search);
+    return route();
+}
+
+async function jsonFetch(url, opt) {
+    let r, d = {};
+    try { r = await fetch(url, { credentials: 'same-origin', ...opt }); } catch (e) { return { ok: false, status: 0, error: 'Sin conexión. Inténtalo de nuevo.' }; }
+    try { d = await r.json(); } catch (e) {}
+    return { ...d, ok: r.ok && d.ok !== false, status: r.status, error: d.error || (r.ok ? '' : 'Error ' + r.status) };
+}
+const sendJson = (method, url, body) => jsonFetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+
+/* Documento aislado de una herramienta: sin red, sin formularios hacia fuera, sin acceso a la página */
+function buildToolDoc(code) {
+    const csp = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; form-action 'none'; base-uri 'none'";
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + csp + '">'
+        + '<meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0}body{padding:16px;font:15px/1.5 system-ui,sans-serif;color:#111;background:#fff}</style></head><body>'
+        + code + '</body></html>';
+}
+
+/* ---------- Router ---------- */
+async function route() {
+    const seq = ++routeSeq;
+    const p = new URLSearchParams(location.search);
+    await window.authReady;
+    if (seq !== routeSeq) return;
+    setNoindex(false);
+    document.title = GALLERY_TITLE;
+    if (p.get('u')) return renderProfile(p.get('u'), p.get('tool'), seq);
+    if (p.has('new')) return renderEditor(null, seq);
+    if (p.get('edit')) return renderEditor(p.get('edit'), seq);
+    if (p.get('preview')) return resolvePreview(p.get('preview'), true);
+    showOnly('galleryView');
+}
+
+/* Abrir una herramienta = ir a la página de su autor con la herramienta ya abierta */
+async function resolvePreview(toolId, replace) {
+    const d = await jsonFetch(`${API}/tools/${encodeURIComponent(toolId)}`);
+    if (d.ok && d.tool && d.tool.author_handle) return go(userUrl(d.tool.author_handle, toolId), replace);
+    switchView('preview'); loadPreview(toolId);   // herramientas sin autor con cuenta: vista antigua
+}
+function openPreview(toolId) { return resolvePreview(toolId, false); }
+
+/* ---------- Página de usuario ---------- */
+async function renderProfile(handle, toolId, seq) {
+    showOnly('profileView');
+    setNoindex(true);
+    const d = await jsonFetch(`${API}/users/${encodeURIComponent(handle)}`);
+    if (seq !== routeSeq) return;
+    $('profMissing').hidden = d.ok; $('profMain').hidden = !d.ok;
+    if (!d.ok) { document.title = 'Usuario no encontrado — Community Tools'; return; }
+    const pr = d.profile, tools = d.tools || [];
+    document.title = `${pr.name} (@${pr.handle}) — Community Tools`;
+    $('profAvatar').textContent = (pr.name || '?').trim().charAt(0).toUpperCase();
+    $('profName').textContent = pr.name;
+    $('profHandle').textContent = '@' + pr.handle;
+    const bio = $('profBio');
+    bio.textContent = pr.bio || (pr.is_owner ? 'Aún no has escrito tu bio. Añade una para que los demás te conozcan.' : '');
+    bio.classList.toggle('empty', !pr.bio); bio.hidden = !pr.bio && !pr.is_owner;
+    const since = pr.created_at ? new Date(pr.created_at * 1000).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) : '';
+    $('profStats').textContent = `${pr.tools_count} ${pr.tools_count === 1 ? 'herramienta publicada' : 'herramientas publicadas'}${since ? ' · En TOOLBOX desde ' + since : ''}`;
+
+    const link = location.origin + '/u/' + pr.handle;
+    const acts = $('profActions'); acts.textContent = '';
+    if (pr.is_owner) {
+        acts.append(
+            mk('button', { type: 'button', class: 'pbtn primary', text: '+ Nueva herramienta', onclick: () => go('?new=1') }),
+            mk('button', { type: 'button', class: 'pbtn', text: 'Editar perfil', onclick: () => openProfileForm(pr, link) }));
+    }
+    acts.append(mk('button', { type: 'button', class: 'pbtn', text: 'Copiar enlace', onclick: () => copyText(link, 'Enlace copiado') }));
+    $('profForm').hidden = true;
+
+    $('profToolsTitle').textContent = pr.is_owner ? 'Tus herramientas' : 'Herramientas';
+    const grid = $('profGrid'); grid.textContent = '';
+    const labels = { pending_review: 'Pendiente de aprobación', rejected: 'Rechazada' };
+    tools.forEach(tl => grid.append(mk('button', { type: 'button', class: 'pcard', 'aria-current': String(tl.id === toolId), onclick: () => go(userUrl(pr.handle, tl.id)) },
+        mk('h3', { text: tl.name }),
+        tl.description ? mk('p', { text: tl.description }) : null,
+        mk('div', { class: 'pmeta' }, mk('span', { text: '👁 ' + (tl.views || 0) }),
+            tl.status && tl.status !== 'approved' ? mk('span', { class: 'pbadge ' + tl.status, text: labels[tl.status] || tl.status }) : null))));
+    const empty = $('profEmpty');
+    empty.hidden = tools.length > 0;
+    empty.textContent = pr.is_owner ? 'Todavía no has creado ninguna herramienta. Pulsa «Nueva herramienta» para empezar.' : 'Este usuario aún no ha publicado herramientas.';
+
+    if (toolId) loadStage(pr, toolId, seq); else { $('toolStage').hidden = true; $('stageFrame').removeAttribute('srcdoc'); focusHeading('profName'); }
+}
+
+function focusHeading(id) { const el = $(id); if (el) el.focus({ preventScroll: true }); }
+
+async function loadStage(pr, toolId, seq) {
+    const stage = $('toolStage'), frame = $('stageFrame'), loading = $('stageLoading');
+    stage.hidden = false; frame.hidden = true; frame.removeAttribute('srcdoc');
+    loading.hidden = false; loading.textContent = 'Cargando herramienta…';
+    $('stageTitle').textContent = ''; $('stageDesc').textContent = ''; $('stageTags').textContent = ''; $('stageBadge').hidden = true; $('stageActions').textContent = '';
+    const top = stage.getBoundingClientRect().top;   // solo se desplaza si la herramienta queda fuera de la vista (p. ej. al elegirla desde la lista de abajo)
+    if (top < 0 || top > window.innerHeight * 0.6) stage.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    const d = await jsonFetch(`${API}/tools/${encodeURIComponent(toolId)}`);
+    if (seq !== routeSeq) return;
+    if (!d.ok) { loading.textContent = 'Esta herramienta no está disponible.'; $('stageActions').append(mk('button', { type: 'button', class: 'pbtn', text: 'Cerrar', onclick: () => go(userUrl(pr.handle)) })); return; }
+    const tl = d.tool;
+    $('stageTitle').textContent = tl.name; document.title = `${tl.name} — ${pr.name} — Community Tools`;
+    $('stageDesc').textContent = tl.description || ''; $('stageDesc').hidden = !tl.description;
+    (tl.tags || []).forEach(g => $('stageTags').append(mk('span', { class: 'ptag', text: g })));
+    if (tl.status && tl.status !== 'approved') { const b = $('stageBadge'); b.hidden = false; b.className = 'pbadge ' + tl.status; b.textContent = tl.status === 'rejected' ? 'Rechazada' : 'Pendiente de aprobación (solo la ves tú)'; }
+    frame.srcdoc = buildToolDoc(tl.code || ''); frame.hidden = false; loading.hidden = true;
+    const foot = $('stageActions');
+    foot.append(mk('button', { type: 'button', class: 'pbtn', text: 'Cerrar', onclick: () => go(userUrl(pr.handle)) }));
+    if (tl.status === 'approved') foot.append(mk('button', { type: 'button', class: 'pbtn', text: 'Guardar', onclick: () => saveTool(tl.id) }));
+    foot.append(mk('button', { type: 'button', class: 'pbtn', text: 'Copiar código', onclick: async () => {
+        await copyText(tl.code || '', 'Código copiado');
+        if (tl.status === 'approved' && !tl.is_owner) fetch(`${API}/tools/${tl.id}/fork`, { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+    } }));
+    if (tl.is_owner) {
+        foot.append(mk('button', { type: 'button', class: 'pbtn', text: 'Editar', onclick: () => go('?edit=' + encodeURIComponent(tl.id)) }),
+            mk('button', { type: 'button', class: 'pbtn danger', text: 'Eliminar', onclick: async () => {
+                if (!confirm(`¿Eliminar «${tl.name}»? No se puede deshacer.`)) return;
+                const r = await jsonFetch(`${USER_API}/tools/${encodeURIComponent(tl.id)}`, { method: 'DELETE' });
+                if (!r.ok) return toast(r.error || 'No se pudo eliminar');
+                toast('Herramienta eliminada'); go(userUrl(pr.handle));
+            } }));
+    } else if (tl.status === 'approved') {
+        fetch(`${API}/tools/${tl.id}/view`, { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+    }
+}
+
+async function copyText(text, msg) {
+    try { await navigator.clipboard.writeText(text); toast(msg); } catch (e) { toast('No se pudo copiar'); }
+}
+
+function openProfileForm(pr, link) {
+    const f = $('profForm');
+    $('pfName').value = pr.name; $('pfHandle').value = pr.handle; $('pfBio').value = pr.bio || '';
+    $('pfCount').textContent = $('pfBio').value.length; $('pfError').hidden = true;
+    $('pfLink').textContent = 'Tu página: ' + location.origin + '/u/' + pr.handle;
+    f.hidden = false; $('pfName').focus();
+    f.dataset.old = pr.handle;
+}
+
+/* ---------- Editor ---------- */
+async function renderEditor(editId, seq) {
+    showOnly('editorView'); setNoindex(true);
+    editingId = editId || null;
+    $('edTitle').textContent = editId ? 'Editar herramienta' : 'Nueva herramienta';
+    $('edSubmit').textContent = editId ? 'Guardar cambios' : 'Publicar';
+    document.title = $('edTitle').textContent + ' — Community Tools';
+    ['edName', 'edDesc', 'edTags', 'edCode'].forEach(i => $(i).value = '');
+    $('edError').hidden = true; $('edFindings').hidden = true; updateCount();
+    $('edFrame').removeAttribute('srcdoc'); $('edPvHint').hidden = false;
+    $('edGate').hidden = !!me; $('edGrid').hidden = !me;
+    if (!me) { openAuth('login', () => route()); return; }
+    if (editId) {
+        const d = await jsonFetch(`${USER_API}/tools/${encodeURIComponent(editId)}`);
+        if (seq !== routeSeq) return;
+        if (!d.ok) { showEdError(d.status === 403 ? 'Esta herramienta no es tuya.' : (d.error || 'No se pudo cargar la herramienta.')); $('edForm').hidden = true; return; }
+        $('edForm').hidden = false;
+        $('edName').value = d.tool.name; $('edDesc').value = d.tool.description || ''; $('edTags').value = (d.tool.tags || []).join(', '); $('edCode').value = d.tool.code || '';
+        updateCount(); testTool();
+    } else $('edForm').hidden = false;
+    focusHeading('edTitle');
+}
+function updateCount() { const n = $('edCode').value.length; $('edCount').textContent = n.toLocaleString('es-ES'); $('edCount').style.color = n > 50000 ? '#d4574b' : ''; }
+function showEdError(msg, findings) {
+    const e = $('edError'); e.textContent = msg || ''; e.hidden = !msg;
+    const l = $('edFindings'); l.textContent = '';
+    (findings || []).forEach(x => l.append(mk('li', { text: x }))); l.hidden = !(findings && findings.length);
+}
+function testTool() {
+    const code = $('edCode').value;
+    if (!code.trim()) return showEdError('Escribe algo de código para probarlo.');
+    showEdError('');
+    $('edFrame').srcdoc = buildToolDoc(code); $('edPvHint').hidden = true;
+}
+async function submitTool(ev) {
+    ev.preventDefault();
+    if (!me) return openAuth('login', () => route());
+    const name = $('edName').value.trim(), code = $('edCode').value;
+    const tags = $('edTags').value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 10);
+    if (!name) return showEdError('Ponle un nombre a tu herramienta.');
+    if (!code.trim()) return showEdError('Falta el código.');
+    if (code.length > 50000) return showEdError('El código supera los 50.000 caracteres.');
+    showEdError('');
+    const b = $('edSubmit'), label = b.textContent; b.disabled = true; b.textContent = 'Revisando…';
+    const body = { name, description: $('edDesc').value.trim(), code, tags };
+    const r = editingId ? await sendJson('PUT', `${USER_API}/tools/${encodeURIComponent(editingId)}`, body) : await sendJson('POST', `${API}/upload`, body);
+    b.disabled = false; b.textContent = label;
+    if (r.status === 401) { me = null; renderAuth(); return openAuth('login', () => route()); }
+    if (!r.ok) return showEdError(r.error || 'No se pudo guardar.', r.review && r.review.findings);
+    toast(r.message || 'Guardado');
+    go(userUrl(me.handle, editingId || r.tool_id));
+}
+
+/* ---------- Eventos ---------- */
+function initProfiles() {
+    $('profBack').addEventListener('click', () => go(''));
+    $('edBack').addEventListener('click', () => (history.length > 1 && document.referrer.includes(location.host)) ? history.back() : go(''));
+    $('newToolBtn').addEventListener('click', () => me ? go('?new=1') : openAuth('login', () => go('?new=1')));
+    $('edGateBtn').addEventListener('click', () => openAuth('login', () => route()));
+    $('edForm').addEventListener('submit', submitTool);
+    $('edTest').addEventListener('click', testTool);
+    $('edCode').addEventListener('input', updateCount);
+    $('edCode').addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { // sangrado con Tab; Esc y luego Tab para salir del campo
+            e.preventDefault(); const t = e.target, s = t.selectionStart;
+            t.setRangeText('  ', s, t.selectionEnd, 'end'); updateCount();
+        }
+    });
+    $('edExample').addEventListener('click', () => {
+        if ($('edCode').value.trim() && !confirm('Esto reemplazará el código actual. ¿Continuar?')) return;
+        $('edCode').value = EXAMPLE_CODE; if (!$('edName').value) $('edName').value = 'Contador de palabras'; updateCount(); testTool();
+    });
+    $('pfBio').addEventListener('input', () => { $('pfCount').textContent = $('pfBio').value.length; });
+    $('pfHandle').addEventListener('input', () => { $('pfLink').textContent = 'Tu página: ' + location.origin + '/u/' + ($('pfHandle').value.trim().toLowerCase().replace(/^@/, '') || '…'); });
+    $('pfCancel').addEventListener('click', () => { $('profForm').hidden = true; });
+    $('profForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const b = $('pfSave'); b.disabled = true;
+        const r = await sendJson('PUT', `${USER_API}/profile`, { name: $('pfName').value, handle: $('pfHandle').value, bio: $('pfBio').value });
+        b.disabled = false;
+        if (!r.ok) { $('pfError').textContent = r.error || 'No se pudo guardar.'; $('pfError').hidden = false; return; }
+        me = r.user; renderAuth(); toast('Perfil guardado');
+        go(userUrl(r.user.handle), r.user.handle === $('profForm').dataset.old);
+    });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-    initAuth();
+    window.authReady = initAuth();
+    initProfiles();
     initHamburgerMenu();
     initLangSwitch();
     syncThemeButton();
     loadTags();
     loadTools();
-    handleUrlParams();
+    route();
 
     // Handle browser back/forward
-    window.addEventListener('popstate', (e) => {
-        if (e.state && e.state.toolId) {
-            // Navigate to preview via history
-            openPreview(e.state.toolId);
-        } else {
-            // Go back to gallery
-            switchView('gallery');
-        }
-    });
+    window.addEventListener('popstate', () => route());
 
     // Back link handler
     $('#backToGallery').addEventListener('click', (e) => {

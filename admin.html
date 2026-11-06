@@ -29,6 +29,8 @@ button.ok{color:var(--ok)}
 #login{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #login input{flex:1;min-width:240px}
 .err{color:var(--bad);margin:12px 0 0;font-size:14px}
+.pbtn-link{display:inline-block;padding:9px 18px;border-radius:10px;background:var(--chip-bg);color:var(--chip-fg);font-weight:600;text-decoration:none}
+.pbtn-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tabs{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap;align-items:center}
 .tabs button[aria-selected=true]{background:var(--icon-bg);border-color:var(--line-strong)}
 .tabs .sp{flex:1}
@@ -57,12 +59,14 @@ pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid 
 <header><b>TOOLBOX · ADMIN</b><span id="who"></span></header>
 <main>
   <h1>Administración</h1>
-  <p class="sub">Cuentas y herramientas de Community Tools. Solo tú, con tu clave.</p>
+  <p class="sub">Cuentas y herramientas de Community Tools. Solo para cuentas administradoras.</p>
 
-  <section class="card" id="gate">
-    <form id="login">
-      <input type="password" id="key" placeholder="Clave de administrador (ADMIN_KEY)" autocomplete="current-password" aria-label="Clave de administrador">
-      <button class="primary" type="submit">Entrar</button>
+  <section class="card" id="gate" hidden>
+    <p id="gateMsg" style="margin:0 0 14px"></p>
+    <a class="pbtn-link" id="gateLogin" href="/community.html" hidden>Iniciar sesión</a>
+    <form id="login" hidden>
+      <input type="password" id="key" placeholder="Clave de administrador (solo esta primera vez)" autocomplete="off" aria-label="Clave de administrador">
+      <button class="primary" type="submit">Hacerme administrador</button>
     </form>
     <p class="err" id="gateErr" role="alert" hidden></p>
   </section>
@@ -79,7 +83,7 @@ pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid 
         <option value="">Todas</option>
       </select>
       <button type="button" id="reload">Recargar</button>
-      <button type="button" id="out">Salir</button>
+      <button type="button" id="out">Volver a la web</button>
     </div>
     <div class="card wrap" id="usersBox"></div>
     <div id="toolsBox" hidden></div>
@@ -89,7 +93,7 @@ pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid 
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  let KEY = '';
+  let ME = null;
   let view = 'users';
 
   const el = (tag, props = {}, ...kids) => {
@@ -106,7 +110,7 @@ pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid 
   async function api(path, method = 'GET', body) {
     const r = await fetch('/api/admin' + path, {
       method, credentials: 'same-origin',
-      headers: { 'X-Admin-Key': KEY, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      headers: body ? { 'Content-Type': 'application/json' } : {},
       body: body ? JSON.stringify(body) : undefined,
     });
     let d = {}; try { d = await r.json(); } catch (e) {}
@@ -116,17 +120,30 @@ pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid 
 
   function gateError(msg) { $('gateErr').textContent = msg; $('gateErr').hidden = !msg; }
 
-  async function enter(key) {
-    KEY = key;
+  function showGate(kind) {
+    $('panel').hidden = true; $('gate').hidden = false;
+    $('login').hidden = kind !== 'claim'; $('gateLogin').hidden = kind !== 'login';
+    $('gateMsg').textContent = kind === 'login'
+      ? 'Inicia sesión con tu cuenta y vuelve a esta página.'
+      : `Has iniciado sesión como ${ME.name}, pero esta cuenta aún no es administradora. Si eres el dueño, escribe tu clave de administrador (la variable ADMIN_KEY de Render): se usa una sola vez.`;
+  }
+
+  async function init() {
+    let d = {};
+    try { d = await (await fetch('/api/auth/me', { credentials: 'same-origin' })).json(); } catch (e) {}
+    ME = d.user || null;
+    if (!ME) return showGate('login');
+    if (!ME.is_admin) return showGate('claim');
     try {
       await load();
-      sessionStorage.setItem('tb_admin_key', key);
-      $('gate').hidden = true; $('panel').hidden = false; $('who').textContent = 'Sesión de administrador';
-    } catch (e) {
-      KEY = ''; sessionStorage.removeItem('tb_admin_key');
-      gateError(e.status === 404 ? 'El panel no está activado: falta ADMIN_KEY en el servidor (mín. 16 caracteres).'
-        : e.status === 429 ? 'Demasiados intentos. Espera unos minutos.' : e.status === 403 ? 'Clave incorrecta.' : e.message);
-    }
+      $('gate').hidden = true; $('panel').hidden = false; $('who').textContent = ME.name + ' · administrador';
+    } catch (e) { showGate('claim'); gateError(e.message); }
+  }
+
+  async function claim(key) {
+    gateError('');
+    try { await api('/claim', 'POST', { key }); $('key').value = ''; await init(); }
+    catch (e) { gateError(e.status === 404 ? 'El panel no está activado: falta ADMIN_KEY en el servidor (mín. 16 caracteres).' : e.status === 429 ? 'Demasiados intentos. Espera unos minutos.' : e.status === 403 ? 'Clave incorrecta.' : e.message); }
   }
 
   async function load() { return view === 'users' ? loadUsers() : loadTools(); }
@@ -137,16 +154,19 @@ pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid 
     if (!users.length) return box.append(el('div', { class: 'empty', text: 'Aún no hay cuentas.' }));
     const head = el('tr', {}, ...['Nombre', 'Email', 'Acceso', 'Alta', 'Último acceso', 'Herr.', 'Estado', ''].map(h => el('th', { text: h })));
     const rows = users.map(u => {
-      const susp = u.status === 'suspended';
+      const susp = u.status === 'suspended', mine = ME && u.id === ME.id;
       return el('tr', {},
-        el('td', { text: u.name }), el('td', { text: u.email }),
+        el('td', {}, u.name, u.is_admin ? el('span', { class: 'badge active', text: 'Admin', style: 'margin-left:8px' }) : ''),
+        el('td', { text: u.email }),
         el('td', { text: u.provider === 'google' ? 'Google' : 'Contraseña' }),
         el('td', { class: 'muted', text: fmt(u.created_at) }), el('td', { class: 'muted', text: fmt(u.last_login_at) }),
         el('td', { text: String(u.tools_count || 0) }),
         el('td', {}, el('span', { class: 'badge ' + (susp ? 'suspended' : 'active'), text: susp ? 'Suspendida' : 'Activa' })),
-        el('td', { class: 'acts' },
+        mine ? el('td', { class: 'muted', text: 'Tu cuenta' }) : el('td', { class: 'acts' },
           el('button', { type: 'button', class: susp ? 'ok' : '', text: susp ? 'Reactivar' : 'Suspender',
             onclick: () => act(() => api(`/users/${u.id}/suspend`, 'POST', { suspended: !susp })) }),
+          el('button', { type: 'button', text: u.is_admin ? 'Quitar admin' : 'Hacer admin',
+            onclick: () => confirm(u.is_admin ? `¿Quitar el rol de administrador a ${u.email}?` : `¿Dar acceso total al panel a ${u.email}?`) && act(() => api(`/users/${u.id}/role`, 'POST', { admin: !u.is_admin })) }),
           el('button', { type: 'button', class: 'danger', text: 'Eliminar',
             onclick: () => confirm(`¿Eliminar la cuenta de ${u.email} y todas sus herramientas? No se puede deshacer.`) && act(() => api(`/users/${u.id}`, 'DELETE')) })));
     });
@@ -183,13 +203,13 @@ pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid 
     load().catch(e => alert(e.message));
   }
 
-  $('login').addEventListener('submit', e => { e.preventDefault(); gateError(''); const k = $('key').value.trim(); if (k) enter(k); });
+  $('login').addEventListener('submit', e => { e.preventDefault(); const k = $('key').value.trim(); if (k) claim(k); });
   $('tUsers').addEventListener('click', () => setView('users'));
   $('tTools').addEventListener('click', () => setView('tools'));
   $('toolFilter').addEventListener('change', () => load().catch(e => alert(e.message)));
   $('reload').addEventListener('click', () => load().catch(e => alert(e.message)));
-  $('out').addEventListener('click', () => { sessionStorage.removeItem('tb_admin_key'); location.reload(); });
-  const saved = sessionStorage.getItem('tb_admin_key'); if (saved) enter(saved);
+  $('out').addEventListener('click', () => { location.href = '/community.html'; });
+  init();
 })();
 </script>
 </body>
