@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<title>Iniciar sesión — TOOLBOX</title>
+<style>
+:root{color-scheme:dark;--bg:#111412;--card:#1a1d1b;--ink:#f1f2ee;--muted:#9aa39d;--line:#2b302d;--line-strong:#3a403c;--icon-bg:#232825;--accent:#e07a56;--bad:#e5695c;--chip-bg:#f1f2ee;--chip-fg:#121614}
+body.light{color-scheme:light;--bg:#f4f5f2;--card:#fff;--ink:#121614;--muted:#5a635e;--line:#dcdfd8;--line-strong:#c2c7bf;--icon-bg:#edefea;--accent:#c85f3c;--bad:#b83b30;--chip-bg:#121614;--chip-fg:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.brand{font:700 13px ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--ink);text-decoration:none}
+.top a.back{font-size:14px;color:var(--muted);text-decoration:none}
+.top a:hover{color:var(--ink)}
+.wrap{display:grid;place-items:start center;padding:48px 16px 64px}
+.card{width:min(440px,100%);padding:32px 30px 28px;border:1px solid var(--line);border-radius:18px;background:var(--card);animation:in .4s cubic-bezier(.16,1,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h1{margin:0 0 6px;font-size:26px;line-height:1.15;letter-spacing:-.03em}
+.sub{margin:0 0 22px;color:var(--muted);line-height:1.55}
+#googleBox[hidden]{display:none}
+#googleBtn{display:flex;justify-content:center;min-height:44px;color-scheme:light}
+.or{display:flex;align-items:center;gap:12px;margin:18px 0 4px;font:500 11px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:16px 0;padding:4px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+.tabs button{height:34px;border:0;border-radius:8px;background:none;color:var(--muted);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.tabs button:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;margin-bottom:14px;font-weight:600;font-size:13px}
+input{display:block;width:100%;height:44px;margin-top:6px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-family:inherit;font-weight:400;font-size:15px}
+input:hover{border-color:var(--line-strong)}
+input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.pw{display:block;position:relative}
+.pw input{padding-right:78px}
+.pw button{position:absolute;right:6px;top:50%;translate:0 -50%;height:32px;padding:0 10px;border:0;border-radius:7px;background:none;color:var(--muted);font-family:inherit;font-weight:600;font-size:12px;cursor:pointer}
+.pw button:hover{color:var(--ink);background:var(--icon-bg)}
+.hint{margin:-6px 0 14px;font-size:12px;color:var(--muted)}
+.err{margin:0 0 14px;padding:10px 12px;border:1px solid var(--bad);border-radius:10px;background:color-mix(in srgb,var(--bad) 12%,transparent);font-size:13px;line-height:1.45}
+[hidden]{display:none!important}
+.go{width:100%;height:46px;border:0;border-radius:11px;background:var(--chip-bg);color:var(--chip-fg);font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.go:hover{opacity:.9}
+.go:disabled{opacity:.6;cursor:progress}
+.go:focus-visible,.tabs button:focus-visible,.pw button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.foot{margin:20px 0 0;text-align:center;font-size:13px}
+.foot a{color:var(--muted)}
+.foot a:hover{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+</style>
+</head>
+<body>
+<script>try{if(localStorage.getItem("toolboxTheme")!=="dark")document.body.classList.add("light")}catch(e){document.body.classList.add("light")}</script>
+<header class="top"><a class="brand" href="/">TOOLBOX</a><a class="back" href="/community.html">Community Tools</a></header>
+<main class="wrap">
+  <section class="card" aria-labelledby="title">
+    <h1 id="title">Entra en TOOLBOX</h1>
+    <p class="sub" id="sub">Con una cuenta puedes crear y publicar tus propias herramientas en Community Tools.</p>
+    <div id="googleBox" hidden>
+      <div id="googleBtn"></div>
+      <div class="or"><span>o con tu email</span></div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Acceso">
+      <button type="button" role="tab" id="tabLogin" aria-selected="true">Entrar</button>
+      <button type="button" role="tab" id="tabRegister" aria-selected="false">Crear cuenta</button>
+    </div>
+    <form id="form" novalidate>
+      <label id="nameRow" hidden>Nombre<input type="text" id="name" autocomplete="nickname" maxlength="50"></label>
+      <label>Email<input type="email" id="email" autocomplete="email" maxlength="254" required></label>
+      <label>Contraseña
+        <span class="pw"><input type="password" id="pass" autocomplete="current-password" maxlength="128" required><button type="button" id="showPw" aria-pressed="false">Mostrar</button></span>
+      </label>
+      <p class="hint" id="hint" hidden>Mínimo 8 caracteres.</p>
+      <p class="err" id="err" role="alert" aria-live="polite" hidden></p>
+      <button type="submit" class="go" id="go">Entrar</button>
+    </form>
+    <p class="foot"><a href="/community.html">&larr; Volver a Community Tools</a></p>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const rawNext = params.get('next') || '';
+  // solo se vuelve a rutas de esta misma web
+  const NEXT = (rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.startsWith('/\\')) ? rawNext : '/community.html';
+  let mode = params.get('mode') === 'register' ? 'register' : 'login', cfg = { google_client_id: '', registration_open: true }, busy = false;
+
+  async function api(path, body) {
+    const opt = body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+    let r; try { r = await fetch('/api/auth' + path, { credentials: 'same-origin', ...opt }); } catch (e) { return { ok: false, error: 'Sin conexión. Inténtalo de nuevo.' }; }
+    let d = {}; try { d = await r.json(); } catch (e) {}
+    return { ...d, ok: r.ok && d.ok !== false, error: d.error || (r.ok ? '' : 'Error ' + r.status) };
+  }
+  function showErr(m) { $('err').textContent = m; $('err').hidden = !m; }
+
+  function setMode(m) {
+    mode = m; const reg = m === 'register';
+    $('tabLogin').setAttribute('aria-selected', String(!reg)); $('tabRegister').setAttribute('aria-selected', String(reg));
+    $('nameRow').hidden = !reg; $('hint').hidden = !reg;
+    $('pass').setAttribute('autocomplete', reg ? 'new-password' : 'current-password');
+    $('go').textContent = reg ? 'Crear cuenta' : 'Entrar';
+    $('title').textContent = reg ? 'Crea tu cuenta' : 'Entra en TOOLBOX';
+    document.title = (reg ? 'Crear cuenta' : 'Iniciar sesión') + ' — TOOLBOX';
+    showErr('');
+  }
+
+  function done() { location.replace(NEXT); }
+
+  async function submit(ev) {
+    ev.preventDefault(); if (busy) return;
+    const email = $('email').value.trim(), pass = $('pass').value, name = $('name').value.trim(), reg = mode === 'register';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return showErr('Escribe un email válido.');
+    if (reg && !name) return showErr('Escribe tu nombre.');
+    if (reg && pass.length < 8) return showErr('La contraseña debe tener al menos 8 caracteres.');
+    if (!reg && !pass) return showErr('Escribe tu contraseña.');
+    showErr(''); busy = true; $('go').disabled = true; $('go').textContent = reg ? 'Creando…' : 'Entrando…';
+    const r = await api(reg ? '/register' : '/login', reg ? { email, password: pass, name } : { email, password: pass });
+    busy = false; $('go').disabled = false; $('go').textContent = reg ? 'Crear cuenta' : 'Entrar';
+    if (!r.ok) return showErr(r.error || 'No se pudo completar. Inténtalo de nuevo.');
+    done();
+  }
+
+  function loadGoogle() {
+    return new Promise((res, rej) => {
+      if (window.google && google.accounts && google.accounts.id) return res();
+      const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.defer = true;
+      s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+  async function startGoogle() {
+    if (!cfg.google_client_id) return;
+    try {
+      await loadGoogle();
+      google.accounts.id.initialize({ client_id: cfg.google_client_id, callback: async (resp) => {
+        showErr(''); const r = await api('/google', { credential: resp.credential });
+        if (!r.ok) return showErr(r.error || 'No se pudo entrar con Google.'); done();
+      }, ux_mode: 'popup' });
+      google.accounts.id.renderButton($('googleBtn'), { type: 'standard', theme: document.body.classList.contains('light') ? 'outline' : 'filled_black', size: 'large', text: 'continue_with', shape: 'rectangular', width: 340 });
+      $('googleBox').hidden = false;
+    } catch (e) { $('googleBox').hidden = true; }
+  }
+
+  $('tabLogin').addEventListener('click', () => setMode('login'));
+  $('tabRegister').addEventListener('click', () => { if (cfg.registration_open) setMode('register'); });
+  $('form').addEventListener('submit', submit);
+  $('showPw').addEventListener('click', () => { const p = $('pass'), show = p.type === 'password'; p.type = show ? 'text' : 'password'; $('showPw').textContent = show ? 'Ocultar' : 'Mostrar'; $('showPw').setAttribute('aria-pressed', String(show)); });
+
+  (async () => {
+    const [c, me] = await Promise.all([api('/config'), api('/me')]);
+    if (me.ok && me.user) return done();   // ya hay sesión: se vuelve a donde estabas
+    if (c.ok) cfg = { google_client_id: c.google_client_id || '', registration_open: c.registration_open !== false };
+    if (!cfg.registration_open) { $('tabRegister').disabled = true; $('tabRegister').title = 'El registro está cerrado por ahora'; if (mode === 'register') mode = 'login'; }
+    setMode(mode); $((mode === 'register' ? 'name' : 'email')).focus(); startGoogle();
+  })();
+})();
+</script>
+</body>
+</html>

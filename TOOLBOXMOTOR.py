@@ -315,6 +315,14 @@ def toolbox_ai_html():
 # COMMUNITY TOOLS
 # ============================================================
 
+@app.route("/login")
+@app.route("/login.html")
+def pagina_login():
+    resp = send_from_directory(".", "login.html")
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
 @app.route("/community")
 def community():
     return send_from_directory(".", "community.html")
@@ -392,8 +400,11 @@ def _resumen_herramienta(tool, autores, incluir_estado=False):
     return d
 
 
-def _estado_tras_revision(review):
-    """Por defecto, toda herramienta nueva o editada espera tu aprobación. AUTO_APPROVE=1 aprueba sola las de riesgo bajo."""
+def _estado_tras_revision(review, es_admin=False):
+    """Las herramientas de cuentas administradoras se publican solas (si pasan la revisión automática).
+    Las demás esperan tu aprobación; AUTO_APPROVE=1 aprueba sola las de riesgo bajo."""
+    if review.get("approved") and es_admin:
+        return "approved"
     if os.environ.get("AUTO_APPROVE") == "1" and review.get("approved") and review.get("risk_level") == "low":
         return "approved"
     return "pending_review"
@@ -543,7 +554,7 @@ def community_upload():
             "user_id": user["id"]
         })
 
-        estado = _estado_tras_revision(review)
+        estado = _estado_tras_revision(review, bool(user.get("is_admin")))
         if estado != "pending_review":
             community_storage.update_tool(tool_id, {"status": estado})
         auth_storage.increment_tools_count(user["id"])
@@ -780,6 +791,12 @@ def admin_user_delete(user_id):
     return jsonify({"ok": True})
 
 
+@app.route("/api/admin/status")
+def admin_status():
+    admin_required()
+    return jsonify({"ok": True, "storage": auth_storage.store.kind, "render": bool(os.environ.get("RENDER"))})
+
+
 @app.route("/api/admin/tools")
 def admin_tools():
     admin_required()
@@ -915,7 +932,7 @@ def user_update_tool(tool_id):
                 "review": review
             }), 400
 
-        estado = _estado_tras_revision(review)
+        estado = _estado_tras_revision(review, bool(user.get("is_admin")))
         community_storage.update_tool(tool_id, {
             "name": name,
             "description": description,

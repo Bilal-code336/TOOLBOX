@@ -2044,17 +2044,11 @@ function showAuthError(msg) {
     el.textContent = msg; el.hidden = !msg;
 }
 
-function openAuth(mode, after) {
-    authAfter = after || null;
-    const dlg = $('authDialog');
-    if (!authCfg.registration_open && mode === 'register') mode = 'login';
-    $('tabRegister').disabled = !authCfg.registration_open;
-    $('tabRegister').title = authCfg.registration_open ? '' : 'El registro está cerrado por ahora';
-    setAuthMode(mode);
-    if (!dlg.open) dlg.showModal();
-    setTimeout(() => (mode === 'register' ? $('authName') : $('authEmail')).focus(), 30);
-    startGoogle();
+function goLogin(next, mode, replace) {
+    const url = '/login?next=' + encodeURIComponent(next || (location.pathname + location.search)) + (mode === 'register' ? '&mode=register' : '');
+    if (replace) location.replace(url); else location.href = url;
 }
+function openAuth(mode) { goLogin(null, mode); }
 
 function closeAuth() { const d = $('authDialog'); if (d.open) d.close(); }
 
@@ -2354,7 +2348,7 @@ async function renderEditor(editId, seq) {
     $('edError').hidden = true; $('edFindings').hidden = true; updateCount();
     $('edFrame').removeAttribute('srcdoc'); $('edPvHint').hidden = false;
     $('edGate').hidden = !!me; $('edGrid').hidden = !me;
-    if (!me) { openAuth('login', () => route()); return; }
+    if (!me) { goLogin(null, 'login', true); return; }
     if (editId) {
         const d = await jsonFetch(`${USER_API}/tools/${encodeURIComponent(editId)}`);
         if (seq !== routeSeq) return;
@@ -2400,7 +2394,7 @@ async function submitTool(ev) {
 function initProfiles() {
     $('profBack').addEventListener('click', () => go(''));
     $('edBack').addEventListener('click', () => (history.length > 1 && document.referrer.includes(location.host)) ? history.back() : go(''));
-    $('newToolBtn').addEventListener('click', () => me ? go('?new=1') : openAuth('login', () => go('?new=1')));
+    $('newToolBtn').addEventListener('click', () => me ? go('?new=1') : goLogin('/community.html?new=1'));
     $('edGateBtn').addEventListener('click', () => openAuth('login', () => route()));
     $('edForm').addEventListener('submit', submitTool);
     $('edTest').addEventListener('click', testTool);

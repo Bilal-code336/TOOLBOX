@@ -28,6 +28,8 @@ except ImportError:
 import secrets
 import unicodedata
 
+from docstore import make_store
+
 SESSION_DAYS = 30
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$")
 PUBLIC_FIELDS = ("id", "email", "name", "created_at", "tools_count", "provider", "picture", "handle", "bio")
@@ -77,45 +79,26 @@ class AuthStorage:
     def __init__(self, data_dir: str = None):
         if data_dir is None:
             data_dir = os.environ.get("AUTH_DATA_DIR", os.path.join(os.path.dirname(__file__), "data", "auth"))
-        self.data_dir = Path(data_dir)
-        self.data_dir.mkdir(parents=True, exist_ok=True)
-        self.users_file = self.data_dir / "users.json"
-        self.sessions_file = self.data_dir / "sessions.json"
-        self.lock_file = self.data_dir / ".lock"
+        self.store = make_store("auth", data_dir)
         self._lock = threading.RLock()
-        for f, key in ((self.users_file, "users"), (self.sessions_file, "sessions")):
-            if not f.exists():
-                self._dump(f, {key: [], "version": 1})
+        self._defaults = {"users": {"users": [], "version": 1}, "sessions": {"sessions": [], "version": 1}}
+        self.users_file, self.sessions_file = "users", "sessions"
+        for name in ("users", "sessions"):
+            self._load(name)  # crea el documento vacío la primera vez
         self.ensure_handles()
 
     @contextmanager
     def _tx(self):
         """Bloqueo de todo el ciclo leer-modificar-guardar (hilos y procesos)."""
         with self._lock:
-            fh = None
-            try:
-                if fcntl:
-                    fh = open(self.lock_file, "a")
-                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+            with self.store.lock():
                 yield
-            finally:
-                if fh:
-                    try:
-                        fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
-                    finally:
-                        fh.close()
 
-    def _load(self, f: Path) -> dict:
-        with open(f, "r", encoding="utf-8") as fh:
-            return json.load(fh)
+    def _load(self, name) -> dict:
+        return self.store.load(name, self._defaults[name])
 
-    def _dump(self, f: Path, data: dict):
-        tmp = f.with_suffix(".tmp")
-        with open(tmp, "w", encoding="utf-8") as fh:
-            json.dump(data, fh, ensure_ascii=False, indent=2)
-            fh.flush()
-            os.fsync(fh.fileno())
-        tmp.replace(f)
+    def _dump(self, name, data: dict):
+        self.store.dump(name, data)
 
     # --- usuarios
     def get_user_by_email(self, email: str) -> Optional[dict]:
