@@ -1,0 +1,13 @@
+PROYECTO COMPLETO DE COMMUNITY TOOLS  (proyecto_completo_v1)
+
+Este zip trae TODOS los archivos que necesita ahora mismo la web, con sus rutas. Descomprímelo en la raíz de tu proyecto
+(junto a TOOLBOXMOTOR.py) y acepta sustituir los que ya existan. Así no falta ninguno.
+
+  TOOLBOXMOTOR.py   auth.py   docstore.py   mailer.py
+  login.html   community.html   admin.html
+  community/__init__.py   community/storage.py   community/security_review.py   community/rate_limit.py
+
+Probado: con SOLO estos archivos la web arranca y sirve /login, /community.html, /admin.html y la API.
+
+TU requirements.txt debe incluir (además de lo que ya tiene):   psycopg2-binary
+Variables en Render: DATABASE_URL, ADMIN_KEY, GAS_MAIL_URL, GAS_MAIL_SECRET (y GOOGLE_CLIENT_ID si activas Google).

@@ -139,7 +139,12 @@ pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid 
     try {
       await load();
       $('gate').hidden = true; $('panel').hidden = false; $('who').textContent = ME.name + ' · administrador';
-      api('/status').then(s => { if (s.storage === 'files' && s.render) { $('warn').hidden = false; $('warn').textContent = '⚠ Cuentas y herramientas se guardan en archivos temporales de Render: se borran en cada despliegue o reinicio. Configura DATABASE_URL (base de datos externa) para que no se pierdan.'; } }).catch(() => {});
+      api('/status').then(s => {
+        const msgs = [];
+        if (s.storage === 'files' && s.render) msgs.push('⚠ Cuentas y herramientas se guardan en archivos temporales de Render: se borran en cada despliegue o reinicio. Configura DATABASE_URL (base de datos externa) para que no se pierdan.');
+        if (!s.mail) msgs.push('✉ El correo no está configurado: no se envían verificaciones y no se exige email verificado para publicar. Opción gratis: GAS_MAIL_URL + GAS_MAIL_SECRET (Google Apps Script). Otras: BREVO_API_KEY o RESEND_API_KEY + MAIL_FROM.');
+        $('warn').hidden = !msgs.length; $('warn').textContent = msgs.join('  ·  ');
+      }).catch(() => {});
     } catch (e) { showGate('claim'); gateError(e.message); }
   }
 
@@ -160,7 +165,7 @@ pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid 
       const susp = u.status === 'suspended', mine = ME && u.id === ME.id;
       return el('tr', {},
         el('td', {}, u.name, u.is_admin ? el('span', { class: 'badge active', text: 'Admin', style: 'margin-left:8px' }) : ''),
-        el('td', { text: u.email }),
+        el('td', {}, u.email, u.email_verified ? '' : el('span', { class: 'badge pending_review', text: 'Sin verificar', style: 'margin-left:8px' })),
         el('td', { text: u.provider === 'google' ? 'Google' : 'Contraseña' }),
         el('td', { class: 'muted', text: fmt(u.created_at) }), el('td', { class: 'muted', text: fmt(u.last_login_at) }),
         el('td', { text: String(u.tools_count || 0) }),
@@ -170,6 +175,7 @@ pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid 
             onclick: () => act(() => api(`/users/${u.id}/suspend`, 'POST', { suspended: !susp })) }),
           el('button', { type: 'button', text: u.is_admin ? 'Quitar admin' : 'Hacer admin',
             onclick: () => confirm(u.is_admin ? `¿Quitar el rol de administrador a ${u.email}?` : `¿Dar acceso total al panel a ${u.email}?`) && act(() => api(`/users/${u.id}/role`, 'POST', { admin: !u.is_admin })) }),
+          u.email_verified ? '' : el('button', { type: 'button', text: 'Marcar verificado', onclick: () => act(() => api(`/users/${u.id}/verify`, 'POST', {})) }),
           el('button', { type: 'button', class: 'danger', text: 'Eliminar',
             onclick: () => confirm(`¿Eliminar la cuenta de ${u.email} y todas sus herramientas? No se puede deshacer.`) && act(() => api(`/users/${u.id}`, 'DELETE')) })));
     });
