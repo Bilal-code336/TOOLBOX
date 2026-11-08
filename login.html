@@ -46,6 +46,11 @@ input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-co
 .foot{margin:20px 0 0;text-align:center;font-size:13px}
 .foot a{color:var(--muted)}
 .foot a:hover{color:var(--ink)}
+.code-input{margin:10px 0 14px;height:60px;text-align:center;letter-spacing:.5em;padding-left:.5em;font-family:ui-monospace,Consolas,monospace;font-weight:600;font-size:28px}
+.linkbtn{padding:0;border:0;background:none;color:var(--muted);font-family:inherit;font-size:inherit;text-decoration:underline;cursor:pointer}
+.linkbtn:hover:not(:disabled){color:var(--ink)}
+.linkbtn:disabled{cursor:default;text-decoration:none;opacity:.7}
+.linkbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){.card{animation:none}}
 </style>
 </head>
@@ -53,7 +58,7 @@ input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-co
 <script>try{if(localStorage.getItem("toolboxTheme")!=="dark")document.body.classList.add("light")}catch(e){document.body.classList.add("light")}</script>
 <header class="top"><a class="brand" href="/">TOOLBOX</a><a class="back" href="/community.html">Community Tools</a></header>
 <main class="wrap">
-  <section class="card" aria-labelledby="title">
+  <section class="card" id="mainCard" aria-labelledby="title">
     <h1 id="title">Entra en TOOLBOX</h1>
     <p class="sub" id="sub">Con una cuenta puedes crear y publicar tus propias herramientas en Community Tools.</p>
     <div id="googleBox" hidden>
@@ -75,6 +80,18 @@ input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-co
       <button type="submit" class="go" id="go">Entrar</button>
     </form>
     <p class="foot"><a href="/community.html">&larr; Volver a Community Tools</a></p>
+  </section>
+  <section class="card" id="codeCard" aria-labelledby="codeTitle" hidden>
+    <h1 id="codeTitle" tabindex="-1" style="outline:none">Verifica tu email</h1>
+    <p class="sub">Hemos enviado un código de 6 dígitos a <strong id="codeTo"></strong>. Caduca en 10 minutos. Mira también en spam.</p>
+    <form id="codeForm" novalidate>
+      <label for="code">Código de verificación</label>
+      <input type="text" id="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="······" aria-describedby="codeErr codeInfo">
+      <p class="err" id="codeErr" role="alert" aria-live="polite" hidden></p>
+      <p class="hint" id="codeInfo" aria-live="polite" hidden style="margin-top:0"></p>
+      <button type="submit" class="go" id="codeGo">Verificar</button>
+    </form>
+    <p class="foot"><button type="button" class="linkbtn" id="resend">Reenviar código</button> &nbsp;·&nbsp; <button type="button" class="linkbtn" id="later">Verificar más tarde</button></p>
   </section>
 </main>
 <script>
@@ -107,6 +124,38 @@ input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-co
 
   function done() { location.replace(NEXT); }
 
+  /* ---- paso 2: código de 6 dígitos que llega al correo ---- */
+  let cooldownTimer = null, codeBusy = false;
+  function codeErr(m) { $('codeErr').textContent = m || ''; $('codeErr').hidden = !m; if (m) $('codeInfo').hidden = true; }
+  function codeInfo(m) { $('codeInfo').textContent = m || ''; $('codeInfo').hidden = !m; if (m) $('codeErr').hidden = true; }
+  function startCooldown(sec) {
+    clearInterval(cooldownTimer); const b = $('resend'); let left = sec;
+    const tick = () => { if (left <= 0) { clearInterval(cooldownTimer); b.disabled = false; b.textContent = 'Reenviar código'; return; } b.disabled = true; b.textContent = `Reenviar código (${left} s)`; left--; };
+    tick(); cooldownTimer = setInterval(tick, 1000);
+  }
+  async function sendCode() {
+    codeErr(''); const b = $('resend'); b.disabled = true;
+    const r = await api('/resend-verification', {});
+    if (r.ok) { if (r.already) return done(); startCooldown(60); codeInfo('Código enviado. Revisa tu correo (y la carpeta de spam).'); }
+    else if (r.wait) { startCooldown(r.wait); codeInfo(`Ya te enviamos un código hace un momento: mira tu correo (y la carpeta de spam). Podrás pedir otro en ${r.wait} s.`); }
+    else { b.disabled = false; codeErr(r.error || 'No se pudo enviar el código.'); }
+  }
+  function showCode(email, request) {
+    $('mainCard').hidden = true; $('codeCard').hidden = false; $('codeTo').textContent = email;
+    document.title = 'Verificar email — TOOLBOX'; $('code').value = ''; $('code').focus();
+    if (request) sendCode(); else startCooldown(60);
+  }
+  async function submitCode(ev) {
+    ev.preventDefault(); if (codeBusy) return;
+    const c = $('code').value.replace(/\D/g, '');
+    if (c.length !== 6) return codeErr('Escribe los 6 dígitos del código.');
+    codeBusy = true; $('codeGo').disabled = true; $('codeGo').textContent = 'Comprobando…'; codeErr('');
+    const r = await api('/verify-code', { code: c });
+    codeBusy = false; $('codeGo').disabled = false; $('codeGo').textContent = 'Verificar';
+    if (r.ok) return done();
+    codeErr(r.error || 'No se pudo comprobar el código.'); $('code').value = ''; $('code').focus();
+  }
+
   async function submit(ev) {
     ev.preventDefault(); if (busy) return;
     const email = $('email').value.trim(), pass = $('pass').value, name = $('name').value.trim(), reg = mode === 'register';
@@ -118,6 +167,7 @@ input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-co
     const r = await api(reg ? '/register' : '/login', reg ? { email, password: pass, name } : { email, password: pass });
     busy = false; $('go').disabled = false; $('go').textContent = reg ? 'Crear cuenta' : 'Entrar';
     if (!r.ok) return showErr(r.error || 'No se pudo completar. Inténtalo de nuevo.');
+    if (r.needs_verification) return showCode(email, false);
     done();
   }
 
@@ -144,12 +194,20 @@ input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-co
   $('tabLogin').addEventListener('click', () => setMode('login'));
   $('tabRegister').addEventListener('click', () => { if (cfg.registration_open) setMode('register'); });
   $('form').addEventListener('submit', submit);
+  $('codeForm').addEventListener('submit', submitCode);
+  $('code').addEventListener('input', () => { const v = $('code').value.replace(/\D/g, '').slice(0, 6); $('code').value = v; if (v.length === 6) $('codeForm').requestSubmit(); });
+  $('resend').addEventListener('click', sendCode);
+  $('later').addEventListener('click', done);
   $('showPw').addEventListener('click', () => { const p = $('pass'), show = p.type === 'password'; p.type = show ? 'text' : 'password'; $('showPw').textContent = show ? 'Ocultar' : 'Mostrar'; $('showPw').setAttribute('aria-pressed', String(show)); });
 
   (async () => {
     const [c, me] = await Promise.all([api('/config'), api('/me')]);
-    if (me.ok && me.user) return done();   // ya hay sesión: se vuelve a donde estabas
-    if (c.ok) cfg = { google_client_id: c.google_client_id || '', registration_open: c.registration_open !== false };
+    if (c.ok) cfg = { google_client_id: c.google_client_id || '', registration_open: c.registration_open !== false, verification_required: !!c.verification_required };
+    if (me.ok && me.user) {   // ya hay sesión: se vuelve a donde estabas (o se pide el código si vienes del aviso)
+      const u = me.user;
+      if (cfg.verification_required && !u.email_verified && !u.is_admin && params.get('verify') === '1') return showCode(u.email, true);
+      return done();
+    }
     if (!cfg.registration_open) { $('tabRegister').disabled = true; $('tabRegister').title = 'El registro está cerrado por ahora'; if (mode === 'register') mode = 'login'; }
     setMode(mode); $((mode === 'register' ? 'name' : 'email')).focus(); startGoogle();
   })();

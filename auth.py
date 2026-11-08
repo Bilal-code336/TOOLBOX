@@ -32,7 +32,7 @@ from docstore import make_store
 
 SESSION_DAYS = 30
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$")
-PUBLIC_FIELDS = ("id", "email", "name", "created_at", "tools_count", "provider", "picture", "handle", "bio")
+PUBLIC_FIELDS = ("id", "email", "name", "created_at", "tools_count", "provider", "picture", "handle", "bio", "email_verified")
 HANDLE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,22}[a-z0-9]$")  # 3-24, sin guion al principio ni al final
 RESERVED_HANDLES = {"admin", "administrator", "api", "u", "me", "toolbox", "community", "comunidad", "login", "register",
                     "root", "null", "undefined", "www", "support", "soporte", "staff", "moderator", "system"}
@@ -167,6 +167,57 @@ class AuthStorage:
             me["updated_at"] = time.time()
             self._dump(self.users_file, data)
             return dict(me), None
+
+    def set_verify_code(self, user_id: str, code_hash: str, force: bool = False, min_interval: int = 60):
+        """Guarda el código (solo su hash, caduca a los 10 min). Devuelve (estado, dato):
+        ok | active (ya hay uno vigente y no se fuerza) | wait (hay que esperar) | already | missing."""
+        with self._tx():
+            data = self._load(self.users_file)
+            u = next((x for x in data["users"] if x.get("id") == user_id), None)
+            if not u:
+                return "missing", 0
+            if u.get("email_verified"):
+                return "already", 0
+            now = time.time()
+            if u.get("verify_code_hash") and u.get("verify_expires", 0) > now and not force:
+                return "active", int(u["verify_expires"] - now)
+            wait = min_interval - (now - u.get("verify_sent_at", 0))
+            if wait > 0:
+                return "wait", int(wait) + 1
+            u.update(verify_code_hash=code_hash, verify_expires=now + 600, verify_sent_at=now, verify_attempts=0)
+            self._dump(self.users_file, data)
+            return "ok", 0
+
+    def check_verify_code(self, user_id: str, code_hash: str):
+        """Comprueba un código. Devuelve (estado, dato): ok | already | none | expired | locked | wrong(intentos que quedan)."""
+        with self._tx():
+            data = self._load(self.users_file)
+            u = next((x for x in data["users"] if x.get("id") == user_id), None)
+            if not u:
+                return "none", 0
+            if u.get("email_verified"):
+                return "already", 0
+            h = u.get("verify_code_hash")
+            if not h:
+                return "none", 0
+
+            def clear():
+                for k in ("verify_code_hash", "verify_expires", "verify_attempts"):
+                    u.pop(k, None)
+            if u.get("verify_expires", 0) < time.time():
+                clear(); self._dump(self.users_file, data)
+                return "expired", 0
+            if hmac.compare_digest(h, code_hash):
+                u["email_verified"] = True
+                clear(); self._dump(self.users_file, data)
+                return "ok", 0
+            u["verify_attempts"] = u.get("verify_attempts", 0) + 1
+            left = 5 - u["verify_attempts"]
+            if left <= 0:
+                clear(); self._dump(self.users_file, data)
+                return "locked", 0
+            self._dump(self.users_file, data)
+            return "wrong", left
 
     def get_user_by_google_sub(self, sub: str) -> Optional[dict]:
         with self._tx():
@@ -488,6 +539,27 @@ class AuthManager:
         if err:
             return {"error": err[0], "status": err[1]}
         return {"user": public_user(user)}
+
+    @staticmethod
+    def _code_hash(user_id: str, code: str) -> str:
+        return hashlib.sha256(f"{user_id}:{code}".encode()).hexdigest()
+
+    def start_verification(self, user_id: str, force: bool = False) -> dict:
+        """Genera un código de 6 dígitos. {'status': 'ok', 'code'} | {'status': 'active'|'wait'|'already'|'missing', 'wait': s}"""
+        code = f"{secrets.randbelow(10 ** 6):06d}"
+        status, extra = self.storage.set_verify_code(user_id, self._code_hash(user_id, code), force)
+        return {"status": status, "code": code} if status == "ok" else {"status": status, "wait": extra}
+
+    def check_verification(self, user_id: str, code: str) -> dict:
+        code = re.sub(r"\D", "", code or "")
+        if len(code) != 6:
+            return {"status": "invalid"}
+        status, extra = self.storage.check_verify_code(user_id, self._code_hash(user_id, code))
+        return {"status": status, "left": extra}
+
+    def admin_mark_verified(self, user_id: str) -> bool:
+        ok = self.storage.update_user(user_id, {"email_verified": True})
+        return ok
 
     # --- control del administrador
     def admin_set_role(self, user_id: str, admin: bool) -> bool:

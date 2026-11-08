@@ -46,6 +46,8 @@ from werkzeug.exceptions import HTTPException
 import hmac
 from flask import redirect as _redirect
 from urllib.parse import quote as _quote
+import html as _html
+import mailer
 
 # Community tools initialization
 # Default to local data dir for dev; on Render set COMMUNITY_DATA_DIR env var to persistent disk path
@@ -510,6 +512,9 @@ def community_upload():
         user = auth_manager.get_current_user(request)
         if not user:
             return jsonify({"ok": False, "error": "Autenticación requerida"}), 401
+        if _verificacion_exigida() and not user.get("email_verified") and not user.get("is_admin"):
+            return jsonify({"ok": False, "code": "email_unverified",
+                            "error": "Verifica tu email para publicar herramientas: escribe el código de 6 dígitos que te enviamos (botón del aviso de arriba; si no lo ves, mira en spam o pide otro)."}), 403
 
         if user.get("tools_count", 0) >= int(os.environ.get("MAX_TOOLS_PER_USER", "30")):
             return jsonify({"ok": False, "error": "Has alcanzado el máximo de herramientas por cuenta."}), 400
@@ -603,6 +608,31 @@ def community_tool_fork(tool_id):
 # AUTHENTICATION API
 # ============================================================
 
+def _verificacion_exigida():
+    """Se exige email verificado para publicar solo si hay correo configurado (si no, nadie podría verificar)."""
+    return mailer.configured() and os.environ.get("REQUIRE_EMAIL_VERIFICATION", "1") != "0"
+
+
+def _necesita_verificar(user):
+    return bool(_verificacion_exigida() and not user.get("email_verified") and not user.get("is_admin"))
+
+
+def _enviar_verificacion(user, force=False):
+    """Genera un código de 6 dígitos y lo manda por correo. Devuelve el estado de start_verification."""
+    res = auth_manager.start_verification(user["id"], force=force)
+    if res["status"] == "ok":
+        code = res["code"]
+        nombre = user.get("name") or "hola"
+        texto = (f"Hola {nombre},\n\nTu código de verificación de TOOLBOX es: {code}\n\n"
+                 "Caduca en 10 minutos. Si no has sido tú, ignora este mensaje.\n")
+        html = ('<div style="font-family:system-ui,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#121614">'
+                f'<h2 style="margin:0 0 12px">Tu código de verificación</h2><p>Hola {_html.escape(nombre)}, escribe este código en TOOLBOX para verificar tu email:</p>'
+                f'<p style="margin:24px 0;font-size:36px;font-weight:700;letter-spacing:.3em;font-family:ui-monospace,Consolas,monospace">{code}</p>'
+                '<p style="font-size:13px;color:#5a635e">Caduca en 10 minutos. Si no has sido tú, ignora este mensaje.</p></div>')
+        mailer.send_async(user["email"], f"{code} es tu código de verificación de TOOLBOX", texto, html)
+    return res
+
+
 def _cookie_secure():
     return request.is_secure or request.headers.get("X-Forwarded-Proto", "").split(",")[0].strip() == "https"
 
@@ -611,7 +641,7 @@ def _respuesta_sesion(result):
     """Convierte el resultado de login/registro/Google en respuesta JSON + cookie de sesión."""
     if "error" in result:
         return jsonify({"ok": False, "error": result["error"]}), result.get("status", 400)
-    response = jsonify({"ok": True, "user": result["user"]})
+    response = jsonify({"ok": True, "user": result["user"], "needs_verification": _necesita_verificar(result["user"])})
     response.set_cookie("session_id", result["session_id"], httponly=True, secure=_cookie_secure(),
                         samesite="Lax", max_age=30 * 24 * 3600, path="/")
     return response
@@ -641,6 +671,7 @@ def auth_config():
         "ok": True,
         "google_client_id": os.environ.get("GOOGLE_CLIENT_ID", ""),
         "registration_open": os.environ.get("REGISTRATION_OPEN", "1") != "0",
+        "verification_required": _verificacion_exigida(),
     })
 
 
@@ -650,6 +681,11 @@ def auth_register():
         data = request.get_json(silent=True) or {}
         result = auth_manager.register(data.get("email"), data.get("password") or "", data.get("name"),
                                        ip_cliente(), request.headers.get("User-Agent", ""))
+        if "error" not in result and _verificacion_exigida():
+            try:
+                _enviar_verificacion(result["user"])
+            except Exception:
+                print(traceback.format_exc())
         return _respuesta_sesion(result)
     except Exception as e:
         print(traceback.format_exc())
@@ -662,6 +698,11 @@ def auth_login():
         data = request.get_json(silent=True) or {}
         result = auth_manager.login(data.get("email"), data.get("password") or "",
                                     ip_cliente(), request.headers.get("User-Agent", ""))
+        if "error" not in result and _necesita_verificar(result["user"]):
+            try:
+                _enviar_verificacion(result["user"])
+            except Exception:
+                print(traceback.format_exc())
         return _respuesta_sesion(result)
     except Exception as e:
         print(traceback.format_exc())
@@ -677,6 +718,53 @@ def auth_google():
     except Exception as e:
         print(traceback.format_exc())
         return jsonify({"ok": False, "error": "Error interno"}), 500
+
+
+verify_limiter = AttemptLimiter(max_per_key=5, max_per_ip=20, window=3600)
+
+
+@app.route("/api/auth/resend-verification", methods=["POST"])
+def auth_resend_verification():
+    """Manda un código nuevo al correo de la cuenta con sesión iniciada (máx. uno por minuto y 5 por hora)."""
+    user = auth_manager.get_current_user(request)
+    if not user:
+        return jsonify({"ok": False, "error": "Inicia sesión primero"}), 401
+    if not mailer.configured():
+        return jsonify({"ok": False, "error": "El envío de correos no está configurado todavía."}), 503
+    if user.get("email_verified"):
+        return jsonify({"ok": True, "already": True})
+    ip = ip_cliente()
+    if verify_limiter.blocked(ip, user["id"]):
+        return jsonify({"ok": False, "error": "Demasiados envíos. Prueba más tarde."}), 429
+    res = _enviar_verificacion(user, force=True)
+    if res["status"] == "wait":
+        return jsonify({"ok": False, "wait": res["wait"], "error": f"Espera {res['wait']} segundos antes de pedir otro código."}), 429
+    if res["status"] == "already":
+        return jsonify({"ok": True, "already": True})
+    verify_limiter.fail(ip, user["id"])
+    return jsonify({"ok": True, "wait": 60})
+
+
+@app.route("/api/auth/verify-code", methods=["POST"])
+def auth_verify_code():
+    """Comprueba el código de 6 dígitos (5 intentos por código; caduca a los 10 minutos)."""
+    user = auth_manager.get_current_user(request)
+    if not user:
+        return jsonify({"ok": False, "error": "Inicia sesión primero"}), 401
+    res = auth_manager.check_verification(user["id"], str((request.get_json(silent=True) or {}).get("code", "")))
+    st = res["status"]
+    if st in ("ok", "already"):
+        return jsonify({"ok": True})
+    if st == "invalid":
+        return jsonify({"ok": False, "error": "Escribe los 6 dígitos del código."}), 400
+    if st == "wrong":
+        n = res["left"]
+        return jsonify({"ok": False, "error": f"Código incorrecto. Te {'queda 1 intento' if n == 1 else f'quedan {n} intentos'}."}), 400
+    if st == "expired":
+        return jsonify({"ok": False, "error": "El código ha caducado. Pide uno nuevo."}), 400
+    if st == "locked":
+        return jsonify({"ok": False, "error": "Demasiados intentos fallidos. Pide un código nuevo."}), 429
+    return jsonify({"ok": False, "error": "No hay ningún código activo. Pide uno nuevo."}), 400
 
 
 @app.route("/api/auth/logout", methods=["POST"])
@@ -766,6 +854,14 @@ def admin_user_suspend(user_id):
     return jsonify({"ok": True})
 
 
+@app.route("/api/admin/users/<user_id>/verify", methods=["POST"])
+def admin_user_verify(user_id):
+    admin_required()
+    if not auth_manager.admin_mark_verified(user_id):
+        abort(404, description="Usuario no encontrado")
+    return jsonify({"ok": True})
+
+
 @app.route("/api/admin/users/<user_id>/role", methods=["POST"])
 def admin_user_role(user_id):
     admin = admin_required()
@@ -794,7 +890,8 @@ def admin_user_delete(user_id):
 @app.route("/api/admin/status")
 def admin_status():
     admin_required()
-    return jsonify({"ok": True, "storage": auth_storage.store.kind, "render": bool(os.environ.get("RENDER"))})
+    return jsonify({"ok": True, "storage": auth_storage.store.kind, "render": bool(os.environ.get("RENDER")),
+                    "mail": mailer.configured(), "verification_required": _verificacion_exigida()})
 
 
 @app.route("/api/admin/tools")
@@ -898,6 +995,9 @@ def user_update_tool(tool_id):
     """Update user's own tool."""
     try:
         user = auth_manager.require_auth(request)
+        if _verificacion_exigida() and not user.get("email_verified") and not user.get("is_admin"):
+            return jsonify({"ok": False, "code": "email_unverified",
+                            "error": "Verifica tu email para publicar herramientas: escribe el código de 6 dígitos que te enviamos (botón del aviso de arriba; si no lo ves, mira en spam o pide otro)."}), 403
 
         tool = community_storage.get_tool(tool_id)
         if not tool:
