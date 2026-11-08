@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Administración · TOOLBOX</title>
 <style>
-:root{color-scheme:dark;--bg:#111412;--card:#1a1d1b;--ink:#f1f2ee;--muted:#9aa39d;--line:#2b302d;--line-strong:#3a403c;--icon-bg:#232825;--accent:#e07a56;--ok:#3fb27f;--bad:#d4574b;--chip-bg:#f1f2ee;--chip-fg:#121614;
+:root{color-scheme:dark;--bg:#111412;--card:#1a1d1b;--ink:#f1f2ee;--muted:#9aa39d;--line:#2b302d;--line-strong:#3a403c;--icon-bg:#232825;--accent:#e07a56;--ok:#3fb27f;--bad:#e5695c;--chip-bg:#f1f2ee;--chip-fg:#121614;
 --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
 @media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f5f2;--card:#fff;--ink:#121614;--muted:#5a635e;--line:#dcdfd8;--line-strong:#c2c7bf;--icon-bg:#edefea;--accent:#c85f3c;--ok:#1f8a5b;--bad:#b83b30;--chip-bg:#121614;--chip-fg:#fff}}
 *{box-sizing:border-box}
@@ -14,26 +14,36 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font)}
 header{border-bottom:1px solid var(--line);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 header b{font-family:var(--mono);letter-spacing:.12em;font-size:13px}
 header span{color:var(--muted);font-size:13px}
-main{max-width:1100px;margin:0 auto;padding:28px 24px 60px}
+main{max-width:1120px;margin:0 auto;padding:28px 24px 70px}
 h1{margin:0 0 4px;font-size:24px;letter-spacing:-.02em}
-p.sub{margin:0 0 24px;color:var(--muted)}
+p.sub{margin:0 0 22px;color:var(--muted)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
 input,select,button{font:inherit;color:inherit}
-input,select{height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select{height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer;font-size:13px;font-weight:600}
 button:hover{border-color:var(--line-strong)}
 button.primary{background:var(--chip-bg);color:var(--chip-fg);border-color:transparent;height:40px;padding:0 18px}
 button.danger{color:var(--bad)}
 button.ok{color:var(--ok)}
+button.on{background:var(--icon-bg);border-color:var(--line-strong)}
+a{color:var(--ink)}
 #login{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #login input{flex:1;min-width:240px}
 .err{color:var(--bad);margin:12px 0 0;font-size:14px}
 .pbtn-link{display:inline-block;padding:9px 18px;border-radius:10px;background:var(--chip-bg);color:var(--chip-fg);font-weight:600;text-decoration:none}
-.pbtn-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.warn{margin:0 0 14px;padding:12px 16px;border:1px solid var(--bad);border-radius:12px;background:color-mix(in srgb,var(--bad) 12%,transparent);line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 18px}
+.stat{padding:14px 16px;text-align:left;height:auto;border-radius:12px;background:var(--card)}
+.stat b{display:block;font-size:26px;letter-spacing:-.03em;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted);font-weight:500}
+.stat.hot{border-color:var(--accent)}
 .tabs{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap;align-items:center}
-.tabs button[aria-selected=true]{background:var(--icon-bg);border-color:var(--line-strong)}
 .tabs .sp{flex:1}
+.tabs button[aria-selected=true]{background:var(--icon-bg);border-color:var(--line-strong)}
+.cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--accent);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.bar input{flex:1;min-width:200px}
 .wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
@@ -42,17 +52,22 @@ td.acts{white-space:nowrap;display:flex;gap:6px}
 .badge{display:inline-block;padding:2px 9px;border-radius:20px;border:1px solid var(--line-strong);font-size:12px;font-weight:600}
 .badge.active,.badge.approved{color:var(--ok);border-color:var(--ok)}
 .badge.suspended,.badge.rejected{color:var(--bad);border-color:var(--bad)}
-.badge.pending_review{color:var(--accent);border-color:var(--accent)}
+.badge.pending_review,.badge.upd{color:var(--accent);border-color:var(--accent)}
 .muted{color:var(--muted)}
 .tool{padding:18px;margin-bottom:12px}
-.tool h3{margin:0 0 2px;font-size:17px}
-.tool .meta{font-size:13px;color:var(--muted);margin-bottom:8px}
+.tool h3{margin:0;font-size:17px}
+.tool .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tool .meta{font-size:13px;color:var(--muted);margin:2px 0 8px}
 .tool .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chg{margin:8px 0;padding:10px 12px;border:1px solid var(--accent);border-radius:10px;font-size:14px;line-height:1.6}
+.chg del{color:var(--bad)}.chg ins{color:var(--ok);text-decoration:none}
 details{margin-top:8px}
 summary{cursor:pointer;font-size:13px;color:var(--muted)}
-pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word}
-.warn{margin:0 0 14px;padding:12px 16px;border:1px solid var(--bad);border-radius:12px;background:color-mix(in srgb,var(--bad) 12%,transparent);line-height:1.5}
+pre{margin:8px 0 0;max-height:340px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word}
+pre .add{color:var(--ok)}pre .del{color:var(--bad)}pre .hk{color:var(--muted)}
+iframe.pv{display:block;width:100%;height:420px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .empty{padding:28px;text-align:center;color:var(--muted)}
+.rep{margin:6px 0 0;padding:8px 10px;border-left:3px solid var(--bad);background:var(--bg);border-radius:0 8px 8px 0;font-size:13px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -60,7 +75,7 @@ pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid 
 <header><b>TOOLBOX · ADMIN</b><span id="who"></span></header>
 <main>
   <h1>Administración</h1>
-  <p class="sub">Cuentas y herramientas de Community Tools. Solo para cuentas administradoras.</p>
+  <p class="sub">Cuentas, herramientas, actualizaciones y denuncias de Community Tools.</p>
 
   <section class="card" id="gate" hidden>
     <p id="gateMsg" style="margin:0 0 14px"></p>
@@ -73,30 +88,18 @@ pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid 
   </section>
 
   <section id="panel" hidden>
-    <div class="tabs" role="tablist">
-      <button type="button" role="tab" id="tUsers" aria-selected="true">Cuentas</button>
-      <button type="button" role="tab" id="tTools" aria-selected="false">Herramientas</button>
-      <span class="sp"></span>
-      <select id="toolFilter" aria-label="Filtrar herramientas" hidden>
-        <option value="pending_review">Pendientes</option>
-        <option value="approved">Aprobadas</option>
-        <option value="rejected">Rechazadas</option>
-        <option value="">Todas</option>
-      </select>
-      <button type="button" id="reload">Recargar</button>
-      <button type="button" id="out">Volver a la web</button>
-    </div>
+    <div class="stats" id="stats"></div>
     <div class="warn" id="warn" role="alert" hidden></div>
-    <div class="card wrap" id="usersBox"></div>
-    <div id="toolsBox" hidden></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="view"></div>
   </section>
 </main>
 
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  let ME = null;
-  let view = 'users';
+  const THEME = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  let ME = null, tab = 'review', stats = null, filter = 'approved', query = '';
 
   const el = (tag, props = {}, ...kids) => {
     const n = document.createElement(tag);
@@ -104,29 +107,23 @@ pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid 
       if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v;
       else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
     }
-    kids.flat().forEach(c => n.append(c));
+    kids.flat().forEach(c => c != null && c !== false && n.append(c));
     return n;
   };
   const fmt = ts => ts ? new Date(ts * 1000).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 
   async function api(path, method = 'GET', body) {
-    const r = await fetch('/api/admin' + path, {
-      method, credentials: 'same-origin',
-      headers: body ? { 'Content-Type': 'application/json' } : {},
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    const r = await fetch('/api/admin' + path, { method, credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
     let d = {}; try { d = await r.json(); } catch (e) {}
     if (!r.ok) throw Object.assign(new Error(d.error || ('Error ' + r.status)), { status: r.status });
     return d;
   }
-
-  function gateError(msg) { $('gateErr').textContent = msg; $('gateErr').hidden = !msg; }
+  const gateError = m => { $('gateErr').textContent = m; $('gateErr').hidden = !m; };
 
   function showGate(kind) {
     $('panel').hidden = true; $('gate').hidden = false;
     $('login').hidden = kind !== 'claim'; $('gateLogin').hidden = kind !== 'login';
-    $('gateMsg').textContent = kind === 'login'
-      ? 'Inicia sesión con tu cuenta y vuelve a esta página.'
+    $('gateMsg').textContent = kind === 'login' ? 'Inicia sesión con tu cuenta y vuelve a esta página.'
       : `Has iniciado sesión como ${ME.name}, pero esta cuenta aún no es administradora. Si eres el dueño, escribe tu clave de administrador (la variable ADMIN_KEY de Render): se usa una sola vez.`;
   }
 
@@ -137,12 +134,12 @@ pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid 
     if (!ME) return showGate('login');
     if (!ME.is_admin) return showGate('claim');
     try {
-      await load();
+      await refresh();
       $('gate').hidden = true; $('panel').hidden = false; $('who').textContent = ME.name + ' · administrador';
       api('/status').then(s => {
         const msgs = [];
-        if (s.storage === 'files' && s.render) msgs.push('⚠ Cuentas y herramientas se guardan en archivos temporales de Render: se borran en cada despliegue o reinicio. Configura DATABASE_URL (base de datos externa) para que no se pierdan.');
-        if (!s.mail) msgs.push('✉ El correo no está configurado: no se envían verificaciones y no se exige email verificado para publicar. Opción gratis: GAS_MAIL_URL + GAS_MAIL_SECRET (Google Apps Script). Otras: BREVO_API_KEY o RESEND_API_KEY + MAIL_FROM.');
+        if (s.storage === 'files' && s.render) msgs.push('⚠ Cuentas y herramientas se guardan en archivos temporales de Render: se borran en cada despliegue o reinicio. Configura DATABASE_URL (base de datos externa).');
+        if (!s.mail) msgs.push('✉ El correo no está configurado: no se envían verificaciones ni avisos. Opción gratis: GAS_MAIL_URL + GAS_MAIL_SECRET (Google Apps Script). Para recibir aviso de herramientas nuevas pon también ADMIN_NOTIFY_EMAIL.');
         $('warn').hidden = !msgs.length; $('warn').textContent = msgs.join('  ·  ');
       }).catch(() => {});
     } catch (e) { showGate('claim'); gateError(e.message); }
@@ -154,70 +151,145 @@ pre{margin:8px 0 0;max-height:320px;overflow:auto;padding:12px;border:1px solid 
     catch (e) { gateError(e.status === 404 ? 'El panel no está activado: falta ADMIN_KEY en el servidor (mín. 16 caracteres).' : e.status === 429 ? 'Demasiados intentos. Espera unos minutos.' : e.status === 403 ? 'Clave incorrecta.' : e.message); }
   }
 
-  async function load() { return view === 'users' ? loadUsers() : loadTools(); }
-
-  async function loadUsers() {
-    const { users } = await api('/users');
-    const box = $('usersBox'); box.textContent = '';
-    if (!users.length) return box.append(el('div', { class: 'empty', text: 'Aún no hay cuentas.' }));
-    const head = el('tr', {}, ...['Nombre', 'Email', 'Acceso', 'Alta', 'Último acceso', 'Herr.', 'Estado', ''].map(h => el('th', { text: h })));
-    const rows = users.map(u => {
-      const susp = u.status === 'suspended', mine = ME && u.id === ME.id;
-      return el('tr', {},
-        el('td', {}, u.name, u.is_admin ? el('span', { class: 'badge active', text: 'Admin', style: 'margin-left:8px' }) : ''),
-        el('td', {}, u.email, u.email_verified ? '' : el('span', { class: 'badge pending_review', text: 'Sin verificar', style: 'margin-left:8px' })),
-        el('td', { text: u.provider === 'google' ? 'Google' : 'Contraseña' }),
-        el('td', { class: 'muted', text: fmt(u.created_at) }), el('td', { class: 'muted', text: fmt(u.last_login_at) }),
-        el('td', { text: String(u.tools_count || 0) }),
-        el('td', {}, el('span', { class: 'badge ' + (susp ? 'suspended' : 'active'), text: susp ? 'Suspendida' : 'Activa' })),
-        mine ? el('td', { class: 'muted', text: 'Tu cuenta' }) : el('td', { class: 'acts' },
-          el('button', { type: 'button', class: susp ? 'ok' : '', text: susp ? 'Reactivar' : 'Suspender',
-            onclick: () => act(() => api(`/users/${u.id}/suspend`, 'POST', { suspended: !susp })) }),
-          el('button', { type: 'button', text: u.is_admin ? 'Quitar admin' : 'Hacer admin',
-            onclick: () => confirm(u.is_admin ? `¿Quitar el rol de administrador a ${u.email}?` : `¿Dar acceso total al panel a ${u.email}?`) && act(() => api(`/users/${u.id}/role`, 'POST', { admin: !u.is_admin })) }),
-          u.email_verified ? '' : el('button', { type: 'button', text: 'Marcar verificado', onclick: () => act(() => api(`/users/${u.id}/verify`, 'POST', {})) }),
-          el('button', { type: 'button', class: 'danger', text: 'Eliminar',
-            onclick: () => confirm(`¿Eliminar la cuenta de ${u.email} y todas sus herramientas? No se puede deshacer.`) && act(() => api(`/users/${u.id}`, 'DELETE')) })));
-    });
-    box.append(el('table', {}, el('thead', {}, head), el('tbody', {}, rows)));
+  /* ---------- resumen y pestañas ---------- */
+  async function refresh() {
+    stats = (await api('/stats'));
+    const s = stats, rev = s.tools.pending + s.tools.updates;
+    const card = (n, label, go, hot) => el('button', { type: 'button', class: 'stat' + (hot ? ' hot' : ''), onclick: () => go && setTab(go) }, el('b', { text: String(n) }), el('span', { text: label }));
+    $('stats').textContent = '';
+    $('stats').append(card(rev, 'por revisar (nuevas + actualizaciones)', 'review', rev > 0), card(s.tools.approved, 'herramientas publicadas', 'tools'),
+      card(s.reports, 'herramientas denunciadas', 'reports', s.reports > 0), card(s.users.total, `cuentas (${s.users.unverified} sin verificar)`, 'users'),
+      card(s.users.suspended, 'cuentas suspendidas', 'users'));
+    const tabs = [['review', 'Revisión', rev], ['tools', 'Herramientas', 0], ['users', 'Cuentas', 0], ['reports', 'Denuncias', s.reports], ['log', 'Registro', 0]];
+    $('tabs').textContent = '';
+    tabs.forEach(([id, label, n]) => $('tabs').append(el('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === id), onclick: () => setTab(id) }, label, n ? el('span', { class: 'cnt', text: String(n) }) : '')));
+    $('tabs').append(el('span', { class: 'sp' }), el('button', { type: 'button', text: 'Recargar', onclick: () => render() }), el('button', { type: 'button', text: 'Volver a la web', onclick: () => { location.href = '/community.html'; } }));
+    await draw();
   }
+  async function render() { try { await refresh(); } catch (e) { alert(e.message); } }
+  function setTab(t) { tab = t; render(); }
+  async function draw() {
+    const v = $('view'); v.textContent = '';
+    ({ review: drawReview, tools: drawTools, users: drawUsers, reports: drawReports, log: drawLog })[tab](v);
+  }
+  async function act(fn) { try { await fn(); await render(); } catch (e) { alert(e.message); } }
+  function askNote(msg) { const n = prompt(msg, ''); return n === null ? null : n.trim(); }
 
-  async function loadTools() {
-    const st = $('toolFilter').value;
-    const { tools } = await api('/tools' + (st ? '?status=' + st : ''));
-    const box = $('toolsBox'); box.textContent = '';
-    if (!tools.length) return box.append(el('div', { class: 'card empty', text: 'No hay herramientas en este filtro.' }));
-    const labels = { approved: 'Aprobada', rejected: 'Rechazada', pending_review: 'Pendiente' };
-    tools.forEach(t => box.append(el('div', { class: 'card tool' },
-      el('h3', { text: t.name }),
-      el('div', { class: 'meta', text: `${t.author || 'Anónimo'} · ${fmt(t.created_at)} · ${(t.tags || []).join(', ') || 'sin etiquetas'}` }),
-      el('span', { class: 'badge ' + t.status, text: labels[t.status] || t.status }),
+  /* ---------- herramientas ---------- */
+  function diffEl(text) {
+    const pre = el('pre');
+    text.split('\n').forEach(l => pre.append(el('span', { class: l.startsWith('+') && !l.startsWith('+++') ? 'add' : l.startsWith('-') && !l.startsWith('---') ? 'del' : l.startsWith('@@') ? 'hk' : '', text: l + '\n' })));
+    return pre;
+  }
+  function toolCard(t) {
+    const u = t.update, isNew = t.status === 'pending_review';
+    const statusLabel = { approved: 'Publicada', rejected: 'Rechazada', pending_review: 'NUEVA · pendiente' }[t.status] || t.status;
+    const preview = el('div'); let shown = null;
+    const showPv = which => {
+      if (shown === which) { preview.textContent = ''; shown = null; return; }
+      preview.textContent = ''; shown = which;
+      preview.append(el('iframe', { class: 'pv', sandbox: 'allow-scripts allow-forms', title: 'Vista previa', src: `/api/admin/tools/${encodeURIComponent(t.id)}/frame?which=${which}&theme=${THEME}` }));
+    };
+    const acts = el('div', { class: 'acts' });
+    if (u) acts.append(
+      el('button', { type: 'button', class: 'ok', text: 'Aprobar actualización', onclick: () => act(() => api(`/tools/${t.id}/update`, 'POST', { action: 'approve' })) }),
+      el('button', { type: 'button', text: 'Rechazar actualización', onclick: () => { const n = askNote('Motivo del rechazo (lo verá su autor):'); if (n !== null) act(() => api(`/tools/${t.id}/update`, 'POST', { action: 'reject', note: n })); } }),
+      el('button', { type: 'button', text: 'Ver versión publicada', onclick: () => showPv('live') }),
+      el('button', { type: 'button', text: 'Ver versión nueva', onclick: () => showPv('update') }));
+    else acts.append(el('button', { type: 'button', text: 'Vista previa', onclick: () => showPv('live') }));
+    if (!u && t.status !== 'approved') acts.append(el('button', { type: 'button', class: 'ok', text: 'Aprobar', onclick: () => act(() => api(`/tools/${t.id}/status`, 'POST', { status: 'approved' })) }));
+    if (!u && isNew) acts.append(el('button', { type: 'button', text: 'Rechazar', onclick: () => { const n = askNote('Motivo del rechazo (lo verá su autor):'); if (n !== null) act(() => api(`/tools/${t.id}/status`, 'POST', { status: 'rejected', note: n })); } }));
+    if (t.status === 'approved') acts.append(el('button', { type: 'button', text: 'Retirar', onclick: () => { const n = askNote('Motivo de la retirada (lo verá su autor):'); if (n !== null) act(() => api(`/tools/${t.id}/status`, 'POST', { status: 'rejected', note: n })); } }));
+    acts.append(el('button', { type: 'button', class: 'danger', text: 'Eliminar', onclick: () => confirm(`¿Eliminar «${t.name}» definitivamente?`) && act(() => api(`/tools/${t.id}`, 'DELETE')) }));
+    return el('div', { class: 'card tool' },
+      el('div', { class: 'top' }, el('h3', { text: t.name }), u ? el('span', { class: 'badge upd', text: 'ACTUALIZACIÓN' }) : el('span', { class: 'badge ' + t.status, text: statusLabel })),
+      el('div', { class: 'meta' }, 'por ', t.author_handle ? el('a', { href: '/u/' + t.author_handle, target: '_blank', rel: 'noopener', text: t.author }) : t.author,
+        ` · creada ${fmt(t.created_at)} · ${t.views || 0} vistas · ${(t.tags || []).join(', ') || 'sin etiquetas'}`),
+      u ? el('div', { class: 'chg' }, el('div', {}, el('strong', { text: 'Cambios enviados: ' + (u.changed.join(', ') || 'ninguno') }), ` (${fmt(u.submitted_at)})`),
+        u.changed.includes('nombre') ? el('div', {}, 'Nombre: ', el('del', { text: t.name }), ' → ', el('ins', { text: u.name })) : '',
+        u.changed.includes('descripción') ? el('div', {}, 'Descripción: ', el('del', { text: t.description || '(vacía)' }), ' → ', el('ins', { text: u.description || '(vacía)' })) : '',
+        u.changed.includes('etiquetas') ? el('div', {}, 'Etiquetas: ', el('del', { text: (t.tags || []).join(', ') || '—' }), ' → ', el('ins', { text: (u.tags || []).join(', ') || '—' })) : '') : '',
+      t.moderation_note ? el('p', { class: 'muted', text: 'Nota al autor: ' + t.moderation_note }) : '',
       el('p', { class: 'muted', text: t.description || 'Sin descripción' }),
-      el('details', {}, el('summary', { text: 'Ver código (' + (t.code || '').length + ' caracteres)' }), el('pre', { text: t.code || '' })),
-      el('div', { class: 'acts' },
-        t.status !== 'approved' ? el('button', { type: 'button', class: 'ok', text: 'Aprobar', onclick: () => act(() => api(`/tools/${t.id}/status`, 'POST', { status: 'approved' })) }) : '',
-        t.status !== 'rejected' ? el('button', { type: 'button', text: 'Rechazar', onclick: () => act(() => api(`/tools/${t.id}/status`, 'POST', { status: 'rejected' })) }) : '',
-        el('button', { type: 'button', class: 'danger', text: 'Eliminar', onclick: () => confirm(`¿Eliminar "${t.name}"?`) && act(() => api(`/tools/${t.id}`, 'DELETE')) })))));
+      u && u.code_diff ? el('details', { open: '' }, el('summary', { text: 'Diferencias en el código' }), diffEl(u.code_diff)) : '',
+      el('details', {}, el('summary', { text: 'Ver código' + (u ? ' publicado' : '') + ' (' + (t.code || '').length + ' caracteres)' }), el('pre', { text: t.code || '' })),
+      preview, acts);
+  }
+  async function drawReview(v) {
+    const { tools } = await api('/tools?status=review');
+    if (!tools.length) return v.append(el('div', { class: 'card empty', text: 'No hay nada por revisar. 🎉' }));
+    tools.sort((a, b) => (b.update ? 1 : 0) - (a.update ? 1 : 0)).forEach(t => v.append(toolCard(t)));
+  }
+  async function drawTools(v) {
+    const sel = el('select', { 'aria-label': 'Estado', onchange: () => { filter = sel.value; render(); } }, ...[['approved', 'Publicadas'], ['rejected', 'Rechazadas / retiradas'], ['', 'Todas']].map(([val, l]) => el('option', { value: val, text: l })));
+    sel.value = filter;
+    const q = el('input', { type: 'search', placeholder: 'Buscar por nombre, descripción o autor…', value: query, 'aria-label': 'Buscar',
+      onkeydown: e => { if (e.key === 'Enter') { query = q.value.trim(); render(); } } });
+    v.append(el('div', { class: 'bar' }, sel, q, el('button', { type: 'button', text: 'Buscar', onclick: () => { query = q.value.trim(); render(); } })));
+    const { tools } = await api('/tools?status=' + encodeURIComponent(filter) + '&q=' + encodeURIComponent(query));
+    if (!tools.length) return v.append(el('div', { class: 'card empty', text: 'No hay herramientas con ese filtro.' }));
+    tools.forEach(t => v.append(toolCard(t)));
   }
 
-  async function act(fn) {
-    try { await fn(); await load(); } catch (e) { alert(e.message); }
+  /* ---------- cuentas ---------- */
+  async function drawUsers(v) {
+    const q = el('input', { type: 'search', placeholder: 'Buscar por nombre o email…', 'aria-label': 'Buscar cuentas', value: query,
+      oninput: () => { query = q.value.trim(); fill(); } });
+    v.append(el('div', { class: 'bar' }, q));
+    const box = el('div', { class: 'card wrap' }); v.append(box);
+    const { users } = await api('/users');
+    function fill() {
+      box.textContent = '';
+      const list = users.filter(u => !query || (u.name + ' ' + u.email).toLowerCase().includes(query.toLowerCase()));
+      if (!list.length) return box.append(el('div', { class: 'empty', text: 'No hay cuentas.' }));
+      const head = el('tr', {}, ...['Nombre', 'Email', 'Acceso', 'Alta', 'Último acceso', 'Herr.', 'Estado', ''].map(h => el('th', { text: h })));
+      const rows = list.map(u => {
+        const susp = u.status === 'suspended', mine = ME && u.id === ME.id;
+        return el('tr', {},
+          el('td', {}, u.handle ? el('a', { href: '/u/' + u.handle, target: '_blank', rel: 'noopener', text: u.name }) : u.name, u.is_admin ? el('span', { class: 'badge active', text: 'Admin', style: 'margin-left:8px' }) : ''),
+          el('td', {}, u.email, u.email_verified ? '' : el('span', { class: 'badge upd', text: 'Sin verificar', style: 'margin-left:8px' })),
+          el('td', { text: u.provider === 'google' ? 'Google' : 'Contraseña' }), el('td', { class: 'muted', text: fmt(u.created_at) }), el('td', { class: 'muted', text: fmt(u.last_login_at) }),
+          el('td', { text: String(u.tools_count || 0) }),
+          el('td', {}, el('span', { class: 'badge ' + (susp ? 'suspended' : 'active'), text: susp ? 'Suspendida' : 'Activa' })),
+          mine ? el('td', { class: 'muted', text: 'Tu cuenta' }) : el('td', { class: 'acts' },
+            el('button', { type: 'button', class: susp ? 'ok' : '', text: susp ? 'Reactivar' : 'Suspender', onclick: () => act(() => api(`/users/${u.id}/suspend`, 'POST', { suspended: !susp })) }),
+            u.email_verified ? '' : el('button', { type: 'button', text: 'Marcar verificado', onclick: () => act(() => api(`/users/${u.id}/verify`, 'POST', {})) }),
+            el('button', { type: 'button', text: 'Cerrar sesiones', onclick: () => act(() => api(`/users/${u.id}/logout`, 'POST', {})) }),
+            el('button', { type: 'button', text: u.is_admin ? 'Quitar admin' : 'Hacer admin', onclick: () => confirm(u.is_admin ? `¿Quitar el rol de administrador a ${u.email}?` : `¿Dar acceso total al panel a ${u.email}?`) && act(() => api(`/users/${u.id}/role`, 'POST', { admin: !u.is_admin })) }),
+            el('button', { type: 'button', class: 'danger', text: 'Eliminar', onclick: () => confirm(`¿Eliminar la cuenta de ${u.email} y todas sus herramientas? No se puede deshacer.`) && act(() => api(`/users/${u.id}`, 'DELETE')) })));
+      });
+      box.append(el('table', {}, el('thead', {}, head), el('tbody', {}, rows)));
+    }
+    fill();
   }
 
-  function setView(v) {
-    view = v;
-    $('tUsers').setAttribute('aria-selected', String(v === 'users'));
-    $('tTools').setAttribute('aria-selected', String(v === 'tools'));
-    $('usersBox').hidden = v !== 'users'; $('toolsBox').hidden = v !== 'tools'; $('toolFilter').hidden = v !== 'tools';
-    load().catch(e => alert(e.message));
+  /* ---------- denuncias y registro ---------- */
+  async function drawReports(v) {
+    const { groups } = await api('/reports');
+    if (!groups.length) return v.append(el('div', { class: 'card empty', text: 'No hay denuncias abiertas.' }));
+    groups.forEach(g => {
+      const pv = el('div');
+      v.append(el('div', { class: 'card tool' },
+        el('div', { class: 'top' }, el('h3', { text: g.tool_name }), el('span', { class: 'badge suspended', text: g.reports.length + (g.reports.length === 1 ? ' denuncia' : ' denuncias') })),
+        el('div', { class: 'meta' }, 'por ', g.author_handle ? el('a', { href: '/u/' + g.author_handle, target: '_blank', rel: 'noopener', text: g.author }) : g.author),
+        g.reports.map(r => el('div', { class: 'rep' }, el('strong', { text: r.reason }), ` · ${r.reporter} · ${fmt(r.at)}`, r.text ? el('div', { text: r.text }) : '')),
+        pv,
+        el('div', { class: 'acts' },
+          el('button', { type: 'button', text: 'Ver herramienta', onclick: () => { if (pv.firstChild) pv.textContent = ''; else pv.append(el('iframe', { class: 'pv', sandbox: 'allow-scripts allow-forms', title: 'Vista previa', src: `/api/admin/tools/${encodeURIComponent(g.tool_id)}/frame?theme=${THEME}` })); } }),
+          el('button', { type: 'button', text: 'Retirar herramienta', onclick: () => { const n = askNote('Motivo de la retirada (lo verá su autor):'); if (n !== null) act(() => api(`/tools/${g.tool_id}/status`, 'POST', { status: 'rejected', note: n })); } }),
+          el('button', { type: 'button', text: 'Descartar denuncias', onclick: () => act(() => api(`/reports/${g.tool_id}/dismiss`, 'POST', {})) }),
+          el('button', { type: 'button', class: 'danger', text: 'Eliminar', onclick: () => confirm(`¿Eliminar «${g.tool_name}» definitivamente?`) && act(() => api(`/tools/${g.tool_id}`, 'DELETE')) }))));
+    });
+  }
+  async function drawLog(v) {
+    const { entries } = await api('/log');
+    if (!entries.length) return v.append(el('div', { class: 'card empty', text: 'Aún no hay acciones registradas.' }));
+    const head = el('tr', {}, ...['Fecha', 'Admin', 'Acción', 'Sobre', 'Nota'].map(h => el('th', { text: h })));
+    v.append(el('div', { class: 'card wrap' }, el('table', {}, el('thead', {}, head), el('tbody', {}, entries.map(e => el('tr', {},
+      el('td', { class: 'muted', text: fmt(e.at) }), el('td', { text: e.admin || '—' }), el('td', { text: e.action }), el('td', { text: e.target || '' }), el('td', { class: 'muted', text: e.note || '' })))))));
   }
 
   $('login').addEventListener('submit', e => { e.preventDefault(); const k = $('key').value.trim(); if (k) claim(k); });
-  $('tUsers').addEventListener('click', () => setView('users'));
-  $('tTools').addEventListener('click', () => setView('tools'));
-  $('toolFilter').addEventListener('change', () => load().catch(e => alert(e.message)));
-  $('reload').addEventListener('click', () => load().catch(e => alert(e.message)));
-  $('out').addEventListener('click', () => { location.href = '/community.html'; });
   init();
 })();
 </script>

@@ -1304,6 +1304,16 @@ footer.tb-footer{margin-top:60px}
 .verify-banner{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 24px;border-bottom:1px solid var(--line);background:var(--icon-bg);color:var(--ink);font-size:14px;line-height:1.45;text-align:center}
 .verify-banner[hidden]{display:none}
 .verify-banner .pbtn{height:32px}
+
+.stage-note{margin:10px 0 0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--icon-bg);border-radius:0 8px 8px 0;font-size:14px;line-height:1.5}
+.stage-copy{margin-left:auto;align-self:center;font-size:12px;color:var(--muted)}
+.report-box{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 22px;border-top:1px solid var(--line);background:var(--icon-bg)}
+.report-box select,.report-box input{height:36px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:14px}
+.report-box input{flex:1;min-width:180px}
+.ed-guide{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.ed-guide summary{cursor:pointer}
+.ed-guide p{margin:8px 0 0;line-height:1.6}
+.ed-guide code{font:12px var(--font-mono);background:var(--icon-bg);border-radius:5px;padding:1px 6px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1480,6 +1490,7 @@ footer.tb-footer{margin-top:60px}
             <div class="stage-head">
                 <div class="stage-top"><h2 class="stage-title" id="stageTitle" tabindex="-1"></h2><span class="pbadge" id="stageBadge" hidden></span></div>
                 <p class="stage-desc" id="stageDesc"></p>
+                <p class="stage-note" id="stageNote" hidden></p>
                 <div class="ptags" id="stageTags"></div>
             </div>
             <div class="stage-loading" id="stageLoading" role="status">Cargando herramienta…</div>
@@ -1495,7 +1506,7 @@ footer.tb-footer{margin-top:60px}
 <main id="editorView" class="container" role="main" aria-labelledby="edTitle" hidden>
     <button type="button" class="back-link" id="edBack">&larr; Volver</button>
     <h1 class="ed-title" id="edTitle" tabindex="-1">Nueva herramienta</h1>
-    <p class="ed-sub">Una herramienta es un único archivo HTML con su CSS y su JavaScript dentro. Se ejecuta aislada: sin red, sin cookies y sin acceso a esta página.</p>
+    <p class="ed-sub">Tú escribes el HTML y el JavaScript; TOOLBOX pone la interfaz, así que todas las herramientas tienen el mismo aspecto que la web (claro y oscuro). Se ejecuta aislada: sin red, sin cookies y sin acceso a esta página.</p>
     <div class="ed-gate" id="edGate" hidden>
         <p>Necesitas una cuenta para crear herramientas.</p>
         <button type="button" class="pbtn primary" id="edGateBtn">Iniciar sesión</button>
@@ -1507,14 +1518,11 @@ footer.tb-footer{margin-top:60px}
             <label>Etiquetas (separadas por comas)<input type="text" id="edTags" placeholder="texto, utilidades" autocomplete="off"></label>
             <label>Código (HTML + CSS + JS)<textarea id="edCode" class="ed-code" rows="18" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></label>
             <p class="auth-hint"><span id="edCount">0</span> / 50.000 caracteres · <button type="button" class="linkbtn" id="edExample">Insertar ejemplo</button></p>
-            <details class="ed-rules">
-                <summary>Qué no se permite</summary>
-                <ul>
-                    <li>Red: <code>fetch</code>, <code>XMLHttpRequest</code>, <code>WebSocket</code>, <code>sendBeacon</code>.</li>
-                    <li>Almacenamiento: <code>localStorage</code>, <code>sessionStorage</code>, <code>indexedDB</code>, cookies.</li>
-                    <li>Ejecutar texto como código: <code>eval</code>, <code>Function</code>, <code>import()</code>, <code>require</code>.</li>
-                    <li>Salir de la herramienta: <code>window.open</code>, <code>location.href</code>, <code>postMessage</code>, portapapeles, geolocalización.</li>
-                </ul>
+            <details class="ed-guide" open>
+                <summary>Guía de estilo de TOOLBOX</summary>
+                <p>Escribe elementos normales (<code>h1</code>, <code>p</code>, <code>label</code>, <code>input</code>, <code>select</code>, <code>textarea</code>, <code>button</code>, <code>table</code>…): ya salen con el estilo de TOOLBOX. Para colocarlos usa solo estas clases:
+                <code>tb-card</code> <code>tb-row</code> <code>tb-col</code> <code>tb-grid</code> <code>tb-field</code> <code>tb-title</code> <code>tb-sub</code> <code>tb-muted</code> <code>tb-btn</code> <code>tb-btn-primary</code> <code>tb-output</code> <code>tb-stat</code> <code>tb-badge</code> <code>tb-divider</code> <code>tb-center</code> <code>tb-right</code>.</p>
+                <p><strong>No se permite:</strong> <code>&lt;style&gt;</code>, <code>style="…"</code>, <code>.style</code> desde JavaScript, clases propias, <code>onclick=…</code> (usa <code>addEventListener</code>), iframes, scripts externos, red (<code>fetch</code>…), almacenamiento (<code>localStorage</code>…), <code>eval</code>, <code>window.open</code>, <code>postMessage</code>, portapapeles y geolocalización.</p>
             </details>
             <p class="auth-error" id="edError" role="alert" hidden></p>
             <ul class="ed-findings" id="edFindings" hidden></ul>
@@ -2162,24 +2170,7 @@ window.requireLogin = (after) => { if (me) { if (after) after(); } else openAuth
 const GALLERY_TITLE = document.title;
 const VIEW_IDS = ['galleryView', 'previewView', 'profileView', 'editorView'];
 const USER_API = '/api/user';
-const EXAMPLE_CODE = `<div class="box">
-  <h2>Contador de palabras</h2>
-  <textarea id="txt" rows="6" placeholder="Escribe o pega tu texto..."></textarea>
-  <p><strong id="w">0</strong> palabras · <strong id="c">0</strong> caracteres</p>
-</div>
-<style>
-  .box { max-width: 520px; margin: 0 auto; }
-  textarea { width: 100%; box-sizing: border-box; padding: 10px; font: inherit; border: 1px solid #ccc; border-radius: 8px; }
-  p { color: #444; }
-</style>
-<script>
-  const txt = document.getElementById('txt');
-  txt.addEventListener('input', () => {
-    const s = txt.value.trim();
-    document.getElementById('w').textContent = s ? s.split(/\\s+/).length : 0;
-    document.getElementById('c').textContent = txt.value.length;
-  });
-<\/script>`;
+const EXAMPLE_CODE = "<h1>Contador de palabras<\/h1>\n<p class=\"tb-sub\">Escribe o pega un texto y mira cuántas palabras y caracteres tiene.<\/p>\n\n<div class=\"tb-field\">\n  <label for=\"txt\">Tu texto<\/label>\n  <textarea id=\"txt\" placeholder=\"Escribe aquí...\"><\/textarea>\n<\/div>\n\n<div class=\"tb-grid\">\n  <div class=\"tb-card\"><div class=\"tb-stat\" id=\"w\">0<\/div><div class=\"tb-muted\">palabras<\/div><\/div>\n  <div class=\"tb-card\"><div class=\"tb-stat\" id=\"c\">0<\/div><div class=\"tb-muted\">caracteres<\/div><\/div>\n<\/div>\n\n<script>\n  const txt = document.getElementById('txt');\n  txt.addEventListener('input', () => {\n    const s = txt.value.trim();\n    document.getElementById('w').textContent = s ? s.split(/\\s+/).length : 0;\n    document.getElementById('c').textContent = txt.value.length;\n  });\n<\/script>";
 let routeSeq = 0, editingId = null;
 
 function mk(tag, props, ...kids) {
@@ -2255,9 +2246,13 @@ async function route() {
 async function resolvePreview(toolId, replace) {
     const d = await jsonFetch(`${API}/tools/${encodeURIComponent(toolId)}`);
     if (d.ok && d.tool && d.tool.author_handle) return go(userUrl(d.tool.author_handle, toolId), replace);
-    switchView('preview'); loadPreview(toolId);   // herramientas sin autor con cuenta: vista antigua
+    toast('Esta herramienta no está disponible.'); go('', true);
 }
 function openPreview(toolId) { return resolvePreview(toolId, false); }
+
+const siteTheme = () => document.body.classList.contains('light') ? 'light' : 'dark';
+new MutationObserver(() => ['stageFrame', 'edFrame'].forEach(id => { const f = $(id); if (f && f.contentWindow) f.contentWindow.postMessage({ tbTheme: siteTheme() }, '*'); }))
+    .observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
 /* ---------- Página de usuario ---------- */
 async function renderProfile(handle, toolId, seq) {
@@ -2295,19 +2290,20 @@ async function renderProfile(handle, toolId, seq) {
         mk('h3', { text: tl.name }),
         tl.description ? mk('p', { text: tl.description }) : null,
         mk('div', { class: 'pmeta' }, mk('span', { text: '👁 ' + (tl.views || 0) }),
-            tl.status && tl.status !== 'approved' ? mk('span', { class: 'pbadge ' + tl.status, text: labels[tl.status] || tl.status }) : null))));
+            tl.status && tl.status !== 'approved' ? mk('span', { class: 'pbadge ' + tl.status, text: labels[tl.status] || tl.status }) : (tl.has_update ? mk('span', { class: 'pbadge pending_review', text: 'Actualización pendiente' }) : null)))));
     const empty = $('profEmpty');
     empty.hidden = tools.length > 0;
     empty.textContent = pr.is_owner ? 'Todavía no has creado ninguna herramienta. Pulsa «Nueva herramienta» para empezar.' : 'Este usuario aún no ha publicado herramientas.';
 
-    if (toolId) loadStage(pr, toolId, seq); else { $('toolStage').hidden = true; $('stageFrame').removeAttribute('srcdoc'); focusHeading('profName'); }
+    if (toolId) loadStage(pr, toolId, seq); else { $('toolStage').hidden = true; $('stageFrame').removeAttribute('src'); focusHeading('profName'); }
 }
 
 function focusHeading(id) { const el = $(id); if (el) el.focus({ preventScroll: true }); }
 
 async function loadStage(pr, toolId, seq) {
     const stage = $('toolStage'), frame = $('stageFrame'), loading = $('stageLoading');
-    stage.hidden = false; frame.hidden = true; frame.removeAttribute('srcdoc');
+    stage.hidden = false; frame.hidden = true; frame.removeAttribute('src'); $('stageNote').hidden = true;
+    const old = stage.querySelector('.report-box'); if (old) old.remove();
     loading.hidden = false; loading.textContent = 'Cargando herramienta…';
     $('stageTitle').textContent = ''; $('stageDesc').textContent = ''; $('stageTags').textContent = ''; $('stageBadge').hidden = true; $('stageActions').textContent = '';
     const top = stage.getBoundingClientRect().top;   // solo se desplaza si la herramienta queda fuera de la vista (p. ej. al elegirla desde la lista de abajo)
@@ -2319,26 +2315,45 @@ async function loadStage(pr, toolId, seq) {
     $('stageTitle').textContent = tl.name; document.title = `${tl.name} — ${pr.name} — Community Tools`;
     $('stageDesc').textContent = tl.description || ''; $('stageDesc').hidden = !tl.description;
     (tl.tags || []).forEach(g => $('stageTags').append(mk('span', { class: 'ptag', text: g })));
-    if (tl.status && tl.status !== 'approved') { const b = $('stageBadge'); b.hidden = false; b.className = 'pbadge ' + tl.status; b.textContent = tl.status === 'rejected' ? 'Rechazada' : 'Pendiente de aprobación (solo la ves tú)'; }
-    frame.srcdoc = buildToolDoc(tl.code || ''); frame.hidden = false; loading.hidden = true;
+    const sb = $('stageBadge');
+    if (tl.status && tl.status !== 'approved') { sb.hidden = false; sb.className = 'pbadge ' + tl.status; sb.textContent = tl.status === 'rejected' ? 'Rechazada' : 'Pendiente de aprobación (solo la ves tú)'; }
+    else if (tl.is_owner && tl.has_update) { sb.hidden = false; sb.className = 'pbadge pending_review'; sb.textContent = 'Actualización pendiente de aprobación'; }
+    if (tl.is_owner && tl.moderation_note) { const n = $('stageNote'); n.hidden = false; n.textContent = 'Mensaje del administrador: ' + tl.moderation_note; }
+    frame.src = `${API}/tools/${encodeURIComponent(tl.id)}/frame?theme=${siteTheme()}`; frame.hidden = false; loading.hidden = true;
     const foot = $('stageActions');
     foot.append(mk('button', { type: 'button', class: 'pbtn', text: 'Cerrar', onclick: () => go(userUrl(pr.handle)) }));
-    if (tl.status === 'approved') foot.append(mk('button', { type: 'button', class: 'pbtn', text: 'Guardar', onclick: () => saveTool(tl.id) }));
-    foot.append(mk('button', { type: 'button', class: 'pbtn', text: 'Copiar código', onclick: async () => {
-        await copyText(tl.code || '', 'Código copiado');
-        if (tl.status === 'approved' && !tl.is_owner) fetch(`${API}/tools/${tl.id}/fork`, { method: 'POST', credentials: 'same-origin' }).catch(() => {});
-    } }));
     if (tl.is_owner) {
-        foot.append(mk('button', { type: 'button', class: 'pbtn', text: 'Editar', onclick: () => go('?edit=' + encodeURIComponent(tl.id)) }),
-            mk('button', { type: 'button', class: 'pbtn danger', text: 'Eliminar', onclick: async () => {
-                if (!confirm(`¿Eliminar «${tl.name}»? No se puede deshacer.`)) return;
-                const r = await jsonFetch(`${USER_API}/tools/${encodeURIComponent(tl.id)}`, { method: 'DELETE' });
-                if (!r.ok) return toast(r.error || 'No se pudo eliminar');
-                toast('Herramienta eliminada'); go(userUrl(pr.handle));
-            } }));
+        foot.append(mk('button', { type: 'button', class: 'pbtn', text: tl.has_update ? 'Editar actualización' : 'Editar', onclick: () => go('?edit=' + encodeURIComponent(tl.id)) }));
+        if (tl.has_update) foot.append(mk('button', { type: 'button', class: 'pbtn', text: 'Cancelar actualización', onclick: async () => {
+            const r = await jsonFetch(`${USER_API}/tools/${encodeURIComponent(tl.id)}/update`, { method: 'DELETE' });
+            toast(r.ok ? 'Actualización cancelada' : (r.error || 'No se pudo cancelar')); if (r.ok) route();
+        } }));
+        foot.append(mk('button', { type: 'button', class: 'pbtn danger', text: 'Eliminar', onclick: async () => {
+            if (!confirm(`¿Eliminar «${tl.name}»? No se puede deshacer.`)) return;
+            const r = await jsonFetch(`${USER_API}/tools/${encodeURIComponent(tl.id)}`, { method: 'DELETE' });
+            if (!r.ok) return toast(r.error || 'No se pudo eliminar');
+            toast('Herramienta eliminada'); go(userUrl(pr.handle));
+        } }));
     } else if (tl.status === 'approved') {
+        foot.append(mk('button', { type: 'button', class: 'pbtn', text: 'Denunciar', onclick: () => openReport(stage, tl) }));
         fetch(`${API}/tools/${tl.id}/view`, { method: 'POST', credentials: 'same-origin' }).catch(() => {});
     }
+    foot.append(mk('span', { class: 'stage-copy', text: `© ${pr.name}. Todos los derechos reservados: el código no se puede copiar ni redistribuir.` }));
+}
+
+function openReport(stage, tl) {
+    if (!me) return goLogin();
+    if (stage.querySelector('.report-box')) return;
+    const sel = mk('select', { 'aria-label': 'Motivo' }, ...[['copia', 'Copia mi herramienta'], ['contenido', 'Contenido inadecuado'], ['malicioso', 'Parece malicioso'], ['otro', 'Otro']].map(([v, t]) => mk('option', { value: v, text: t })));
+    const txt = mk('input', { type: 'text', maxlength: '500', placeholder: 'Cuéntanos qué pasa (opcional)', 'aria-label': 'Detalles' });
+    const box = mk('div', { class: 'report-box' }, sel, txt,
+        mk('button', { type: 'button', class: 'pbtn primary', text: 'Enviar denuncia', onclick: async () => {
+            const r = await sendJson('POST', `${API}/tools/${encodeURIComponent(tl.id)}/report`, { reason: sel.value, text: txt.value });
+            toast(r.ok ? (r.already ? 'Ya habías denunciado esta herramienta.' : 'Gracias, la revisaremos.') : (r.error || 'No se pudo enviar'));
+            if (r.ok) box.remove();
+        } }),
+        mk('button', { type: 'button', class: 'pbtn', text: 'Cancelar', onclick: () => box.remove() }));
+    stage.append(box); txt.focus();
 }
 
 async function copyText(text, msg) {
@@ -2363,7 +2378,7 @@ async function renderEditor(editId, seq) {
     document.title = $('edTitle').textContent + ' — Community Tools';
     ['edName', 'edDesc', 'edTags', 'edCode'].forEach(i => $(i).value = '');
     $('edError').hidden = true; $('edFindings').hidden = true; updateCount();
-    $('edFrame').removeAttribute('srcdoc'); $('edPvHint').hidden = false;
+    $('edFrame').removeAttribute('srcdoc'); $('edPvHint').hidden = false; $('edPvHint').textContent = 'Pulsa «Probar» para ver tu herramienta con la interfaz de TOOLBOX.';
     $('edGate').hidden = !!me; $('edGrid').hidden = !me;
     if (!me) { goLogin(null, 'login', true); return; }
     if (editId) {
@@ -2382,11 +2397,14 @@ function showEdError(msg, findings) {
     const l = $('edFindings'); l.textContent = '';
     (findings || []).forEach(x => l.append(mk('li', { text: x }))); l.hidden = !(findings && findings.length);
 }
-function testTool() {
+async function testTool() {
     const code = $('edCode').value;
     if (!code.trim()) return showEdError('Escribe algo de código para probarlo.');
     showEdError('');
-    $('edFrame').srcdoc = buildToolDoc(code); $('edPvHint').hidden = true;
+    const r = await sendJson('POST', `${API}/preview`, { code, theme: siteTheme() });
+    if (r.status === 401) return goLogin();
+    if (!r.ok) return showEdError(r.error || 'No se pudo generar la vista previa.', r.review && r.review.findings);
+    $('edFrame').srcdoc = r.html; $('edPvHint').hidden = true;
 }
 async function submitTool(ev) {
     ev.preventDefault();

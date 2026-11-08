@@ -47,7 +47,9 @@ import hmac
 from flask import redirect as _redirect
 from urllib.parse import quote as _quote
 import html as _html
+import difflib
 import mailer
+import toolframe
 
 # Community tools initialization
 # Default to local data dir for dev; on Render set COMMUNITY_DATA_DIR env var to persistent disk path
@@ -399,6 +401,9 @@ def _resumen_herramienta(tool, autores, incluir_estado=False):
     }
     if incluir_estado:
         d["status"] = tool.get("status", "pending_review")
+        d["has_update"] = bool(tool.get("pending_update"))
+        nota = tool.get("moderation_note")
+        d["moderation_note"] = nota.get("text") if isinstance(nota, dict) else None
     return d
 
 
@@ -414,18 +419,26 @@ def _estado_tras_revision(review, es_admin=False):
 
 @app.route("/api/community/tools/<tool_id>")
 def community_tool_get(tool_id):
-    """Una herramienta con su código (para la vista previa aislada)."""
+    """Datos de una herramienta. El CÓDIGO solo se entrega a su autor y al administrador (el resto la ve ejecutándose)."""
     try:
         tool = community_storage.get_tool(tool_id)
         if not tool:
             return jsonify({"ok": False, "error": "Herramienta no encontrada"}), 404
         viewer = auth_manager.get_current_user(request)
         es_dueno = bool(viewer and tool.get("user_id") and viewer["id"] == tool["user_id"])
+        es_admin = bool(auth_manager.get_admin(request))
         au = _autores().get(tool.get("user_id"), {})
-        if not es_dueno and (tool.get("status") != "approved" or au.get("status", "active") != "active"):
+        if not (es_dueno or es_admin) and (tool.get("status") != "approved" or au.get("status", "active") != "active"):
             return jsonify({"ok": False, "error": "Herramienta no disponible"}), 404
         data = dict(tool)
         data.pop("user_id", None)
+        pu = data.pop("pending_update", None)
+        nota = data.pop("moderation_note", None)
+        if not (es_dueno or es_admin):
+            data.pop("code", None)
+        else:
+            data["has_update"] = bool(pu)
+            data["moderation_note"] = nota.get("text") if isinstance(nota, dict) else None
         data.update({"author": au.get("name") or tool.get("author", "Anónimo"), "author_handle": au.get("handle"), "is_owner": es_dueno})
         resp = jsonify({"ok": True, "tool": data})
         resp.headers["Cache-Control"] = "no-store"
@@ -433,6 +446,56 @@ def community_tool_get(tool_id):
     except Exception as e:
         print(traceback.format_exc())
         return jsonify({"ok": False, "error": str(e)}), 500
+
+
+@app.route("/api/community/tools/<tool_id>/frame")
+def community_tool_frame(tool_id):
+    """La herramienta ya montada con la interfaz de TOOLBOX, lista para un iframe aislado."""
+    _exigir_iframe()
+    tool = community_storage.get_tool(tool_id)
+    if not tool:
+        abort(404, description="Herramienta no encontrada")
+    viewer = auth_manager.get_current_user(request)
+    es_dueno = bool(viewer and tool.get("user_id") and viewer["id"] == tool["user_id"])
+    es_admin = bool(auth_manager.get_admin(request))
+    au = _autores().get(tool.get("user_id"), {})
+    if not (es_dueno or es_admin or (tool.get("status") == "approved" and au.get("status", "active") == "active")):
+        abort(404, description="Herramienta no disponible")
+    return _frame_response(tool.get("code", ""), request.args.get("theme"))
+
+
+@app.route("/api/community/preview", methods=["POST"])
+def community_preview():
+    """Vista previa del editor: valida las normas de interfaz y devuelve el documento montado."""
+    if not auth_manager.get_current_user(request):
+        return jsonify({"ok": False, "error": "Inicia sesión primero"}), 401
+    data = request.get_json(silent=True) or {}
+    code = data.get("code") or ""
+    if len(code) > 50000:
+        return jsonify({"ok": False, "error": "Código demasiado largo (máx 50KB)"}), 400
+    bad = _errores_interfaz(code)
+    if bad:
+        return bad
+    html, _ = toolframe.render_document(code, "light" if data.get("theme") == "light" else "dark", meta_csp=True)
+    return jsonify({"ok": True, "html": html})
+
+
+@app.route("/api/community/tools/<tool_id>/report", methods=["POST"])
+def community_tool_report(tool_id):
+    user = auth_manager.get_current_user(request)
+    if not user:
+        return jsonify({"ok": False, "error": "Inicia sesión para denunciar"}), 401
+    tool = community_storage.get_tool(tool_id)
+    if not tool or tool.get("status") != "approved":
+        return jsonify({"ok": False, "error": "Herramienta no encontrada"}), 404
+    if tool.get("user_id") == user["id"]:
+        return jsonify({"ok": False, "error": "No puedes denunciar tu propia herramienta."}), 400
+    data = request.get_json(silent=True) or {}
+    reason = data.get("reason") if data.get("reason") in ("copia", "contenido", "malicioso", "otro") else "otro"
+    nuevo = community_storage.add_report(tool_id, user["id"], reason, str(data.get("text") or ""))
+    if nuevo:
+        _notificar_admin(f"Denuncia: {tool['name']}", f"{user['name']} ha denunciado «{tool['name']}» ({reason}).")
+    return jsonify({"ok": True, "already": not nuevo})
 
 
 @app.route("/api/community/users/<handle>")
@@ -488,6 +551,11 @@ def user_tool_get(tool_id):
         return jsonify({"ok": False, "error": "No autorizado"}), 403
     data = dict(tool)
     data.pop("user_id", None)
+    pu = data.pop("pending_update", None)
+    data.pop("moderation_note", None)
+    if pu:  # el editor parte de la actualización que ya está esperando aprobación
+        data.update({k: pu[k] for k in ("name", "description", "tags", "code")})
+    data["has_update"] = bool(pu)
     resp = jsonify({"ok": True, "tool": data})
     resp.headers["Cache-Control"] = "no-store"
     return resp
@@ -542,6 +610,10 @@ def community_upload():
 
         tags = [str(t).strip()[:30] for t in tags if str(t).strip()][:10]
 
+        bad = _errores_interfaz(code)
+        if bad:
+            return bad
+
         review = security_review.review_tool(code, name, description)
         if not review["approved"]:
             return jsonify({
@@ -564,6 +636,8 @@ def community_upload():
             community_storage.update_tool(tool_id, {"status": estado})
         auth_storage.increment_tools_count(user["id"])
         upload_rate_limiter.record_upload(ip)
+        if estado == "pending_review":
+            _notificar_admin(f"Herramienta nueva pendiente: {name}", f"{user['name']} ha subido «{name}» y espera tu aprobación.")
 
         return jsonify({
             "ok": True,
@@ -593,16 +667,8 @@ def community_tool_view(tool_id):
 
 @app.route("/api/community/tools/<tool_id>/fork", methods=["POST"])
 def community_tool_fork(tool_id):
-    """Increment fork count."""
-    try:
-        tool = community_storage.get_tool(tool_id)
-        if not tool or tool.get("status") != "approved":
-            return jsonify({"ok": False, "error": "No encontrado"}), 404
-        community_storage.increment_forks(tool_id)
-        return jsonify({"ok": True})
-    except Exception as e:
-        return jsonify({"ok": False, "error": str(e)}), 500
-
+    """Copiar herramientas está desactivado: el código es de su autor."""
+    return jsonify({"ok": False, "error": "Copiar herramientas no está permitido."}), 410
 
 # ============================================================
 # AUTHENTICATION API
@@ -611,6 +677,57 @@ def community_tool_fork(tool_id):
 def _verificacion_exigida():
     """Se exige email verificado para publicar solo si hay correo configurado (si no, nadie podría verificar)."""
     return mailer.configured() and os.environ.get("REQUIRE_EMAIL_VERIFICATION", "1") != "0"
+
+
+def _site_url():
+    base = os.environ.get("SITE_URL", "").strip().rstrip("/")
+    if base:
+        return base
+    proto = request.headers.get("X-Forwarded-Proto", "").split(",")[0].strip() or request.scheme
+    return f"{proto}://{request.host}"
+
+
+def _notificar_admin(asunto, texto):
+    """Aviso por correo al administrador (si defines ADMIN_NOTIFY_EMAIL y hay correo configurado)."""
+    to = os.environ.get("ADMIN_NOTIFY_EMAIL", "").strip()
+    if to and mailer.configured():
+        try:
+            mailer.send_async(to, asunto, texto + f"\n\nRevisar: {_site_url()}/admin.html\n")
+        except Exception:
+            print(traceback.format_exc())
+
+
+def _log(admin, accion, destino="", nota=""):
+    try:
+        community_storage.add_log({"admin": admin.get("name"), "admin_id": admin.get("id"),
+                                   "action": accion, "target": str(destino)[:120], "note": (nota or "")[:300]})
+    except Exception:
+        print(traceback.format_exc())
+
+
+def _errores_interfaz(code):
+    """Las herramientas no pueden traer su propio CSS ni salirse del kit de TOOLBOX."""
+    errs = toolframe.validate_tool_html(code)
+    if errs:
+        return jsonify({"ok": False, "error": "El código no respeta la interfaz de TOOLBOX. Corrige estos puntos:",
+                        "review": {"findings": errs}}), 400
+    return None
+
+
+def _exigir_iframe():
+    """El documento de una herramienta solo se sirve para incrustarlo (no para abrirlo suelto ni 'ver código fuente')."""
+    if request.headers.get("Sec-Fetch-Dest", "iframe") != "iframe":
+        abort(403, description="Esta herramienta solo se puede ver dentro de TOOLBOX")
+
+
+def _frame_response(code, theme):
+    html, nonce = toolframe.render_document(code or "", "light" if theme == "light" else "dark")
+    resp = app.response_class(html, mimetype="text/html")
+    resp.headers["Content-Security-Policy"] = toolframe.csp(nonce)
+    resp.headers["Cache-Control"] = "no-store"
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["Referrer-Policy"] = "no-referrer"
+    return resp
 
 
 def _necesita_verificar(user):
@@ -843,22 +960,30 @@ def admin_users():
     return jsonify({"ok": True, "users": out})
 
 
+def _email_de(user_id):
+    return (auth_storage.get_user_by_id(user_id) or {}).get("email", user_id)
+
+
 @app.route("/api/admin/users/<user_id>/suspend", methods=["POST"])
 def admin_user_suspend(user_id):
     admin = admin_required()
     if user_id == admin["id"]:
         abort(400, description="No puedes suspender tu propia cuenta")
     suspended = bool((request.get_json(silent=True) or {}).get("suspended", True))
+    email = _email_de(user_id)
     if not auth_manager.admin_set_suspended(user_id, suspended):
         abort(404, description="Usuario no encontrado")
+    _log(admin, "cuenta suspendida" if suspended else "cuenta reactivada", email)
     return jsonify({"ok": True})
 
 
 @app.route("/api/admin/users/<user_id>/verify", methods=["POST"])
 def admin_user_verify(user_id):
-    admin_required()
+    admin = admin_required()
+    email = _email_de(user_id)
     if not auth_manager.admin_mark_verified(user_id):
         abort(404, description="Usuario no encontrado")
+    _log(admin, "email marcado como verificado", email)
     return jsonify({"ok": True})
 
 
@@ -868,8 +993,21 @@ def admin_user_role(user_id):
     if user_id == admin["id"]:
         abort(400, description="No puedes quitarte el rol a ti mismo")
     make_admin = bool((request.get_json(silent=True) or {}).get("admin", False))
+    email = _email_de(user_id)
     if not auth_manager.admin_set_role(user_id, make_admin):
         abort(404, description="Usuario no encontrado")
+    _log(admin, "rol de administrador concedido" if make_admin else "rol de administrador retirado", email)
+    return jsonify({"ok": True})
+
+
+@app.route("/api/admin/users/<user_id>/logout", methods=["POST"])
+def admin_user_logout(user_id):
+    """Cierra todas las sesiones de una cuenta."""
+    admin = admin_required()
+    if not auth_storage.get_user_by_id(user_id):
+        abort(404, description="Usuario no encontrado")
+    auth_storage.delete_user_sessions(user_id)
+    _log(admin, "sesiones cerradas", _email_de(user_id))
     return jsonify({"ok": True})
 
 
@@ -878,12 +1016,15 @@ def admin_user_delete(user_id):
     admin = admin_required()
     if user_id == admin["id"]:
         abort(400, description="No puedes eliminar tu propia cuenta desde aquí")
+    email = _email_de(user_id)
     if not auth_storage.get_user_by_id(user_id):
         abort(404, description="Usuario no encontrado")
     for tool in community_storage.list_all():
         if tool.get("user_id") == user_id:
             community_storage.delete_tool(tool["id"])
+            community_storage.clear_reports(tool["id"])
     auth_storage.delete_user(user_id)
+    _log(admin, "cuenta eliminada (con sus herramientas)", email)
     return jsonify({"ok": True})
 
 
@@ -894,33 +1035,157 @@ def admin_status():
                     "mail": mailer.configured(), "verification_required": _verificacion_exigida()})
 
 
+def _vista_admin(tool, autores):
+    au = autores.get(tool.get("user_id"), {})
+    d = dict(tool)
+    d.pop("user_id", None)
+    d["author"] = au.get("name") or tool.get("author", "Anónimo")
+    d["author_handle"] = au.get("handle")
+    pu = d.pop("pending_update", None)
+    nota = d.pop("moderation_note", None)
+    d["moderation_note"] = nota.get("text") if isinstance(nota, dict) else None
+    if pu:
+        etiquetas = (("name", "nombre"), ("description", "descripción"), ("tags", "etiquetas"), ("code", "código"))
+        diff = "".join(list(difflib.unified_diff((tool.get("code") or "").splitlines(True), (pu.get("code") or "").splitlines(True),
+                                                 "versión publicada", "versión nueva", n=2))[:400])[:20000]
+        d["update"] = {"submitted_at": pu.get("submitted_at"), "changed": [n for k, n in etiquetas if pu.get(k) != tool.get(k)],
+                       "name": pu.get("name"), "description": pu.get("description"), "tags": pu.get("tags"), "code_diff": diff}
+    return d
+
+
 @app.route("/api/admin/tools")
 def admin_tools():
     admin_required()
-    status = request.args.get("status") or None
-    return jsonify({"ok": True, "tools": community_storage.list_all(status)})
+    flt = request.args.get("status") or ""
+    q = (request.args.get("q") or "").strip().lower()
+    tools = community_storage.list_all()
+    if flt == "review":
+        tools = [x for x in tools if x.get("status") == "pending_review" or x.get("pending_update")]
+    elif flt == "update":
+        tools = [x for x in tools if x.get("pending_update")]
+    elif flt:
+        tools = [x for x in tools if x.get("status") == flt]
+    autores = _autores()
+    if q:
+        tools = [x for x in tools if q in x.get("name", "").lower() or q in x.get("description", "").lower()
+                 or q in (autores.get(x.get("user_id"), {}).get("name") or x.get("author", "")).lower()]
+    return jsonify({"ok": True, "tools": [_vista_admin(x, autores) for x in tools[:200]]})
 
 
 @app.route("/api/admin/tools/<tool_id>/status", methods=["POST"])
 def admin_tool_status(tool_id):
-    admin_required()
-    status = (request.get_json(silent=True) or {}).get("status")
+    """Aprobar, rechazar o retirar una herramienta (con motivo opcional que verá su autor)."""
+    admin = admin_required()
+    body = request.get_json(silent=True) or {}
+    status, note = body.get("status"), str(body.get("note") or "")[:300]
     if status not in ("approved", "rejected", "pending_review"):
         abort(400, description="Estado no válido")
-    if not community_storage.update_tool(tool_id, {"status": status}):
+    tool = community_storage.get_tool(tool_id)
+    if not tool:
         abort(404, description="Herramienta no encontrada")
+    upd = {"status": status, "moderation_note": {"text": note, "at": time.time(), "kind": "removed"} if (note and status != "approved") else None}
+    if status != "approved":
+        upd["pending_update"] = None
+    community_storage.update_tool(tool_id, upd)
+    if status == "rejected":
+        community_storage.clear_reports(tool_id)
+    _log(admin, {"approved": "herramienta aprobada", "rejected": "herramienta rechazada/retirada", "pending_review": "herramienta devuelta a revisión"}[status], tool["name"], note)
     return jsonify({"ok": True})
+
+
+@app.route("/api/admin/tools/<tool_id>/update", methods=["POST"])
+def admin_tool_update(tool_id):
+    """Aprobar o rechazar la actualización pendiente de una herramienta ya publicada."""
+    admin = admin_required()
+    body = request.get_json(silent=True) or {}
+    action, note = body.get("action"), str(body.get("note") or "")[:300]
+    tool = community_storage.get_tool(tool_id)
+    if not tool:
+        abort(404, description="Herramienta no encontrada")
+    pu = tool.get("pending_update")
+    if not pu:
+        abort(404, description="No hay ninguna actualización pendiente")
+    if action == "approve":
+        community_storage.update_tool(tool_id, {"name": pu["name"], "description": pu["description"], "tags": pu["tags"], "code": pu["code"],
+                                                "updated_at": time.time(), "pending_update": None, "moderation_note": None})
+        _log(admin, "actualización aprobada", tool["name"])
+    elif action == "reject":
+        community_storage.update_tool(tool_id, {"pending_update": None,
+                                                "moderation_note": {"text": note or "Sin motivo indicado.", "at": time.time(), "kind": "update_rejected"}})
+        _log(admin, "actualización rechazada", tool["name"], note)
+    else:
+        abort(400, description="Acción no válida")
+    return jsonify({"ok": True})
+
+
+@app.route("/api/admin/tools/<tool_id>/frame")
+def admin_tool_frame(tool_id):
+    """Vista previa para el admin de la versión publicada (live) o de la actualización pendiente (update)."""
+    admin_required()
+    _exigir_iframe()
+    tool = community_storage.get_tool(tool_id)
+    if not tool:
+        abort(404, description="Herramienta no encontrada")
+    src = tool.get("pending_update") if request.args.get("which") == "update" and tool.get("pending_update") else tool
+    return _frame_response(src.get("code", ""), request.args.get("theme"))
 
 
 @app.route("/api/admin/tools/<tool_id>", methods=["DELETE"])
 def admin_tool_delete(tool_id):
-    admin_required()
+    admin = admin_required()
     tool = community_storage.get_tool(tool_id)
     if not tool or not community_storage.delete_tool(tool_id):
         abort(404, description="Herramienta no encontrada")
     if tool.get("user_id"):
         auth_storage.decrement_tools_count(tool["user_id"])
+    community_storage.clear_reports(tool_id)
+    _log(admin, "herramienta eliminada", tool["name"])
     return jsonify({"ok": True})
+
+
+@app.route("/api/admin/stats")
+def admin_stats():
+    admin_required()
+    users, tools = auth_storage.list_users(), community_storage.list_all()
+    return jsonify({"ok": True,
+                    "users": {"total": len(users), "suspended": sum(1 for u in users if u.get("status") == "suspended"),
+                              "unverified": sum(1 for u in users if not u.get("email_verified"))},
+                    "tools": {"approved": sum(1 for x in tools if x.get("status") == "approved"),
+                              "pending": sum(1 for x in tools if x.get("status") == "pending_review"),
+                              "rejected": sum(1 for x in tools if x.get("status") == "rejected"),
+                              "updates": sum(1 for x in tools if x.get("pending_update"))},
+                    "reports": len({r["tool_id"] for r in community_storage.list_reports()})})
+
+
+@app.route("/api/admin/reports")
+def admin_reports():
+    admin_required()
+    autores, users = _autores(), {u["id"]: u for u in auth_storage.list_users()}
+    grupos = {}
+    for r in community_storage.list_reports():
+        tool = community_storage.get_tool(r["tool_id"])
+        if not tool:
+            continue
+        g = grupos.setdefault(r["tool_id"], {"tool_id": r["tool_id"], "tool_name": tool["name"], "status": tool.get("status"),
+                                             "author": autores.get(tool.get("user_id"), {}).get("name") or tool.get("author"),
+                                             "author_handle": autores.get(tool.get("user_id"), {}).get("handle"), "reports": []})
+        g["reports"].append({"reason": r["reason"], "text": r["text"], "at": r["at"], "reporter": (users.get(r["reporter_id"]) or {}).get("name", "—")})
+    return jsonify({"ok": True, "groups": list(grupos.values())})
+
+
+@app.route("/api/admin/reports/<tool_id>/dismiss", methods=["POST"])
+def admin_report_dismiss(tool_id):
+    admin = admin_required()
+    n = community_storage.clear_reports(tool_id)
+    _log(admin, "denuncias descartadas", (community_storage.get_tool(tool_id) or {}).get("name", tool_id))
+    return jsonify({"ok": True, "removed": n})
+
+
+@app.route("/api/admin/log")
+def admin_log_list():
+    admin_required()
+    return jsonify({"ok": True, "entries": community_storage.get_log(150)})
+
 
 
 # ============================================================
@@ -992,7 +1257,7 @@ def user_delete_tool(tool_id):
 
 @app.route("/api/user/tools/<tool_id>", methods=["PUT"])
 def user_update_tool(tool_id):
-    """Update user's own tool."""
+    """Editar una herramienta propia. Si ya está publicada, la versión pública NO cambia hasta que el administrador apruebe la actualización."""
     try:
         user = auth_manager.require_auth(request)
         if _verificacion_exigida() and not user.get("email_verified") and not user.get("is_admin"):
@@ -1002,7 +1267,6 @@ def user_update_tool(tool_id):
         tool = community_storage.get_tool(tool_id)
         if not tool:
             return jsonify({"ok": False, "error": "Herramienta no encontrada"}), 404
-
         if tool.get("user_id") != user["id"]:
             return jsonify({"ok": False, "error": "No autorizado"}), 403
 
@@ -1011,7 +1275,6 @@ def user_update_tool(tool_id):
         description = (data.get("description") or "").strip()[:1000]
         code = data.get("code") or ""
         tags = data.get("tags") or []
-
         if not name:
             return jsonify({"ok": False, "error": "Nombre requerido"}), 400
         if not code.strip():
@@ -1020,35 +1283,45 @@ def user_update_tool(tool_id):
             return jsonify({"ok": False, "error": "Código demasiado largo (máx 50KB)"}), 400
         if not isinstance(tags, list):
             return jsonify({"ok": False, "error": "Tags debe ser una lista"}), 400
+        tags = [str(x).strip()[:30] for x in tags if str(x).strip()][:10]
 
-        tags = [str(t).strip()[:30] for t in tags if str(t).strip()][:10]
-
-        # Re-review code for security
+        bad = _errores_interfaz(code)
+        if bad:
+            return bad
         review = security_review.review_tool(code, name, description)
         if not review["approved"]:
-            return jsonify({
-                "ok": False,
-                "error": "La herramienta no pasó la revisión de seguridad.",
-                "review": review
-            }), 400
+            return jsonify({"ok": False, "error": "La herramienta no pasó la revisión de seguridad.", "review": review}), 400
 
-        estado = _estado_tras_revision(review, bool(user.get("is_admin")))
-        community_storage.update_tool(tool_id, {
-            "name": name,
-            "description": description,
-            "code": code,
-            "tags": tags,
-            "status": estado,
-            "updated_at": time.time()
-        })
-
-        return jsonify({"ok": True, "status": estado, "message": "Herramienta actualizada" if estado == "approved" else "Herramienta actualizada. Vuelve a quedar pendiente de aprobación."})
+        es_admin = bool(user.get("is_admin"))
+        estado = _estado_tras_revision(review, es_admin)
+        nuevo = {"name": name, "description": description, "code": code, "tags": tags}
+        if tool.get("status") == "approved" and estado != "approved":
+            # ya publicada y sin aprobación automática: la actualización espera, la versión pública sigue igual
+            community_storage.update_tool(tool_id, {"pending_update": dict(nuevo, submitted_at=time.time()), "moderation_note": None})
+            _notificar_admin(f"ACTUALIZACIÓN pendiente: {tool['name']}", f"{user['name']} ha enviado una actualización de «{tool['name']}».")
+            return jsonify({"ok": True, "status": "update_pending",
+                            "message": "Actualización enviada. Hasta que la apruebe el administrador sigue visible la versión anterior."})
+        community_storage.update_tool(tool_id, dict(nuevo, status=estado, updated_at=time.time(), pending_update=None, moderation_note=None))
+        if estado != "approved":
+            _notificar_admin(f"Herramienta pendiente: {name}", f"{user['name']} ha editado «{name}» y espera tu aprobación.")
+        return jsonify({"ok": True, "status": estado,
+                        "message": "Herramienta actualizada." if estado == "approved" else "Herramienta actualizada. Queda pendiente de aprobación."})
     except HTTPException:
         raise
     except Exception as e:
         print(traceback.format_exc())
-        return jsonify({"ok": False, "error": str(e)}), 500
+        return jsonify({"ok": False, "error": "Error interno"}), 500
 
+
+@app.route("/api/user/tools/<tool_id>/update", methods=["DELETE"])
+def user_cancel_update(tool_id):
+    """El autor retira su actualización pendiente."""
+    user = auth_manager.require_auth(request)
+    tool = community_storage.get_tool(tool_id)
+    if not tool or tool.get("user_id") != user["id"]:
+        return jsonify({"ok": False, "error": "Herramienta no encontrada"}), 404
+    community_storage.update_tool(tool_id, {"pending_update": None})
+    return jsonify({"ok": True})
 
 # ============================================================
 # ROBOTS
