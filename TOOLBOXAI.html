@@ -164,10 +164,11 @@ kbd{font-family:inherit;font-size:11px;padding:1px 6px;border:1px solid var(--bo
 .ai-row.is-new{animation:rise .45s var(--ease) both}
 .ai-col{min-width:0;width:100%}
 .avatar{display:none}
-.ai-row.user{margin-top:34px;padding-top:30px;border-top:1px solid var(--border)}
-.ai-row.user:first-child{margin-top:6px;padding-top:0;border-top:0}
-.ai-row.user .ai-bubble{font-size:26px;line-height:1.32;font-weight:500;letter-spacing:-.012em;white-space:pre-wrap;word-break:break-word;max-height:16em;overflow-y:auto}
-.ai-row.bot{margin-top:4px}
+.ai-row.user{margin-top:30px;align-items:flex-end}
+.ai-row.user:first-child{margin-top:6px}
+.ai-row.user .ai-col{display:flex;flex-direction:column;align-items:flex-end;width:100%}
+.ai-row.user .ai-bubble{max-width:85%;background:var(--card);padding:12px 20px;border-radius:22px;font-size:18px;line-height:1.45;font-weight:400;white-space:pre-wrap;word-break:break-word;max-height:16em;overflow-y:auto}
+.ai-row.bot{margin-top:22px}
 .ai-row.bot .ai-bubble{display:flex;flex-direction:column;min-width:0}
 .ai-bubble.is-error{padding:12px 16px;border-radius:14px;border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.08);color:var(--red)}
 .sec-label{order:3;display:flex;align-items:center;gap:9px;font-size:15px;font-weight:500;color:var(--text);margin:6px 0 10px}
@@ -398,7 +399,7 @@ body:not(.light) .md-tree>li>.md-node{color:#06292f}
   .composer-wrap{padding:0 12px 10px}
   .composer{border-radius:22px;padding:12px 10px 8px 14px}
   #aiInput{font-size:16px}
-  .ai-row.user .ai-bubble{font-size:22px}
+  .ai-row.user .ai-bubble{font-size:16.5px;max-width:92%}
   .md{font-size:15.5px}
   .welcome h1{font-size:27px}
   .app.is-empty .main{padding-bottom:6vh}
