@@ -6,7 +6,7 @@
 <title>TOOLBOX AI — Inteligencia artificial online</title>
 <meta name="description" content="TOOLBOX AI, el asistente de inteligencia artificial de TOOLBOX. Conversa, aprende, programa, escribe y resuelve dudas online.">
 <meta name="theme-color" content="#191a1a">
-<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23191a1a'/%3E%3Cg transform='translate(3.2 3.2) scale(.8)' fill='none' stroke='%23e8e8e6' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M16 3.5v25M5.2 9.75l21.6 12.5M26.8 9.75 5.2 22.25'/%3E%3Cpath d='M16 9.5 11 6M16 9.5 21 6M16 22.5 11 26M16 22.5 21 26' opacity='.55'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="canonical" href="https://toolbox-zci6.onrender.com/TOOLBOXAI">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -194,7 +194,7 @@ kbd{font-family:inherit;font-size:11px;padding:1px 6px;border:1px solid var(--bo
 .dots::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--border2);border-top-color:var(--accent);animation:spin .8s linear infinite}
 .typing-label{background:linear-gradient(90deg,var(--muted) 0%,var(--text) 50%,var(--muted) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 1.8s linear infinite}
 .typing-row .ai-bubble{display:block}
-.live-list{display:flex;flex-direction:column;gap:2px;margin:12px 0 6px}
+.live-list{margin:12px 0 6px}
 .live-item{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--text2);padding:5px 0}
 .live-ic{width:18px;height:18px;display:grid;place-items:center;color:var(--muted);flex-shrink:0}
 .live-item:not(.done):not(.error) .live-ic svg{animation:spin 1.4s linear infinite}
@@ -317,7 +317,8 @@ body:not(.light) .md-tree>li>.md-node{color:#06292f}
 .send.stop{background:var(--accent);color:#fff}
 .composer:has(#aiInput:placeholder-shown) .send:not(.stop){opacity:.45}
 .composer:has(#attachedFile:not([hidden])) .send{opacity:1!important}
-.attached-file{display:flex;align-items:center;gap:12px;padding:8px 10px;margin:0 0 10px;border-radius:12px;background:var(--bg);border:1px solid var(--border);max-width:360px}
+.attached-file{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.attached-chip{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--border);max-width:260px}
 .file-icon{width:34px;height:34px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex-shrink:0}
 .file-info{min-width:0;flex:1}
 .file-name{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -412,6 +413,77 @@ body:not(.light) .md-tree>li>.md-node{color:#06292f}
 }
 @media(hover:none){.ai-row.user .ai-meta{opacity:1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ---------- icono pensando: logo que se encoge / tres puntos ---------- */
+.think-ind{position:relative;width:30px;height:26px;flex-shrink:0;color:var(--text)}
+.t-logo,.t-dots{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.t-logo{animation:tLogoCycle 9s linear infinite}
+.t-logo svg{width:22px;height:22px;animation:tShrink 1.4s ease-in-out infinite}
+.t-dots{gap:4px;opacity:0;animation:tDotsCycle 9s linear infinite}
+.t-dots i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor;animation:tBounce .9s ease-in-out infinite}
+.t-dots i:nth-child(2){animation-delay:.15s}.t-dots i:nth-child(3){animation-delay:.3s}
+@keyframes tShrink{0%,100%{transform:scale(1)}50%{transform:scale(.42)}}
+@keyframes tBounce{0%,100%{transform:translateY(3px);opacity:.5}50%{transform:translateY(-5px);opacity:1}}
+@keyframes tLogoCycle{0%,58%{opacity:1}64%,92%{opacity:0}98%,100%{opacity:1}}
+@keyframes tDotsCycle{0%,58%{opacity:0}64%,92%{opacity:1}98%,100%{opacity:0}}
+
+/* ---------- panel de actividad (se abre para ver qué hizo) ---------- */
+.ai-bubble>.activity{order:1}
+.activity{border:1px solid var(--border);border-radius:14px;background:var(--card);margin:2px 0 14px;overflow:hidden}
+.activity>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:14.5px;color:var(--muted);transition:color .15s}
+.activity>summary::-webkit-details-marker{display:none}
+.activity>summary:hover{color:var(--text)}
+.activity>summary::after,details.act-step>summary::after{content:"";margin-left:auto;flex-shrink:0;width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.activity[open]>summary::after,details.act-step[open]>summary::after{transform:rotate(225deg)}
+.act-sum{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act-list{border-top:1px solid var(--border);animation:fadeIn .25s}
+.act-step{border-bottom:1px solid var(--border)}
+.act-step:last-child{border-bottom:0}
+.act-head{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:14px;color:var(--text2);list-style:none;min-width:0}
+.act-head::-webkit-details-marker{display:none}
+details.act-step>.act-head{cursor:pointer}
+details.act-step>.act-head:hover{background:var(--hover)}
+details.act-step>summary::after{margin-left:6px;color:var(--muted)}
+.act-ic{display:grid;place-items:center;color:var(--accent);flex-shrink:0}
+.act-step.run .act-ic svg{animation:spin 1.4s linear infinite}
+.act-step.err .act-ic{color:var(--amber)}
+.act-t{white-space:nowrap;font-weight:500}
+.act-d{color:var(--muted);min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act-ms{margin-left:auto;font-size:12px;color:var(--muted);flex-shrink:0}
+.act-ms+*{margin-left:0}
+.act-body{padding:2px 14px 14px 39px;font-size:13.5px;color:var(--text2)}
+.act-srcs{display:flex;flex-direction:column;gap:6px}
+.act-src{display:flex;flex-direction:column;gap:1px;padding:8px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg);text-decoration:none;transition:background .15s,border-color .15s}
+.act-src:hover{background:var(--hover);border-color:var(--border2)}
+.act-src strong{font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-src small{font-size:12px;color:var(--muted)}
+.act-cap{font-size:12px;color:var(--muted);margin:10px 0 4px}
+.act-pre{margin:0;padding:10px 12px;background:var(--code-bg);border:1px solid var(--border);border-radius:10px;font-family:var(--mono);font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;color:var(--text)}
+.act-pre.err{color:var(--red)}
+.act-text{white-space:pre-wrap;word-break:break-word}
+
+/* ---------- archivos ---------- */
+.file-cards{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.ai-bubble>.file-cards{order:5}
+.file-card{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--border);background:var(--card);text-align:left;min-width:230px;max-width:340px;transition:background .15s,border-color .15s,transform .15s}
+.file-card:hover{background:var(--hover2);border-color:var(--border2);transform:translateY(-1px)}
+.fc-ic{width:38px;height:38px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex-shrink:0}
+.fc-info{min-width:0;flex:1;display:flex;flex-direction:column}
+.fc-info strong{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-info small{font-size:12px;color:var(--muted)}
+.fc-dl{color:var(--muted);display:grid;place-items:center}
+.msg-files{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:8px;max-width:92%}
+.msg-file{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);font-size:13px;color:var(--text2);max-width:260px}
+.msg-file svg{color:var(--accent);flex-shrink:0}
+.msg-file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md-actions{display:flex;gap:2px}
+.md-runbtn{color:var(--accent)!important}
+.md-run{border-top:1px solid var(--border);background:var(--card2);padding:10px 14px;animation:fadeIn .2s}
+.md-run-h{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.md-spin{width:13px;height:13px;border-radius:50%;border:2px solid var(--border2);border-top-color:var(--accent);animation:spin .8s linear infinite}
+.md-run-out{margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto;color:var(--text)}
+.md-run-out.err{color:var(--red)}
+.md-run .file-cards{margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -493,7 +565,7 @@ body:not(.light) .md-tree>li>.md-node{color:#06292f}
         <textarea id="aiInput" rows="1" maxlength="12000" placeholder="Pregunta lo que quieras…" aria-label="Mensaje"></textarea>
         <span class="style-hint" id="styleHint"></span>
         <div class="composer-bar">
-          <input type="file" id="fileInput" hidden accept=".txt,.pdf,.doc,.docx,.png,.jpg,.jpeg,.gif,.md">
+          <input type="file" id="fileInput" hidden multiple accept=".txt,.pdf,.doc,.docx,.png,.jpg,.jpeg,.gif,.md,.csv,.tsv,.json,.js,.ts,.py,.html,.htm,.css,.xml,.yaml,.yml,.log,.sql,.ini,.cfg,.sh,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.rb,.tex,.toml">
           <button class="cbtn" id="attachBtn" type="button" title="Adjuntar archivo" aria-label="Adjuntar archivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           <div class="chips" id="chips" role="group" aria-label="Formato de la respuesta"></div>
           <div class="bar-right">
@@ -549,7 +621,10 @@ const CFG = {
   typewriter: true,         // efecto de escritura progresiva
   maxHistory: 24,           // mensajes anteriores enviados como contexto
   webSearch: true,          // búsqueda automática en la web (cuando el modelo la necesita)
-  streamEndpoint: '/api/ai/stream'
+  streamEndpoint: '/api/ai/stream',
+  python: true,
+  maxPyLoops: 4,
+  pyodide: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js'
 };
 
 // Modelo de IA que está usando TOOLBOX ahora mismo (lo manda el servidor) y aviso de cambio de proveedor
@@ -732,9 +807,22 @@ const MD = (() => {
   }
 
   /* ---- bloques ---- */
-  function codeBlock(code, lang) {
-    return '<div class="md-code"><div class="md-code-head"><span class="md-lang">' + esc(lang || 'código') + '</span>' +
-      '<button class="md-copy" type="button" data-act="copycode">Copiar</button></div><pre><code>' + highlight(code, lang) + '</code></pre></div>';
+  const EXT_OF = { javascript: 'js', js: 'js', python: 'py', py: 'py', html: 'html', css: 'css', json: 'json', sh: 'sh', bash: 'sh', sql: 'sql', java: 'java', ts: 'ts', typescript: 'ts', md: 'md', markdown: 'md', csv: 'csv', xml: 'xml', yaml: 'yml', yml: 'yml', c: 'c', cpp: 'cpp', cs: 'cs', go: 'go', rust: 'rs', php: 'php' };
+  function codeBlock(code, lang, raw) {
+    raw = raw || lang || '';
+    let fname = '';
+    const mf = raw.match(/^(?:archivo|file|fichero)[:/](.+)$/i);
+    if (mf) fname = mf[1].replace(/[\\/]/g, '_');
+    else if (/^[\w-]+\.[A-Za-z0-9]{1,8}$/.test(raw)) fname = raw;
+    let hl = lang || '';
+    if (fname) hl = (fname.split('.').pop() || '').toLowerCase();
+    if (hl === 'python-run' || hl === 'pyrun') hl = 'python';
+    const isPy = hl === 'python' || hl === 'py';
+    const dl = fname || ('codigo.' + (EXT_OF[hl] || 'txt'));
+    return '<div class="md-code"><div class="md-code-head"><span class="md-lang">' + esc(fname || hl || 'código') + '</span><span class="md-actions">' +
+      (isPy ? '<button class="md-copy md-runbtn" type="button" data-act="runcode">▶ Ejecutar</button>' : '') +
+      '<button class="md-copy" type="button" data-act="copycode">Copiar</button>' +
+      '<button class="md-copy" type="button" data-act="dlcode" data-name="' + esc(dl) + '">Descargar</button></span></div><pre><code>' + highlight(code, hl) + '</code></pre></div>';
   }
 
   function scheme(code) {
@@ -766,7 +854,7 @@ const MD = (() => {
   const LIST = /^(\s*)([-*+•]|\d{1,3}[.)])\s+(.*)$/;
   const HR = /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/;
   const HEAD = /^\s{0,3}(#{1,4})\s+(.+?)\s*#*\s*$/;
-  const FENCE = /^\s*(?:```|~~~)\s*([\w+#.-]*)\s*$/;
+  const FENCE = /^\s*(?:```|~~~)\s*([\w+#.:/-]*)\s*$/;
   const QUOTE = /^\s{0,3}>\s?(.*)$/;
   const splitRow = l => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
 
@@ -812,13 +900,13 @@ const MD = (() => {
 
       let m = line.match(FENCE);
       if (m) {
-        const lang = (m[1] || '').toLowerCase(), buf = [];
+        const rawLang = m[1] || '', lang = rawLang.toLowerCase(), buf = [];
         i++;
         while (i < n && !/^\s*(?:```|~~~)\s*$/.test(lines[i])) buf.push(lines[i++]);
         i++;
         const code = buf.join('\n');
         const sc = /^(esquema|schema|mapa|arbol|árbol|tree|mindmap)$/.test(lang) ? scheme(code) : null;
-        out.push(sc || codeBlock(code, sc === null && /^(esquema|schema|mapa|arbol|árbol|tree|mindmap)$/.test(lang) ? '' : lang));
+        out.push(sc || codeBlock(code, sc === null && /^(esquema|schema|mapa|arbol|árbol|tree|mindmap)$/.test(lang) ? '' : lang, rawLang));
         continue;
       }
       if ((m = line.match(HEAD))) { out.push('<h' + m[1].length + '>' + inline(m[2]) + '</h' + m[1].length + '>'); i++; continue; }
@@ -898,7 +986,12 @@ let renaming = null;           // { id, where: 'side' | 'head' }
 let pendingStyle = null;
 let lastDeleted = null;
 let stick = true;
-let attachedFile = null; // Archivo adjunto pendiente
+let attachedFiles = [];   // archivos adjuntos pendientes
+let pendingSteps = [];    // pasos previos a la respuesta (lectura de archivos)
+let readingFiles = false;
+let stepSeq = 0;
+const RUNBLOBS = {};      // archivos creados por Python (en memoria)
+const FILEBLOBS = {};     // archivos adjuntados en esta sesión
 const rt = {};                 // estado temporal por conversación
 const R = id => rt[id] || (rt[id] = { busy: false, controller: null, reveal: null, titling: false, shown: null, tt: 0, typingTimer: 0, live: null });
 const drafts = {};
@@ -989,50 +1082,11 @@ async function summarizeConversation(messages) {
   }
 }
 
-function showAttachedFile(file) {
-  attachedFile = file;
-  const box = $('attachedFile');
-  box.innerHTML = '';
-  box.hidden = false;
-
-  const iconSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  iconSvg.setAttribute('class', 'icon-svg');
-  iconSvg.setAttribute('viewBox', '0 0 24 24');
-  iconSvg.setAttribute('fill', 'none');
-  iconSvg.setAttribute('stroke', 'currentColor');
-  iconSvg.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>';
-
-  const iconDiv = el('div', 'file-icon');
-  iconDiv.appendChild(iconSvg);
-
-  const info = el('div', 'file-info');
-  const name = el('div', 'file-name', file.name);
-  const size = el('div', 'file-size', formatFileSize(file.size));
-  info.appendChild(name);
-  info.appendChild(size);
-
-  const removeSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  removeSvg.setAttribute('class', 'icon-svg');
-  removeSvg.setAttribute('viewBox', '0 0 24 24');
-  removeSvg.setAttribute('fill', 'none');
-  removeSvg.setAttribute('stroke', 'currentColor');
-  removeSvg.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>';
-
-  const remove = el('button', 'file-remove');
-  remove.type = 'button';
-  remove.appendChild(removeSvg);
-  remove.addEventListener('click', clearAttachedFile);
-
-  box.appendChild(iconDiv);
-  box.appendChild(info);
-  box.appendChild(remove);
-
-  box.classList.add('animate-in');
-}
+function showAttachedFile(file) { addFiles([file]); }
 
 function clearAttachedFile() {
-  attachedFile = null;
-  $('attachedFile').hidden = true;
+  attachedFiles = [];
+  renderAttached();
   $('fileInput').value = '';
 }
 
@@ -1075,49 +1129,22 @@ function handleDrop(e) {
   dragCounter = 0;
   $('dragOverlay').classList.remove('show');
   $('composerWrap').classList.remove('drag-over');
-
   const files = e.dataTransfer.files;
-  if (files && files.length > 0) {
-    const file = files[0];
-    if (file.size > 16 * 1024 * 1024) {
-      toast('El archivo es demasiado grande (máx. 16 MB)');
-      $('composerWrap').classList.add('animate-shake');
-      setTimeout(() => $('composerWrap').classList.remove('animate-shake'), 400);
-      return;
-    }
-    if (!allowed_file(file.name)) {
-      toast('Tipo de archivo no permitido');
-      $('composerWrap').classList.add('animate-shake');
-      setTimeout(() => $('composerWrap').classList.remove('animate-shake'), 400);
-      return;
-    }
-    showAttachedFile(file);
-    toast('✓ Archivo adjuntado', { action: null });
-  }
+  if (files && files.length) addFiles(files);
 }
 
 function allowed_file(filename) {
-  const ext = filename.split('.').pop().toLowerCase();
-  return ['txt', 'pdf', 'doc', 'docx', 'png', 'jpg', 'jpeg', 'gif', 'md'].includes(ext);
+  const ext = String(filename).split('.').pop().toLowerCase();
+  return ATTACH_EXT.includes(ext);
 }
 
 function handlePaste(e) {
-  const items = e.clipboardData.items;
+  const items = (e.clipboardData && e.clipboardData.items) || [];
+  const files = [];
   for (let i = 0; i < items.length; i++) {
-    if (items[i].kind === 'file') {
-      e.preventDefault();
-      const file = items[i].getAsFile();
-      if (file) {
-        if (file.size > 16 * 1024 * 1024) {
-          toast('El archivo es demasiado grande (máx. 16 MB)');
-          return;
-        }
-        showAttachedFile(file);
-        toast('✓ Archivo pegado desde el portapapeles');
-        return;
-      }
-    }
+    if (items[i].kind === 'file') { const f = items[i].getAsFile(); if (f) files.push(f); }
   }
+  if (files.length) { e.preventDefault(); addFiles(files); }
 }
 
 /* =========================================================
@@ -1181,15 +1208,21 @@ async function askChat(messages, signal, onEvent) {
 
 function buildPayload(conv) {
   const CITA = /\s*\[\d{1,2}(?:\s*,\s*\d{1,2})*\]/g; // las citas de turnos anteriores no valen en el nuevo
-  const msgs = conv.messages.filter(m => !m.error).slice(-CFG.maxHistory).map(m => ({ role: m.role, content: (m.sources && m.sources.length) ? m.content.replace(CITA, '') : m.content }));
+  const kept = conv.messages.filter(m => !m.error).slice(-CFG.maxHistory);
+  const msgs = kept.map(m => {
+    let content = (m.sources && m.sources.length) ? m.content.replace(CITA, '') : m.content;
+    if (m.role === 'user' && m.files && m.files.length) content += m.files.map(f => '\n\n[Archivo adjunto: ' + f.name + ']\n\n' + (f.inject || '')).join('');
+    return { role: m.role, content };
+  });
   const lastUser = [...conv.messages].reverse().find(m => m.role === 'user');
   const hints = [];
   if (CFG.sendFormatHint) hints.push(FORMAT_HINT);
+  if (CFG.python) hints.push(TOOLS_HINT);
   const st = lastUser && STYLES.find(s => s.id === lastUser.style);
   if (st) hints.push(st.prompt);
   if (hints.length && msgs.length) {
     for (let i = msgs.length - 1; i >= 0; i--) {
-      if (msgs[i].role === 'user') { msgs[i].content += '\n\n[Instrucciones internas de formato — no las menciones ni las repitas]\n' + hints.join('\n'); break; }
+      if (msgs[i].role === 'user') { msgs[i].content += '\n\n[Instrucciones internas — no las menciones ni las repitas]\n' + hints.join('\n'); break; }
     }
   }
   return msgs;
@@ -1360,17 +1393,20 @@ function buildRow(conv, m, i, ctx) {
   if ((isUser && ctx.isLast && !R(conv.id).busy) || m.error) row.classList.add('show-meta');
   if (!isUser) row.appendChild(mkAvatar());
   const col = el('div', 'ai-col');
+  if (isUser && m.files && m.files.length) col.appendChild(buildMsgFiles(m.files));
   const bubble = el('div', 'ai-bubble' + (m.error ? ' is-error' : ''));
   if (isUser) bubble.textContent = m.content;
   else {
     const anim = !!(ctx.reveal && CFG.typewriter);
-    if (!m.error && m.searches && m.searches.length) bubble.appendChild(buildSearchLog(m));
+    if (!m.error && m.steps && m.steps.length) bubble.appendChild(buildActivity(m.steps, {}));
+    else if (!m.error && m.searches && m.searches.length) bubble.appendChild(buildSearchLog(m));
     if (!m.error) { const lab = el('div', 'sec-label'); lab.innerHTML = ico('spark', 17) + '<span>Respuesta</span>'; bubble.appendChild(lab); }
     const md = el('div', 'md'); bubble.appendChild(md);
     if (anim) queueMicrotask(() => startReveal(conv.id, bubble, m));
-    else md.innerHTML = MD.render(m.content, { sources: m.sources });
+    else { md.innerHTML = MD.render(m.content, { sources: m.sources }); decorateRuns(md, m); }
     const tail = m.error ? null : buildAnswerTail(m, anim);
     if (tail) bubble.appendChild(tail);
+    if (!m.error && m.files && m.files.length) { const fc = el('div', 'file-cards'); m.files.forEach(f => fc.appendChild(mkFileCard(f))); bubble.appendChild(fc); }
   }
   col.appendChild(bubble);
 
@@ -1437,19 +1473,27 @@ function buildTyping() {
   row.appendChild(mkAvatar());
   const b = el('div', 'ai-bubble');
   const head = el('div', 'live-head');
-  const d = el('div', 'dots'); d.innerHTML = '<span></span><span></span><span></span>';
-  head.appendChild(d); const l = el('span', 'typing-label', 'TOOLBOX AI está pensando…'); l.id = 'typingLabel'; head.appendChild(l);
+  const d = el('div', 'think-ind');
+  d.innerHTML = '<span class="t-logo">' + star(24) + '</span><span class="t-dots"><i></i><i></i><i></i></span>';
+  head.appendChild(d);
+  const l = el('span', 'typing-label', 'Analizando tu pregunta…'); l.id = 'typingLabel'; head.appendChild(l);
   b.appendChild(head);
   const list = el('div', 'live-list'); list.id = 'liveList'; list.hidden = true; b.appendChild(list);
   const lt = el('div', 'md'); lt.id = 'liveText'; lt.hidden = true; lt.style.marginTop = '8px'; b.appendChild(lt);
   row.appendChild(b); return row;
 }
 function liveLabel(L) {
-  const n = L.searches.reduce((a, s) => a + (s.sources ? s.sources.length : 0), 0);
-  if (L.stage === 'searching') return 'Buscando en la web…';
-  if (L.stage === 'reading') return 'Leyendo ' + n + (n === 1 ? ' fuente…' : ' fuentes…');
-  if (L.stage === 'writing') return 'Redactando la respuesta…';
-  return 'TOOLBOX AI está pensando…';
+  const s = [...L.steps].reverse().find(x => x.status === 'run');
+  const sec = Math.round((Date.now() - (L.t0 || Date.now())) / 1000);
+  let t;
+  if (!s) t = 'Preparando la respuesta';
+  else if (s.type === 'think') t = sec < 4 ? 'Analizando tu pregunta' : sec < 10 ? 'Pensando la mejor respuesta' : 'Sigue pensando… puedes detener la respuesta';
+  else if (s.type === 'file') t = s.live || 'Leyendo el archivo';
+  else if (s.type === 'search') t = 'Buscando en la web: «' + String(s.detail || '').slice(0, 50) + '»';
+  else if (s.type === 'python') t = s.live || 'Ejecutando Python';
+  else if (s.type === 'write') t = 'Redactando la respuesta';
+  else t = s.title || 'Trabajando';
+  return t + (t.endsWith('…') ? '' : '…') + (sec >= 5 ? ' · ' + sec + ' s' : '');
 }
 function cerrarMarcas(t) { // texto a medio llegar: si hay una **negrita** sin cerrar, se cierra solo para pintarlo
   t = String(t || '');
@@ -1458,40 +1502,64 @@ function cerrarMarcas(t) { // texto a medio llegar: si hay una **negrita** sin c
 function paintLive(id) {
   if (id !== currentId) return;
   const lab = $('typingLabel'), list = $('liveList'); if (!lab || !list) return;
-  const L = R(id).live || { searches: [], stage: 'thinking', notice: '' };
+  const L = R(id).live || newLive();
   lab.textContent = liveLabel(L);
-  list.innerHTML = '';
-  L.searches.forEach(s => {
-    const it = el('div', 'live-item' + (s.error ? ' error' : s.done ? ' done' : ''));
-    const ic = el('span', 'live-ic'); ic.innerHTML = ico(s.error ? 'alert' : s.done ? 'check' : 'spark', 11); it.appendChild(ic);
-    it.appendChild(el('span', 'live-q', '«' + s.query + '»'));
-    if (s.done && !s.error && s.sources.length) {
-      const chips = el('span', 'live-srcs');
-      s.sources.slice(0, 4).forEach(x => chips.appendChild(el('span', 'live-chip', x.domain || '')));
-      it.appendChild(chips);
-    }
-    list.appendChild(it);
-  });
-  if (L.notice) list.appendChild(el('div', 'live-note', '' + L.notice));
-  list.hidden = !list.children.length;
+  const sig = L.steps.map(s => s.id + s.status + (s.detail || '') + (s.title || '') + (s.out ? s.out.length : 0) + (s.err ? 1 : 0) + (s.sources ? s.sources.length : 0)).join('|') + '|' + (L.notice || '');
+  if (list.dataset.sig !== sig) {
+    list.dataset.sig = sig; list.innerHTML = '';
+    if (L.steps.length) list.appendChild(buildActivity(L.steps, { live: true, open: L.open }));
+    if (L.notice) list.appendChild(el('div', 'live-note', '' + L.notice));
+    list.hidden = !list.children.length;
+  }
   const lt = $('liveText');
-  if (lt) { if (L.text) { lt.hidden = false; lt.innerHTML = MD.render(cerrarMarcas(L.text)); } else { lt.hidden = true; lt.innerHTML = ''; } }
+  if (lt) {
+    let txt = L.text || ''; const cut = txt.search(PYRUN); if (cut >= 0) txt = txt.slice(0, cut);
+    if (txt.trim()) { lt.hidden = false; lt.innerHTML = MD.render(cerrarMarcas(txt)); } else { lt.hidden = true; lt.innerHTML = ''; }
+  }
   if (stick) scrollBottom(false);
 }
 const liveRaf = {};
 function scheduleLive(id) { if (liveRaf[id]) return; liveRaf[id] = requestAnimationFrame(() => { liveRaf[id] = 0; paintLive(id); }); }
 function handleLive(id, ev) {
-  const r = R(id), L = r.live || (r.live = { searches: [], stage: 'thinking', notice: '' });
+  const r = R(id), L = r.live || (r.live = newLive());
   if (ev.type === 'ping') return;
   if (ev.type === 'provider') { onProvider(ev); return; }
-  if (ev.type === 'delta') { L.text = (L.text || '') + (ev.text || ''); L.stage = 'writing'; scheduleLive(id); return; }
+  if (ev.type === 'delta') {
+    L.text = (L.text || '') + (ev.text || '');
+    if (PYRUN.test(L.text)) {
+      if (!L.pyDraft) { endRunning(L); L.pyDraft = newStep('python', 'Preparando código Python', { live: 'Escribiendo código Python' }); L.steps.push(L.pyDraft); }
+    } else if (!L.writeStep) {
+      endRunning(L, ['think', 'read']); L.writeStep = newStep('write', 'Redactando la respuesta'); L.steps.push(L.writeStep);
+    }
+    L.stage = 'writing'; scheduleLive(id); return;
+  }
   if (ev.type === 'reset') { L.text = ''; }
   const find = q => [...L.searches].reverse().find(x => x.query === q && !x.done);
-  if (ev.type === 'search') { L.stage = 'searching'; L.searches.push({ query: ev.query, done: false, sources: [] }); }
-  else if (ev.type === 'results') { const s = find(ev.query); if (s) { s.done = true; s.sources = Array.isArray(ev.sources) ? ev.sources : (Array.isArray(ev.results) ? ev.results : []); } L.stage = 'reading'; }
-  else if (ev.type === 'search_error') { const s = find(ev.query); if (s) { s.done = true; s.error = true; } L.notice = ev.error || 'No se pudo buscar en la web'; }
-  else if (ev.type === 'limit') { L.notice = ev.reason || 'Límite de búsquedas alcanzado'; }
-  else if (ev.type === 'writing') { if (!L.searches.some(x => x.done && !x.error)) L.stage = 'writing'; } // con fuentes, sigue «Leyendo fuentes…» hasta que llega la respuesta
+  if (ev.type === 'search') {
+    endRunning(L, ['think', 'read']); L.stage = 'searching';
+    const st = newStep('search', 'Buscando en la web', { detail: ev.query }); L.steps.push(st);
+    L.searches.push({ query: ev.query, done: false, sources: [], step: st });
+  } else if (ev.type === 'results') {
+    const s = find(ev.query), srcs = Array.isArray(ev.sources) ? ev.sources : (Array.isArray(ev.results) ? ev.results : []);
+    if (s) { s.done = true; s.sources = srcs; endStep(s.step, { title: 'Buscó en la web', sources: srcs }); }
+    L.stage = 'reading';
+    if (srcs.length) {
+      let rs = L.steps.find(x => x.type === 'read' && x.status === 'run');
+      if (!rs) { rs = newStep('read', 'Leyendo fuentes'); rs.n = 0; rs.doms = []; L.steps.push(rs); }
+      rs.n += srcs.length;
+      srcs.forEach(x => { if (x.domain && !rs.doms.includes(x.domain)) rs.doms.push(x.domain); });
+      rs.title = 'Leyendo ' + rs.n + (rs.n === 1 ? ' fuente' : ' fuentes');
+      rs.detail = rs.doms.slice(0, 3).join(', ') + (rs.doms.length > 3 ? '…' : '');
+    }
+  } else if (ev.type === 'search_error') {
+    const s = find(ev.query); if (s) { s.done = true; s.error = true; endStep(s.step, { status: 'error', title: 'No se pudo buscar' }); }
+    L.notice = ev.error || 'No se pudo buscar en la web';
+  } else if (ev.type === 'limit') { L.notice = ev.reason || 'Límite de búsquedas alcanzado'; }
+  else if (ev.type === 'writing') {
+    endRunning(L, ['think', 'read']);
+    if (!L.writeStep && !L.pyDraft) { L.writeStep = newStep('write', 'Redactando la respuesta'); L.steps.push(L.writeStep); }
+    if (!L.searches.some(x => x.done && !x.error)) L.stage = 'writing';
+  }
   paintLive(id);
 }
 /* ---- modelo de IA en uso + aviso de cambio de proveedor ---- */
@@ -1537,10 +1605,10 @@ function startTypingRow() {
   th.querySelectorAll('[data-act="retry"]').forEach(b => b.remove()); // mientras responde no hace falta «Generar respuesta»
   th.querySelectorAll('.show-meta').forEach(r => r.classList.remove('show-meta'));
   th.appendChild(buildTyping()); paintLive(currentId); if (stick) scrollBottom(false);
-  const r = R(currentId); clearTimeout(r.typingTimer);
-  r.typingTimer = setTimeout(() => { if (r.live && r.live.stage !== 'thinking') return; const l = $('typingLabel'); if (l) l.textContent = 'Sigue pensando… puedes detener la respuesta'; }, 9000);
+  const r = R(currentId); clearInterval(r.typingTimer);
+  r.typingTimer = setInterval(() => { const l = $('typingLabel'); if (r.busy && r.live && l) l.textContent = liveLabel(r.live); }, 1000);
 }
-function stopTypingRow(id) { const t = $('typingRow'); if (t) t.remove(); if (id) clearTimeout(R(id).typingTimer); }
+function stopTypingRow(id) { const t = $('typingRow'); if (t) t.remove(); if (id) clearInterval(R(id).typingTimer); }
 
 function startReveal(id, bubble, m) {
   const r = R(id), text = m.content;
@@ -1550,7 +1618,7 @@ function startReveal(id, bubble, m) {
   const content = bubble.querySelector('.md');
   const finish = () => {
     if (done) return; done = true; cancelAnimationFrame(raf);
-    bubble.classList.remove('streaming'); content.innerHTML = MD.render(text, { sources: m.sources });
+    bubble.classList.remove('streaming'); content.innerHTML = MD.render(text, { sources: m.sources }); decorateRuns(content, m);
     const tail = bubble.querySelector('.answer-tail'); if (tail) tail.classList.remove('pending');
     if (r.reveal && r.reveal.finish === finish) r.reveal = null;
     updateSend(); if (stick) scrollBottom(false);
@@ -1633,46 +1701,40 @@ function selectConv(id) {
 async function send(textOverride) {
   const input = $('aiInput');
   let text = (typeof textOverride === 'string' ? textOverride : input.value).trim();
-
-  // Procesar archivo adjunto si existe
-  if (attachedFile && !text) {
-    text = `He adjuntado el archivo: ${attachedFile.name}. Por favor, analízalo.`;
-  }
-
-  if (!text && !attachedFile) return;
+  const files = attachedFiles.slice();
+  if (files.length && !text) text = files.length === 1 ? 'He adjuntado el archivo «' + files[0].name + '». Por favor, analízalo.' : 'He adjuntado ' + files.length + ' archivos. Por favor, analízalos.';
+  if (!text && !files.length) return;
+  if (readingFiles) return;
 
   let c = current() || createConversation(false);
   const r = R(c.id);
   if (r.busy) return;
   if (r.reveal) r.reveal.finish();
 
-  // Si hay un archivo adjunto, procesarlo primero
-  if (attachedFile) {
-    toast('Subiendo archivo...');
+  const fileInfos = [];
+  if (files.length) {
+    readingFiles = true;
+    $('sendBtn').classList.add('animate-pulse');
     try {
-      const uploadResult = await uploadFile(attachedFile);
-      const fileText = uploadResult.text || uploadResult.texto || '';
-
-      // Si es un documento largo, analizarlo
-      if (fileText.length > 3000) {
-        toast('Analizando documento largo...');
-        const analisis = await analyzeDocument(fileText);
-        const resumen = analisis.result || analisis.resumen_general || '';
-        if (resumen) text += `\n\n[Archivo adjunto: ${attachedFile.name}]\n\nResumen del documento:\n${resumen}`;
-        else text += `\n\n[Archivo adjunto: ${attachedFile.name}]\n\nContenido (inicio):\n${fileText.slice(0, 8000)}`;
-      } else if (fileText) {
-        text += `\n\n[Archivo adjunto: ${attachedFile.name}]\n\nContenido:\n${fileText}`;
+      for (const f of files) {
+        const st = newStep('file', 'Leyendo archivo', { detail: f.name, live: 'Leyendo el archivo ' + f.name });
+        toast('Leyendo «' + f.name + '»…');
+        try {
+          const info = await readAttachment(f);
+          fileInfos.push(info);
+          endStep(st, { title: 'Leyó el archivo', detail: f.name + ' · ' + formatFileSize(f.size) + (info.chars ? ' · ' + info.chars.toLocaleString('es-ES') + ' caracteres' : ''), body: info.preview || '' });
+          pendingSteps.push(st);
+        } catch (e) {
+          pendingSteps.length = 0;
+          toast('Error al procesar «' + f.name + '»: ' + e.message);
+          return;
+        }
       }
-
       clearAttachedFile();
-      toast('✓ Archivo procesado');
-    } catch (e) {
-      toast('Error al procesar archivo: ' + e.message);
-      return;
-    }
+    } finally { readingFiles = false; $('sendBtn').classList.remove('animate-pulse'); }
   }
 
-  c.messages.push({ role: 'user', content: text, ts: Date.now(), style: pendingStyle || undefined });
+  c.messages.push({ role: 'user', content: text, ts: Date.now(), style: pendingStyle || undefined, files: fileInfos.length ? fileInfos.map(f => ({ name: f.name, size: f.size, chars: f.chars, text: f.text, inject: f.inject })) : undefined });
   if (c.messages.filter(m => m.role === 'user').length === 1 && !c.titleLocked) { c.title = smartTitle(text); c.titleAuto = false; }
   touch(c); input.value = ''; delete drafts[c.id]; resizeInput(); updateCounter();
   pendingStyle = null; renderChips(); stick = true;
@@ -1681,16 +1743,48 @@ async function send(textOverride) {
 }
 async function requestReply(c) {
   const r = R(c.id);
-  r.busy = true; r.controller = new AbortController(); r.live = { searches: [], stage: 'thinking', notice: '' };
+  r.busy = true; r.controller = new AbortController();
+  const L = r.live = newLive();
+  L.steps = pendingSteps.splice(0).concat([newStep('think', 'Analizando la pregunta')]);
   if (c.id === currentId) startTypingRow(); updateSend();
   try {
-    const res = await askChat(buildPayload(c), r.controller.signal, ev => handleLive(c.id, ev));
-    const streamed = !!(r.live && r.live.text);
+    let msgs = buildPayload(c), res, loops = 0;
+    const runFiles = [];
+    for (;;) {
+      res = await askChat(msgs, r.controller.signal, ev => handleLive(c.id, ev));
+      const code = CFG.python ? extractPyRun(res.reply) : null;
+      if (!code || loops >= CFG.maxPyLoops) break;
+      loops++;
+      endRunning(L);
+      let st = L.pyDraft;
+      if (!st) { st = newStep('python', 'Ejecutando Python'); L.steps.push(st); }
+      Object.assign(st, { title: 'Ejecutando Python', code, detail: firstLine(code), live: 'Ejecutando Python', status: 'run', t0: Date.now() }); delete st.t1;
+      L.pyDraft = null; L.writeStep = null; L.text = '';
+      paintLive(c.id);
+      let rr;
+      try {
+        const pf = await gatherPyFiles(c);
+        rr = await PY.run(code, pf, r.controller.signal, t => { st.live = t; scheduleLive(c.id); });
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw e;
+        rr = { out: '', err: e.message || String(e), files: [] };
+      }
+      const regs = await registerFiles(c, rr.files);
+      regs.forEach(f => runFiles.push(f));
+      endStep(st, { status: rr.err ? 'error' : 'done', title: rr.err ? 'Python devolvió un error' : 'Ejecutó Python', out: clip(rr.out, 4000), err: clip(rr.err, 2000), files: regs.map(f => ({ name: f.name, size: f.size, key: f.key })) });
+      msgs = msgs.concat([{ role: 'assistant', content: res.reply }, { role: 'user', content: pyResultMsg(rr, regs) }]);
+      L.steps.push(newStep('think', 'Analizando el resultado'));
+      paintLive(c.id);
+    }
+    endRunning(L);
+    const streamed = !!(L.text);
     const msg = { role: 'assistant', content: res.reply, ts: Date.now() };
     const srcs = (res.sources || []).filter(s => s && /^https?:\/\//i.test(s.url || '')).map(s => ({ id: s.id, title: String(s.title || s.domain || '').slice(0, 140), url: s.url, domain: s.domain || '' }));
     if (srcs.length) msg.sources = srcs;
     if (res.searches && res.searches.length) msg.searches = res.searches.map(x => ({ query: String(x.query || ''), results: Array.isArray(x.results) ? x.results.length : (+x.results || 0) }));
     if (res.web_error) msg.webError = String(res.web_error);
+    msg.steps = packSteps(L.steps);
+    if (runFiles.length) msg.files = runFiles;
     c.messages.push(msg); touch(c); save();
     r.busy = false; r.controller = null;
     if (c.id === currentId) renderThread({ revealLast: !streamed, keepScroll: true });
@@ -1699,7 +1793,7 @@ async function requestReply(c) {
     autoTitle(c, false);
   } catch (e) {
     r.busy = false; r.controller = null;
-    if (e && e.name === 'AbortError') { toast('Respuesta detenida'); if (c.id === currentId) renderThread({ keepScroll: true }); }
+    if (e && e.name === 'AbortError') { PY.kill(); toast('Respuesta detenida'); if (c.id === currentId) renderThread({ keepScroll: true }); }
     else {
       c.messages.push({ role: 'assistant', content: '' + (e && e.message ? e.message : 'Ha ocurrido un error.'), ts: Date.now(), error: true }); save();
       if (c.id === currentId) renderThread();
@@ -1888,6 +1982,10 @@ function bind() {
       const inp = $('aiInput'); inp.value = s.text; resizeInput(); updateCounter(); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
       if (s.send !== false) send(); return;
     }
+    const dlb = e.target.closest('[data-dl]'); if (dlb) { downloadStored(dlb.dataset.key, dlb.dataset.name); return; }
+    const act0 = e.target.closest('[data-act]');
+    if (act0 && act0.dataset.act === 'dlcode') { saveBlob(new Blob([act0.closest('.md-code').querySelector('code').textContent], { type: 'text/plain;charset=utf-8' }), act0.dataset.name || 'codigo.txt'); return; }
+    if (act0 && act0.dataset.act === 'runcode') { runCodeBlock(act0); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const c = current(); if (!c) return;
     if (b.dataset.act === 'copycode') { const code = b.closest('.md-code').querySelector('code').textContent; copyText(code, b); return; }
@@ -1909,18 +2007,7 @@ function bind() {
 
   // Botón de adjuntar archivo
   $('attachBtn').addEventListener('click', () => $('fileInput').click());
-  $('fileInput').addEventListener('change', e => {
-    const file = e.target.files[0];
-    if (file) {
-      if (file.size > 16 * 1024 * 1024) {
-        toast('El archivo es demasiado grande (máx. 16 MB)');
-        e.target.value = '';
-        return;
-      }
-      showAttachedFile(file);
-      toast('✓ Archivo adjuntado');
-    }
-  });
+  $('fileInput').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
 
   // Drag & Drop
   const app = $('app');
@@ -1976,6 +2063,318 @@ function bind() {
   window.addEventListener('online', () => setOnline(true));
   window.addEventListener('offline', () => { setOnline(false); toast('Sin conexión a internet'); });
 }
+
+/* =========================================================
+   ARCHIVOS, PASOS DE ACTIVIDAD Y PYTHON
+========================================================= */
+Object.assign(ICO, {
+  dl: '<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>',
+  play: '<path d="M7 5v14l12-7Z"/>'
+});
+
+const TEXT_EXT = ['txt', 'md', 'csv', 'tsv', 'json', 'js', 'ts', 'py', 'html', 'htm', 'css', 'xml', 'yaml', 'yml', 'log', 'sql', 'ini', 'cfg', 'sh', 'java', 'c', 'cpp', 'h', 'cs', 'go', 'rs', 'php', 'rb', 'tex', 'toml'];
+const ATTACH_EXT = ['pdf', 'doc', 'docx', 'png', 'jpg', 'jpeg', 'gif'].concat(TEXT_EXT);
+const INLINE_MAX = 8000;     // hasta aquí el archivo se envía entero a la IA
+const STORE_MAX = 80000;     // texto que se guarda del archivo (para Python al recargar)
+const PYRUN = /```\s*(?:python-run|pyrun)/i;
+const TOOLS_HINT =
+  'Herramientas disponibles (no las menciones salvo que las uses):\n' +
+  '• Python: si necesitas calcular, analizar datos, procesar o buscar con exactitud dentro de un archivo adjunto, responde ÚNICAMENTE con un bloque ```python-run con el código (sin texto antes ni después). ' +
+  'Se ejecuta en el navegador del usuario (Python con pandas, numpy, etc.) y recibirás el resultado en un mensaje que empieza por [Resultado Python]. ' +
+  'Los archivos adjuntos están en el directorio actual con su mismo nombre. Usa print() para mostrar resultados.\n' +
+  '• Entregar archivos: si el usuario pide un archivo, guárdalo con Python en el directorio actual (por ejemplo open(\'informe.csv\',\'w\')) o escríbelo completo en un bloque ```archivo:nombre.ext ; el usuario verá un botón para descargarlo.\n' +
+  '• Si no hace falta ninguna herramienta, responde con normalidad.';
+
+const clip = (s, n) => { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n) + '\n… (recortado)' : s; };
+const firstLine = s => String(s || '').split('\n').map(x => x.trim()).find(x => x && !x.startsWith('#') && !/^import |^from /.test(x)) ? String(s).split('\n').map(x => x.trim()).find(x => x && !x.startsWith('#') && !/^import |^from /.test(x)).slice(0, 90) : String(s || '').trim().slice(0, 90);
+const fmtMs = ms => { const d = ms / 1000; return d < 1 ? '<1 s' : (d < 10 ? d.toFixed(1).replace('.', ',') : Math.round(d)) + ' s'; };
+const stepMs = s => s.ms != null ? s.ms : (s.t0 && s.t1 ? s.t1 - s.t0 : 0);
+
+function newLive() { return { searches: [], stage: 'thinking', notice: '', steps: [], t0: Date.now(), open: {}, text: '' }; }
+function newStep(type, title, extra) { return Object.assign({ id: 's' + (++stepSeq) + '_' + Date.now().toString(36), type, title, status: 'run', t0: Date.now() }, extra || {}); }
+function endStep(s, patch) { if (!s) return; if (s.status === 'run') s.status = 'done'; s.t1 = s.t1 || Date.now(); if (patch) Object.assign(s, patch); }
+function endRunning(L, types) { L.steps.forEach(s => { if (s.status === 'run' && (!types || types.includes(s.type))) endStep(s); }); }
+function extractPyRun(reply) { const m = /```\s*(?:python-run|pyrun)[^\n]*\n([\s\S]*?)```/i.exec(reply || ''); return m ? m[1].trim() : null; }
+
+function packSteps(steps) {
+  return steps.map(s => {
+    const o = { type: s.type, title: s.title, status: s.status === 'run' ? 'done' : s.status };
+    if (s.detail) o.detail = String(s.detail).slice(0, 300);
+    if (s.body) o.body = String(s.body).slice(0, 700);
+    const ms = stepMs(s); if (ms) o.ms = ms;
+    if (s.sources && s.sources.length) o.sources = s.sources.slice(0, 10).map(x => ({ title: String(x.title || x.domain || '').slice(0, 100), url: x.url || '', domain: x.domain || '' }));
+    if (s.code) o.code = String(s.code).slice(0, 4000);
+    if (s.out) o.out = String(s.out).slice(0, 4000);
+    if (s.err) o.err = String(s.err).slice(0, 2000);
+    if (s.files && s.files.length) o.files = s.files.map(f => ({ name: f.name, size: f.size, key: f.key }));
+    return o;
+  });
+}
+
+/* ---- panel de actividad (se abre como en Claude: qué hizo, paso a paso) ---- */
+const STEP_ICO = { think: 'brain', search: 'globe', read: 'doc', file: 'folder', python: 'code', write: 'edit' };
+function actSummary(steps, live) {
+  const cnt = t => steps.filter(s => s.type === t).length;
+  const p = [];
+  const nf = cnt('file'); if (nf) p.push((live ? 'leyendo ' : 'leyó ') + (nf === 1 ? 'un archivo' : nf + ' archivos'));
+  const ns = cnt('search'); if (ns) p.push((live ? 'buscando en la web' : 'buscó en la web') + (ns > 1 ? ' (' + ns + ' veces)' : ''));
+  const src = steps.reduce((a, s) => a + (s.type === 'search' && s.sources ? s.sources.length : 0), 0);
+  if (src && !live) p.push('leyó ' + src + (src === 1 ? ' fuente' : ' fuentes'));
+  const np = cnt('python'); if (np) p.push((live ? 'ejecutando Python' : 'ejecutó Python') + (np > 1 ? ' (' + np + ' veces)' : ''));
+  let t = live ? 'Trabajando' + (p.length ? ': ' + p.join(', ') : '') : (p.length ? p.join(', ') : 'Pensó');
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  const total = steps.reduce((a, s) => a + (stepMs(s) || 0), 0);
+  if (!live && total) t += ' · ' + fmtMs(total);
+  return t;
+}
+function hasBody(s) { return !!(s.body || (s.sources && s.sources.length) || s.code || s.out || s.err || (s.files && s.files.length)); }
+function buildStep(s, o) {
+  const run = s.status === 'run', err = s.status === 'error';
+  const body = hasBody(s);
+  const box = el(body ? 'details' : 'div', 'act-step ' + (run ? 'run' : err ? 'err' : 'done'));
+  const head = el(body ? 'summary' : 'div', 'act-head');
+  const ic = el('span', 'act-ic'); ic.innerHTML = ico(err ? 'alert' : (STEP_ICO[s.type] || 'spark'), 15); head.appendChild(ic);
+  head.appendChild(el('span', 'act-t', s.title));
+  if (s.detail) head.appendChild(el('span', 'act-d', s.detail));
+  const ms = stepMs(s); if (ms && !run) head.appendChild(el('span', 'act-ms', fmtMs(ms)));
+  box.appendChild(head);
+  if (body) {
+    const b = el('div', 'act-body');
+    if (s.sources && s.sources.length) {
+      const ul = el('div', 'act-srcs');
+      s.sources.forEach(x => { const a = el('a', 'act-src'); a.href = /^https?:\/\//i.test(x.url || '') ? x.url : '#'; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.appendChild(el('strong', null, x.title || x.domain || '')); a.appendChild(el('small', null, x.domain || '')); ul.appendChild(a); });
+      b.appendChild(ul);
+    }
+    if (s.body) b.appendChild(el('div', 'act-text', s.body));
+    if (s.code) { b.appendChild(el('div', 'act-cap', 'Código')); b.appendChild(el('pre', 'act-pre', s.code)); }
+    if (s.out) { b.appendChild(el('div', 'act-cap', 'Salida')); b.appendChild(el('pre', 'act-pre', s.out)); }
+    if (s.err) { b.appendChild(el('div', 'act-cap', 'Error')); b.appendChild(el('pre', 'act-pre err', s.err)); }
+    if (s.files && s.files.length) { const w = el('div', 'file-cards'); s.files.forEach(f => w.appendChild(mkFileCard(f))); b.appendChild(w); }
+    box.appendChild(b);
+    if (o && o.open) { box.open = !!o.open[s.id]; box.addEventListener('toggle', () => { o.open[s.id] = box.open; }); }
+  }
+  return box;
+}
+function buildActivity(steps, o) {
+  o = o || {};
+  const live = !!o.live;
+  const d = el('details', 'activity' + (live ? ' live' : ''));
+  if (live && o.open) { d.open = o.open.__all !== false; d.addEventListener('toggle', () => { o.open.__all = d.open; }); }
+  const sm = el('summary'); sm.appendChild(el('span', 'act-sum', actSummary(steps, live))); d.appendChild(sm);
+  const list = el('div', 'act-list'); steps.forEach(s => list.appendChild(buildStep(s, live ? o : null))); d.appendChild(list);
+  return d;
+}
+
+/* ---- archivos: tarjetas, descargas, adjuntos ---- */
+function mkFileCard(f) {
+  const b = el('button', 'file-card'); b.type = 'button'; b.dataset.dl = '1'; b.dataset.key = f.key || ''; b.dataset.name = f.name;
+  b.innerHTML = '<span class="fc-ic">' + ico('doc', 18) + '</span><span class="fc-info"><strong></strong><small></small></span><span class="fc-dl">' + ico('dl', 17) + '</span>';
+  b.querySelector('strong').textContent = f.name; b.querySelector('small').textContent = 'Descargar · ' + formatFileSize(f.size || 0);
+  return b;
+}
+function buildMsgFiles(files) {
+  const w = el('div', 'msg-files');
+  files.forEach(f => { const s = el('span', 'msg-file'); s.innerHTML = ico('doc', 15); s.appendChild(el('span', null, f.name)); w.appendChild(s); });
+  return w;
+}
+function saveBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+function downloadStored(key, name) {
+  let blob = key && RUNBLOBS[key];
+  if (!blob) {
+    const c = current();
+    const f = c && c.messages.flatMap(m => m.files || []).find(x => x.key === key && x.text != null);
+    if (f) blob = new Blob([f.text], { type: 'text/plain;charset=utf-8' });
+  }
+  if (!blob) { toast('Este archivo ya no está disponible (se perdió al recargar la página). Pídelo de nuevo.'); return; }
+  saveBlob(blob, name);
+}
+async function registerFiles(c, list) {
+  const res = [];
+  for (const f of (list || [])) {
+    const key = c.id + ':' + Date.now().toString(36) + ':' + f.name;
+    RUNBLOBS[key] = f.blob;
+    const o = { name: f.name, size: f.size, key };
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    if (TEXT_EXT.includes(ext) && f.size <= 150000) { try { o.text = await f.blob.text(); } catch (e) {} }
+    res.push(o);
+  }
+  return res;
+}
+function addFiles(list) {
+  let n = 0;
+  [...list].forEach(file => {
+    if (file.size > 16 * 1024 * 1024) { toast('«' + file.name + '» es demasiado grande (máx. 16 MB)'); return; }
+    if (!allowed_file(file.name)) { toast('Tipo de archivo no permitido: ' + file.name); return; }
+    if (attachedFiles.length >= 5) { toast('Máximo 5 archivos por mensaje'); return; }
+    if (attachedFiles.some(f => f.name === file.name && f.size === file.size)) return;
+    attachedFiles.push(file); n++;
+  });
+  renderAttached();
+  if (n) toast(n === 1 ? '✓ Archivo adjuntado' : '✓ ' + n + ' archivos adjuntados');
+}
+function renderAttached() {
+  const box = $('attachedFile'); box.innerHTML = '';
+  box.hidden = !attachedFiles.length;
+  attachedFiles.forEach((f, i) => {
+    const chip = el('div', 'attached-chip animate-in');
+    const ic = el('div', 'file-icon'); ic.innerHTML = ico('doc', 16); chip.appendChild(ic);
+    const info = el('div', 'file-info'); info.appendChild(el('div', 'file-name', f.name)); info.appendChild(el('div', 'file-size', formatFileSize(f.size))); chip.appendChild(info);
+    const rm = el('button', 'file-remove'); rm.type = 'button'; rm.setAttribute('aria-label', 'Quitar archivo'); rm.innerHTML = ico('plus', 15).replace('<svg ', '<svg style="transform:rotate(45deg)" ');
+    rm.addEventListener('click', () => { attachedFiles.splice(i, 1); renderAttached(); $('fileInput').value = ''; });
+    chip.appendChild(rm); box.appendChild(chip);
+  });
+}
+async function readAttachment(file) {
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  FILEBLOBS[file.name] = file;
+  let text = '';
+  if (TEXT_EXT.includes(ext)) text = await file.text();           // se lee aquí mismo, sin subirlo
+  else { const up = await uploadFile(file); text = up.text || up.texto || ''; }
+  const note = CFG.python ? '\n(El archivo completo está disponible en Python con el nombre «' + file.name + '».)' : '';
+  let inject;
+  if (!text.trim()) inject = '(No se pudo extraer texto de este archivo.)' + note;
+  else if (text.length <= INLINE_MAX) inject = 'Contenido:\n' + text;
+  else {
+    let resumen = '';
+    try { const an = await analyzeDocument(text); resumen = an.result || an.resumen_general || ''; } catch (e) {}
+    inject = (resumen ? 'Resumen del documento:\n' + resumen : 'Contenido (inicio):\n' + text.slice(0, INLINE_MAX)) + note;
+  }
+  return { name: file.name, size: file.size, chars: text.length, text: text.slice(0, STORE_MAX), inject: inject.slice(0, 14000), preview: text.slice(0, 500) };
+}
+async function gatherPyFiles(c) {
+  const out = [], seen = new Set();
+  for (const m of c.messages) for (const f of (m.files || [])) {
+    const name = String(f.name).replace(/[\\/]/g, '_');
+    if (seen.has(name)) continue; seen.add(name);
+    const blob = FILEBLOBS[f.name] || (f.key && RUNBLOBS[f.key]);
+    if (blob) out.push({ name, data: await blob.arrayBuffer() });
+    else if (f.text != null) out.push({ name, data: new TextEncoder().encode(f.text).buffer });
+  }
+  return out;
+}
+function pyResultMsg(rr, regs) {
+  let t = '[Resultado Python]\n';
+  if (rr.out) t += 'Salida:\n' + clip(rr.out, 6000) + '\n';
+  if (rr.err) t += 'Error:\n' + clip(rr.err, 3000) + '\n';
+  if (!rr.out && !rr.err) t += '(sin salida)\n';
+  if (regs.length) t += 'Archivos creados (el usuario puede descargarlos): ' + regs.map(f => f.name).join(', ') + '\n';
+  t += 'Continúa: si ya tienes lo necesario, responde al usuario con normalidad (sin otro bloque python-run); si hubo un error, corrige el código.';
+  return t;
+}
+
+/* ---- ejecutar un bloque de Python a mano ---- */
+function paintRun(block, d) {
+  let p = block.querySelector(':scope > .md-run');
+  if (!p) { p = el('div', 'md-run'); block.appendChild(p); }
+  p.innerHTML = '';
+  const h = el('div', 'md-run-h');
+  if (d.state === 'run') { const sp = el('span', 'md-spin'); h.appendChild(sp); }
+  h.appendChild(el('span', null, d.state === 'run' ? (d.status || 'Ejecutando…') : (d.err && !d.out ? 'Error de Python' : 'Salida de Python')));
+  p.appendChild(h);
+  if (d.out) p.appendChild(el('pre', 'md-run-out', d.out));
+  if (d.err) p.appendChild(el('pre', 'md-run-out err', d.err));
+  if (d.state === 'done' && !d.out && !d.err) p.appendChild(el('pre', 'md-run-out', '(sin salida)'));
+  if (d.files && d.files.length) { const w = el('div', 'file-cards'); d.files.forEach(f => w.appendChild(mkFileCard(f))); p.appendChild(w); }
+}
+function decorateRuns(mdEl, m) {
+  if (!m || !m.runs) return;
+  mdEl.querySelectorAll('.md-code').forEach((b, i) => { if (m.runs[i]) paintRun(b, Object.assign({ state: 'done' }, m.runs[i])); });
+}
+async function runCodeBlock(btn) {
+  const block = btn.closest('.md-code'), row = btn.closest('.ai-row'), c = current();
+  if (!block || !c || block.dataset.running) return;
+  const code = block.querySelector('code').textContent;
+  const mi = row ? +row.dataset.idx : -1, m = c.messages[mi];
+  const bi = [...(row || document).querySelectorAll('.md-code')].indexOf(block);
+  block.dataset.running = '1'; btn.disabled = true;
+  paintRun(block, { state: 'run', status: 'Preparando Python…' });
+  let rr;
+  try {
+    const pf = await gatherPyFiles(c);
+    rr = await PY.run(code, pf, null, t => paintRun(block, { state: 'run', status: t }));
+  } catch (e) { rr = { out: '', err: e.message || String(e), files: [] }; }
+  const regs = await registerFiles(c, rr.files);
+  const data = { out: clip(rr.out, 6000), err: clip(rr.err, 3000), files: regs.map(f => ({ name: f.name, size: f.size, key: f.key })) };
+  paintRun(block, Object.assign({ state: 'done' }, data));
+  if (m) { m.runs = m.runs || {}; m.runs[bi] = data; save(); }
+  delete block.dataset.running; btn.disabled = false;
+}
+
+/* ---- motor de Python (Pyodide) en un Worker: se puede detener y no bloquea la página ---- */
+const PY = (() => {
+  let worker = null, seq = 0, loaded = false;
+  const waiters = {};
+  const WSRC = String.raw`
+let py = null;
+self.onmessage = async (e) => {
+  const d = e.data;
+  const post = (o) => self.postMessage(Object.assign({ id: d.id }, o));
+  let out = '', err = '';
+  try {
+    if (!py) {
+      post({ type: 'status', text: 'Descargando Python (solo la primera vez, ~10 MB)…' });
+      importScripts(d.url);
+      py = await loadPyodide({ indexURL: d.base });
+      post({ type: 'status', text: 'Python listo' });
+    }
+    py.setStdout({ batched: (s) => { out += s + '\n'; } });
+    py.setStderr({ batched: (s) => { err += s + '\n'; } });
+    const cwd = '/home/pyodide';
+    for (const f of d.files) { try { py.FS.writeFile(cwd + '/' + f.name, new Uint8Array(f.data)); } catch (x) {} }
+    const key = (n) => { try { const s = py.FS.stat(cwd + '/' + n); return py.FS.isFile(s.mode) ? String(s.mtime && s.mtime.getTime ? s.mtime.getTime() : s.mtime) + ':' + s.size : null; } catch (x) { return null; } };
+    const snap = {};
+    for (const n of py.FS.readdir(cwd)) { if (n !== '.' && n !== '..') { const k = key(n); if (k) snap[n] = k; } }
+    post({ type: 'status', text: 'Cargando librerías…' });
+    try { await py.loadPackagesFromImports(d.code); } catch (x) { err += 'No se pudieron cargar librerías: ' + (x && x.message ? x.message : x) + '\n'; }
+    post({ type: 'status', text: 'Ejecutando Python…' });
+    let res;
+    try { res = await py.runPythonAsync(d.code); } catch (x) { err += String(x && x.message ? x.message : x); }
+    if (res !== undefined && res !== null) {
+      try { const t = String(res); if (t && t !== 'undefined') out += t + '\n'; } catch (x) {}
+      if (res && res.destroy) { try { res.destroy(); } catch (x) {} }
+    }
+    const files = [];
+    for (const n of py.FS.readdir(cwd)) {
+      if (n === '.' || n === '..') continue;
+      const k = key(n);
+      if (!k || snap[n] === k) continue;
+      try { const buf = py.FS.readFile(cwd + '/' + n); if (buf.length <= 8 * 1024 * 1024) files.push({ name: n, data: buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) }); } catch (x) {}
+    }
+    self.postMessage({ id: d.id, type: 'done', out: out, err: err, files: files }, files.map((f) => f.data));
+  } catch (x) {
+    self.postMessage({ id: d.id, type: 'done', out: out, err: String(x && x.message ? x.message : x), files: [] });
+  }
+};`;
+  function kill() { if (worker) { worker.terminate(); worker = null; loaded = false; } }
+  function spawn() {
+    worker = new Worker(URL.createObjectURL(new Blob([WSRC], { type: 'text/javascript' })));
+    worker.onmessage = ev => { const d = ev.data, w = waiters[d.id]; if (w) w(d); };
+    worker.onerror = ev => {
+      Object.keys(waiters).forEach(k => { const w = waiters[k]; w({ type: 'done', out: '', err: 'Error del motor de Python: ' + (ev.message || 'no se pudo cargar'), files: [] }); });
+      kill();
+    };
+  }
+  function run(code, files, signal, onStatus) {
+    return new Promise((resolve, reject) => {
+      if (signal && signal.aborted) return reject(new DOMException('Abort', 'AbortError'));
+      try { if (!worker) spawn(); } catch (e) { return reject(new Error('Este navegador no puede ejecutar Python aquí.')); }
+      const id = ++seq; let timer = 0;
+      const done = fin => { clearTimeout(timer); delete waiters[id]; if (signal) signal.removeEventListener('abort', onAbort); fin(); };
+      const onAbort = () => done(() => { kill(); reject(new DOMException('Abort', 'AbortError')); });
+      if (signal) signal.addEventListener('abort', onAbort);
+      timer = setTimeout(() => done(() => { kill(); resolve({ out: '', err: 'Tiempo agotado: el código tardó demasiado y se detuvo.', files: [] }); }), loaded ? 60000 : 180000);
+      waiters[id] = d => {
+        if (d.type === 'status') { if (/listo/i.test(d.text)) loaded = true; if (onStatus) onStatus(d.text); return; }
+        done(() => { loaded = true; resolve({ out: d.out || '', err: d.err || '', files: (d.files || []).map(f => ({ name: f.name, size: f.data.byteLength, blob: new Blob([f.data]) })) }); });
+      };
+      worker.postMessage({ id, code, files, url: CFG.pyodide, base: CFG.pyodide.replace(/pyodide\.js$/, '') });
+    });
+  }
+  return { run, kill };
+})();
 
 /* =========================================================
    INICIO
