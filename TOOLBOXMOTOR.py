@@ -19,6 +19,7 @@ from flask import (
     jsonify,
     redirect,
     request,
+    send_file,
     send_from_directory,
     stream_with_context,
 )
@@ -33,7 +34,12 @@ app.config['UPLOAD_FOLDER'] = os.path.join(os.path.dirname(__file__), 'uploads')
 # Crear carpeta de uploads si no existe
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
-ALLOWED_EXTENSIONS = {'txt', 'pdf', 'doc', 'docx', 'png', 'jpg', 'jpeg', 'gif', 'md'}
+# Tipos de archivo que se pueden adjuntar al chat
+EXT_TEXTO = {'txt', 'md', 'csv', 'tsv', 'json', 'xml', 'yaml', 'yml', 'log', 'html', 'htm', 'css', 'js', 'ts',
+             'py', 'sql', 'ini', 'cfg', 'sh', 'java', 'c', 'cpp', 'h', 'cs', 'go', 'rs', 'php', 'rb', 'tex', 'toml'}
+EXT_IMAGEN = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+ALLOWED_EXTENSIONS = EXT_TEXTO | EXT_IMAGEN | {'pdf', 'doc', 'docx', 'xlsx', 'pptx'}
+LIMITE_TEXTO = 60000  # caracteres que se devuelven al navegador por archivo
 
 # Community tools imports
 from community.storage import CommunityStorage
@@ -1824,10 +1830,10 @@ def preparar_mensajes(messages, ultimo_texto=""):
             continue
         limpios.append({
             "role": "assistant" if rol in ROLES_ASISTENTE else "user",
-            "content": contenido[:12000],
+            "content": contenido[:40000],
         })
     if not limpios:
-        limpios.append({"role": "user", "content": (str(ultimo_texto).strip() or "Hola")[:12000]})
+        limpios.append({"role": "user", "content": (str(ultimo_texto).strip() or "Hola")[:40000]})
     return limpios
 
 
@@ -1868,7 +1874,7 @@ def formatear_resultados_para_modelo(consulta, nuevos):
     return "\n".join(partes)
 
 
-def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None):
+def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False):
     """
     Generador. Va emitiendo eventos y termina con uno de tipo 'done':
       start · search · results · search_error · limit · writing · done
@@ -1883,8 +1889,11 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None):
         web_disponible = False
         print("⚠️ Búsqueda web desactivada: falta la variable TAVILY_API_KEY en Render.")
 
+    archivos_ok = ARCHIVOS_ACTIVOS
+    archivos = []         # archivos que crea la IA en esta respuesta
+
     conversacion = [
-        {"role": "system", "content": construir_system_prompt(web_disponible, idioma)}
+        {"role": "system", "content": construir_system_prompt(web_disponible, idioma, archivos_ok, python)}
     ] + mensajes
 
     fuentes = []          # todas las fuentes de esta respuesta (id global)
@@ -1894,18 +1903,26 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None):
 
     yield {"type": "start"}
 
-    for ronda in range(BUSQUEDA_MAX_RONDAS + 1):
-        usar_herramienta = web_disponible and ronda < BUSQUEDA_MAX_RONDAS
+    rondas_max = BUSQUEDA_MAX_RONDAS + 2  # +2: dar margen a crear archivos después de buscar
+    for ronda in range(rondas_max + 1):
+        herramientas = []
+        if web_disponible and ronda < BUSQUEDA_MAX_RONDAS:
+            herramientas.append(HERRAMIENTA_WEB)
+        if archivos_ok and ronda < rondas_max:
+            herramientas.append(HERRAMIENTA_ARCHIVO)
+        usar_herramienta = bool(herramientas)
 
         try:
-            msg = yield from ronda_modelo(conversacion, [HERRAMIENTA_WEB] if usar_herramienta else None)
+            msg = yield from ronda_modelo(conversacion, herramientas or None)
         except ErrorNVIDIA as e:
             # Si falla justo al usar herramientas (p. ej. llamada mal formada),
-            # reintentamos una vez sin búsqueda en lugar de dar error.
+            # reintentamos una vez sin herramientas en lugar de dar error.
             if usar_herramienta and e.status == 400:
+                if web_disponible:
+                    web_error = web_error or "No se pudo usar la búsqueda en la web en esta respuesta."
                 web_disponible = False
-                web_error = web_error or "No se pudo usar la búsqueda en la web en esta respuesta."
-                conversacion[0]["content"] = construir_system_prompt(False, idioma)
+                archivos_ok = False
+                conversacion[0]["content"] = construir_system_prompt(False, idioma, False, python)
                 msg = yield from ronda_modelo(conversacion, None)
             else:
                 raise
@@ -1926,6 +1943,7 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None):
                 "searches": busquedas,
                 "searched": bool(busquedas),
                 "web_error": web_error,
+                "files": archivos,
             }
             return
 
@@ -1939,6 +1957,41 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None):
         for llamada in llamadas:
             funcion = llamada.get("function") or {}
             id_llamada = llamada.get("id") or ""
+
+            if funcion.get("name") == "crear_archivo":
+                try:
+                    args_f = json.loads(funcion.get("arguments") or "{}")
+                except ValueError:
+                    args_f = {}
+                if not isinstance(args_f, dict):
+                    args_f = {}
+                nombre_f = str(args_f.get("nombre") or args_f.get("name") or "archivo.txt")[:120]
+                yield {"type": "creating", "name": nombre_f}
+                try:
+                    info = guardar_archivo_salida(nombre_f, args_f.get("contenido") or args_f.get("content"))
+                except ValueError as e:
+                    conversacion.append({
+                        "role": "tool", "tool_call_id": id_llamada,
+                        "content": f"No se pudo crear el archivo: {e} Díselo al usuario o prueba con otro formato.",
+                    })
+                    yield {"type": "file_error", "name": nombre_f, "error": str(e)}
+                    continue
+                except Exception:
+                    print(traceback.format_exc())
+                    conversacion.append({
+                        "role": "tool", "tool_call_id": id_llamada,
+                        "content": "No se pudo crear el archivo por un error interno. Díselo al usuario.",
+                    })
+                    yield {"type": "file_error", "name": nombre_f, "error": "Error interno al crear el archivo."}
+                    continue
+                archivos.append(info)
+                yield dict(info, type="file")
+                conversacion.append({
+                    "role": "tool", "tool_call_id": id_llamada,
+                    "content": (f"Archivo «{info['name']}» creado y entregado al usuario con un botón de descarga. "
+                                "No pegues su contenido otra vez: confirma en una o dos frases y explica qué contiene."),
+                })
+                continue
 
             if funcion.get("name") != "buscar_en_web":
                 conversacion.append({
@@ -2028,7 +2081,7 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None):
             })
 
 
-def construir_system_prompt(web_disponible, idioma=None):
+def construir_system_prompt(web_disponible, idioma=None, archivos=False, python=False):
     base = (
         "Eres TOOLBOX AI, un asistente útil, honesto y conciso. "
         "Respondes en el idioma del usuario (o español por defecto). "
@@ -2047,6 +2100,10 @@ def construir_system_prompt(web_disponible, idioma=None):
             "Cita cada dato con su número entre corchetes [1], [2]... "
             "No busques para conocimiento general o preguntas triviales."
         )
+    if archivos:
+        base += FRAGMENTO_ARCHIVOS
+    if python:
+        base += FRAGMENTO_PYTHON
     base += linea_idioma(idioma)
     return base
 
@@ -2087,7 +2144,7 @@ def ai_stream():
 
     def generar():
         try:
-            for evento in chat_eventos(mensajes, usar_web, ip, idioma):
+            for evento in chat_eventos(mensajes, usar_web, ip, idioma, bool(data.get("python"))):
                 yield sse(evento)
         except Exception as error:
             print(traceback.format_exc())
@@ -2220,36 +2277,425 @@ def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
-def extraer_texto_archivo(filepath):
-    """Extrae texto de diferentes tipos de archivos"""
-    extension = filepath.rsplit('.', 1)[1].lower()
+# ============================================================
+# LEER ARCHIVOS QUE SUBE EL USUARIO
+# Cada lector devuelve (texto, aviso). Si no hay texto, «aviso» explica por qué.
+# ============================================================
+
+def _leer_texto_plano(ruta):
+    with open(ruta, 'rb') as f:
+        datos = f.read(8 * 1024 * 1024)
+    if datos[:2] in (b'\xff\xfe', b'\xfe\xff'):
+        return datos.decode('utf-16', 'replace'), ''
+    for codificacion in ('utf-8-sig', 'cp1252'):
+        try:
+            return datos.decode(codificacion), ''
+        except UnicodeDecodeError:
+            continue
+    return datos.decode('latin-1', 'replace'), ''
+
+
+def _leer_pdf(ruta):
+    texto = ''
+    try:
+        import fitz  # PyMuPDF (opcional)
+        doc = fitz.open(ruta)
+        partes = []
+        for i, pagina in enumerate(doc):
+            if i >= 300:
+                break
+            t = pagina.get_text()
+            if t.strip():
+                partes.append(f"--- Página {i + 1} ---\n{t}")
+        doc.close()
+        texto = "\n\n".join(partes)
+    except ImportError:
+        pass
+    except Exception:
+        texto = ''
+    if not texto.strip():
+        try:
+            from pypdf import PdfReader
+            lector = PdfReader(ruta)
+            if lector.is_encrypted:
+                try:
+                    lector.decrypt('')
+                except Exception:
+                    return '', 'El PDF está protegido con contraseña.'
+            partes = []
+            for i, pagina in enumerate(lector.pages):
+                if i >= 300:
+                    break
+                try:
+                    t = pagina.extract_text() or ''
+                except Exception:
+                    t = ''
+                if t.strip():
+                    partes.append(f"--- Página {i + 1} ---\n{t}")
+            texto = "\n\n".join(partes)
+        except ImportError:
+            return '', 'El servidor no puede leer PDF todavía (falta instalar «pypdf» en requirements.txt).'
+        except Exception:
+            return '', 'No se pudo leer el PDF (puede estar dañado).'
+    if not texto.strip():
+        return '', 'El PDF no tiene texto seleccionable (parece un escaneo o solo imágenes).'
+    return texto, ''
+
+
+def _leer_docx(ruta):
+    try:
+        import docx
+    except ImportError:
+        return '', 'El servidor no puede leer Word todavía (falta instalar «python-docx»).'
+    try:
+        d = docx.Document(ruta)
+    except Exception:
+        return '', 'No se pudo abrir el documento de Word (puede estar dañado).'
+    partes = []
+
+    def fila_texto(fila):
+        return " | ".join((c.text or '').strip().replace("\n", " ") for c in fila.cells)
 
     try:
-        if extension in ('txt', 'md'):
-            with open(filepath, 'r', encoding='utf-8', errors='replace') as f:
-                return f.read()
-        elif extension == 'pdf':
-            try:
-                import fitz  # PyMuPDF
-                doc = fitz.open(filepath)
-                texto = ""
-                for page in doc:
-                    texto += page.get_text()
-                doc.close()
-                return texto
-            except Exception:
-                return ""
-        elif extension in ('doc', 'docx'):
-            try:
-                import docx
-                doc = docx.Document(filepath)
-                return "\n".join([p.text for p in doc.paragraphs])
-            except Exception:
-                return ""
-        else:
-            return ""
+        for bloque in d.iter_inner_content():          # python-docx ≥ 1.0: párrafos y tablas en orden
+            if hasattr(bloque, 'rows'):
+                for fila in bloque.rows:
+                    partes.append(fila_texto(fila))
+            else:
+                if bloque.text.strip():
+                    partes.append(bloque.text)
+    except AttributeError:
+        partes = [p.text for p in d.paragraphs if p.text.strip()]
+        for tabla in d.tables:
+            for fila in tabla.rows:
+                partes.append(fila_texto(fila))
+    return "\n".join(partes), ''
+
+
+def _leer_xlsx(ruta):
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        return '', 'El servidor no puede leer Excel todavía (falta instalar «openpyxl»).'
+    try:
+        libro = load_workbook(ruta, read_only=True, data_only=True)
     except Exception:
-        return ""
+        return '', 'No se pudo abrir el Excel (puede estar dañado o protegido).'
+    partes = []
+    total = 0
+    for hoja in libro.worksheets[:10]:
+        partes.append(f"## Hoja: {hoja.title}")
+        n = 0
+        for fila in hoja.iter_rows(values_only=True):
+            celdas = ["" if v is None else str(v).replace("\n", " ") for v in fila]
+            while celdas and not celdas[-1]:
+                celdas.pop()
+            if not celdas:
+                continue
+            linea = " | ".join(celdas)
+            partes.append(linea)
+            n += 1
+            total += len(linea)
+            if n >= 2000 or total > LIMITE_TEXTO * 2:
+                partes.append("… (hoja recortada)")
+                break
+        if total > LIMITE_TEXTO * 2:
+            break
+    try:
+        libro.close()
+    except Exception:
+        pass
+    return "\n".join(partes), ''
+
+
+def _leer_pptx(ruta):
+    try:
+        from pptx import Presentation
+    except ImportError:
+        return '', 'El servidor no puede leer PowerPoint todavía (falta instalar «python-pptx»).'
+    try:
+        pres = Presentation(ruta)
+    except Exception:
+        return '', 'No se pudo abrir la presentación (puede estar dañada).'
+    partes = []
+    for n, diapo in enumerate(pres.slides, 1):
+        partes.append(f"--- Diapositiva {n} ---")
+        for forma in diapo.shapes:
+            try:
+                if forma.has_text_frame and forma.text_frame.text.strip():
+                    partes.append(forma.text_frame.text)
+                elif getattr(forma, 'has_table', False) and forma.has_table:
+                    for fila in forma.table.rows:
+                        partes.append(" | ".join((c.text or '').strip() for c in fila.cells))
+            except Exception:
+                continue
+        try:
+            if diapo.has_notes_slide and diapo.notes_slide.notes_text_frame.text.strip():
+                partes.append("Notas: " + diapo.notes_slide.notes_text_frame.text)
+        except Exception:
+            pass
+    return "\n".join(partes), ''
+
+
+def extraer_texto_archivo(filepath):
+    """Devuelve (texto, aviso) según el tipo de archivo."""
+    extension = filepath.rsplit('.', 1)[1].lower()
+    try:
+        if extension in EXT_TEXTO:
+            return _leer_texto_plano(filepath)
+        if extension == 'pdf':
+            return _leer_pdf(filepath)
+        if extension == 'docx':
+            return _leer_docx(filepath)
+        if extension == 'doc':
+            return '', 'Los .doc antiguos no se pueden leer. Guárdalo como .docx o PDF y vuelve a subirlo.'
+        if extension == 'xlsx':
+            return _leer_xlsx(filepath)
+        if extension == 'pptx':
+            return _leer_pptx(filepath)
+        if extension in EXT_IMAGEN:
+            return '', 'Es una imagen: TOOLBOX AI todavía no puede ver imágenes, solo leer texto.'
+    except Exception:
+        print(traceback.format_exc())
+        return '', 'No se pudo leer el archivo.'
+    return '', 'Tipo de archivo no soportado.'
+
+
+# ============================================================
+# CREAR ARCHIVOS PARA EL USUARIO (herramienta «crear_archivo» de la IA)
+# ============================================================
+
+ARCHIVOS_ACTIVOS = os.environ.get("ARCHIVOS_IA", "1") != "0"
+CARPETA_SALIDA = os.path.join(app.config['UPLOAD_FOLDER'], 'salida')
+os.makedirs(CARPETA_SALIDA, exist_ok=True)
+EXT_SALIDA = EXT_TEXTO | {'docx', 'xlsx', 'pdf'}
+MAX_SALIDA = 2_000_000          # caracteres
+HORAS_SALIDA = 24               # los archivos creados se borran pasado este tiempo
+
+HERRAMIENTA_ARCHIVO = {
+    "type": "function",
+    "function": {
+        "name": "crear_archivo",
+        "description": (
+            "Crea un archivo descargable para el usuario. Úsala SOLO cuando el usuario pida un archivo, "
+            "documento, informe, tabla, código, CSV, JSON, etc. Pasa el contenido COMPLETO."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "nombre": {"type": "string", "description": "Nombre con extensión, p. ej. informe.docx, datos.csv, script.py"},
+                "contenido": {"type": "string", "description": "Contenido completo. Para docx/pdf usa Markdown sencillo; para xlsx/csv, filas CSV."},
+            },
+            "required": ["nombre", "contenido"],
+        },
+    },
+}
+
+FRAGMENTO_ARCHIVOS = (
+    "\n\nARCHIVOS: el usuario puede adjuntar archivos; aparecen en su mensaje como «[Archivo adjunto: nombre]» "
+    "seguido de su contenido (o un resumen/inicio si es muy largo). Trabaja con ese contenido y, si solo ves un "
+    "resumen y necesitas más detalle, dilo. "
+    "Si el usuario te pide que le des, generes o prepares un archivo (documento, informe, tabla, código, CSV…), "
+    "usa la herramienta 'crear_archivo' con el contenido COMPLETO (formatos: txt, md, csv, json, html, py, js, "
+    "docx, xlsx, pdf…; docx y pdf aceptan Markdown sencillo; xlsx y csv, filas separadas por comas). "
+    "Después de crearlo no repitas el contenido: confirma en una o dos frases. No uses la herramienta si no piden un archivo."
+)
+
+FRAGMENTO_PYTHON = (
+    "\n\nPYTHON: si necesitas calcular, analizar datos o buscar con exactitud dentro de un archivo adjunto, "
+    "responde ÚNICAMENTE con un bloque ```python-run con el código (sin texto antes ni después). Se ejecuta en el "
+    "navegador del usuario (con pandas, numpy, etc.) y recibirás el resultado en un mensaje que empieza por "
+    "[Resultado Python]. Los archivos adjuntos están en el directorio actual con su mismo nombre; usa print() "
+    "para mostrar resultados. Si ya tienes lo necesario, responde con normalidad."
+)
+
+
+def _limpiar_salida_antigua():
+    limite = time.time() - HORAS_SALIDA * 3600
+    try:
+        for nombre in os.listdir(CARPETA_SALIDA):
+            ruta = os.path.join(CARPETA_SALIDA, nombre)
+            try:
+                if os.path.getmtime(ruta) < limite:
+                    os.remove(ruta)
+            except OSError:
+                pass
+    except OSError:
+        pass
+
+
+def _sin_md(t):
+    return re.sub(r'(\*\*|__|~~|==|`)', '', t or '')
+
+
+def _runs_md(parrafo, texto):
+    """Escribe en un párrafo de Word respetando **negrita**."""
+    for i, trozo in enumerate(re.split(r'\*\*(.+?)\*\*', texto)):
+        if not trozo:
+            continue
+        run = parrafo.add_run(re.sub(r'(__|~~|==|`)', '', trozo))
+        if i % 2 == 1:
+            run.bold = True
+
+
+def _crear_docx(contenido, ruta):
+    try:
+        import docx
+    except ImportError:
+        raise ValueError("Crear .docx no está disponible en el servidor (falta «python-docx»). Usa .md o .txt.")
+    d = docx.Document()
+    lineas = contenido.replace('\r\n', '\n').split('\n')
+    i = 0
+    while i < len(lineas):
+        s = lineas[i].strip()
+        if not s:
+            i += 1
+            continue
+        m = re.match(r'^(#{1,4})\s+(.*)', s)
+        if m:
+            d.add_heading(_sin_md(m.group(2)), level=len(m.group(1)))
+            i += 1
+            continue
+        if s.startswith('|') and i + 1 < len(lineas) and re.match(r'^\s*\|?[\s:|-]+\|?\s*$', lineas[i + 1]):
+            tabla = []
+            while i < len(lineas) and lineas[i].strip().startswith('|'):
+                fila = [c.strip() for c in lineas[i].strip().strip('|').split('|')]
+                if not all(re.fullmatch(r':?-{2,}:?', c) for c in fila if c):
+                    tabla.append(fila)
+                i += 1
+            if tabla:
+                cols = max(len(f) for f in tabla)
+                t = d.add_table(rows=len(tabla), cols=cols)
+                t.style = 'Table Grid'
+                for r, fila in enumerate(tabla):
+                    for c in range(cols):
+                        celda = t.cell(r, c)
+                        celda.text = ''
+                        _runs_md(celda.paragraphs[0], fila[c] if c < len(fila) else '')
+                        if r == 0:
+                            for run in celda.paragraphs[0].runs:
+                                run.bold = True
+            continue
+        if re.match(r'^[-*•]\s+', s):
+            _runs_md(d.add_paragraph(style='List Bullet'), re.sub(r'^[-*•]\s+', '', s))
+        elif re.match(r'^\d+[.)]\s+', s):
+            _runs_md(d.add_paragraph(style='List Number'), re.sub(r'^\d+[.)]\s+', '', s))
+        else:
+            _runs_md(d.add_paragraph(), s)
+        i += 1
+    d.save(ruta)
+
+
+def _crear_xlsx(contenido, ruta):
+    try:
+        from openpyxl import Workbook
+        from openpyxl.styles import Font
+        from openpyxl.utils import get_column_letter
+    except ImportError:
+        raise ValueError("Crear .xlsx no está disponible en el servidor (falta «openpyxl»). Usa .csv.")
+    import csv
+    texto = contenido.replace('\r\n', '\n').strip()
+    lineas = [l for l in texto.split('\n') if l.strip()]
+    if lineas and lineas[0].strip().startswith('|'):                  # tabla Markdown
+        filas = []
+        for l in lineas:
+            celdas = [c.strip() for c in l.strip().strip('|').split('|')]
+            if all(re.fullmatch(r':?-{2,}:?', c) for c in celdas if c):
+                continue
+            filas.append(celdas)
+    else:
+        sep = ';' if texto.count(';') > texto.count(',') else ('\t' if texto.count('\t') > texto.count(',') else ',')
+        filas = list(csv.reader(io.StringIO(texto), delimiter=sep))
+
+    def valor(c):
+        c = c.strip()
+        if re.fullmatch(r'-?\d+', c) and len(c) < 16:
+            return int(c)
+        if re.fullmatch(r'-?\d+[.,]\d+', c):
+            return float(c.replace(',', '.'))
+        return c
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Datos"
+    for fila in filas:
+        ws.append([valor(c) for c in fila])
+    if filas:
+        for celda in ws[1]:
+            celda.font = Font(bold=True)
+        for col in range(1, max(len(f) for f in filas) + 1):
+            ancho = max((len(str(f[col - 1])) for f in filas if len(f) >= col), default=8)
+            ws.column_dimensions[get_column_letter(col)].width = min(max(ancho + 2, 8), 60)
+        ws.freeze_panes = "A2"
+    wb.save(ruta)
+
+
+def _crear_pdf(contenido, ruta):
+    try:
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import getSampleStyleSheet
+        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+    except ImportError:
+        raise ValueError("Crear PDF no está disponible en el servidor (falta «reportlab»). Usa .docx o .md.")
+    estilos = getSampleStyleSheet()
+
+    def esc(t):
+        t = t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+        t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
+        return re.sub(r'(__|~~|==|`)', '', t)
+
+    historia = []
+    for linea in contenido.replace('\r\n', '\n').split('\n'):
+        s = linea.strip()
+        if not s:
+            historia.append(Spacer(1, 6))
+            continue
+        m = re.match(r'^(#{1,3})\s+(.*)', s)
+        if m:
+            historia.append(Paragraph(esc(m.group(2)), estilos['Heading' + str(len(m.group(1)))]))
+        elif re.match(r'^[-*•]\s+', s):
+            historia.append(Paragraph('• ' + esc(re.sub(r'^[-*•]\s+', '', s)), estilos['BodyText']))
+        else:
+            historia.append(Paragraph(esc(s), estilos['BodyText']))
+    SimpleDocTemplate(ruta, pagesize=A4, title="TOOLBOX AI").build(historia)
+
+
+def guardar_archivo_salida(nombre, contenido):
+    """Crea el archivo y devuelve {id, name, size, url}. Lanza ValueError con un motivo claro si no se puede."""
+    contenido = str(contenido or '')
+    if not contenido.strip():
+        raise ValueError("El contenido está vacío.")
+    if len(contenido) > MAX_SALIDA:
+        raise ValueError("El archivo es demasiado grande.")
+    nombre = secure_filename(str(nombre or '').strip()) or 'archivo.txt'
+    if '.' not in nombre:
+        nombre += '.txt'
+    ext = nombre.rsplit('.', 1)[1].lower()
+    if ext not in EXT_SALIDA:
+        raise ValueError(f"El formato .{ext} no está disponible. Formatos: {', '.join(sorted(EXT_SALIDA))}.")
+    _limpiar_salida_antigua()
+    fid = uuid.uuid4().hex
+    ruta = os.path.join(CARPETA_SALIDA, f"{fid}__{nombre}")
+    try:
+        if ext == 'docx':
+            _crear_docx(contenido, ruta)
+        elif ext == 'xlsx':
+            _crear_xlsx(contenido, ruta)
+        elif ext == 'pdf':
+            _crear_pdf(contenido, ruta)
+        else:
+            # CSV con BOM para que Excel respete las tildes
+            with open(ruta, 'w', encoding='utf-8-sig' if ext in ('csv', 'tsv') else 'utf-8', newline='') as f:
+                f.write(contenido)
+    except ValueError:
+        raise
+    except Exception:
+        try:
+            os.remove(ruta)
+        except OSError:
+            pass
+        raise
+    return {"id": fid, "name": nombre, "size": os.path.getsize(ruta), "url": "/api/files/" + fid}
 
 
 # Prompts del sistema para herramientas de texto
@@ -2326,40 +2772,59 @@ PROMPT_PLANIFICADOR = (
 
 @app.route('/api/upload', methods=['POST'])
 def upload_file():
-    if 'file' not in request.files:
-        return jsonify({"ok": False, "error": "No se envió archivo"}), 400
+    """Recibe un archivo del chat, extrae su texto y lo devuelve al navegador."""
+    archivo = request.files.get('file')
+    if archivo is None:
+        return jsonify({"ok": False, "error": "No se envió ningún archivo."}), 400
 
-    file = request.files['file']
-    if file.filename == '':
-        return jsonify({"ok": False, "error": "Nombre de archivo vacío"}), 400
+    nombre_original = (archivo.filename or '').strip()
+    if not nombre_original:
+        return jsonify({"ok": False, "error": "El archivo no tiene nombre."}), 400
+    if not allowed_file(nombre_original):
+        return jsonify({"ok": False, "error": "Tipo de archivo no permitido."}), 400
 
-    if not allowed_file(file.filename):
-        return jsonify({"ok": False, "error": "Tipo de archivo no permitido"}), 400
+    # Nombre único en disco (dos subidas a la vez no se pisan; «日本.txt» no se queda sin extensión)
+    extension = nombre_original.rsplit('.', 1)[1].lower()
+    nombre = secure_filename(nombre_original) or f"archivo.{extension}"
+    ruta = os.path.join(app.config['UPLOAD_FOLDER'], f"{uuid.uuid4().hex}.{extension}")
 
-    # Nombre único en disco: dos subidas a la vez con el mismo nombre se pisaban, y un nombre como
-    # «日本.txt» se quedaba en «txt» (sin extensión) y la subida fallaba con un error 500.
-    extension = file.filename.rsplit('.', 1)[1].lower()
-    filename = secure_filename(file.filename) or f"archivo.{extension}"
-    filepath = os.path.join(app.config['UPLOAD_FOLDER'], f"{uuid.uuid4().hex}.{extension}")
-    file.save(filepath)
-
-    texto = extraer_texto_archivo(filepath)
-
-    # Limpiar archivo tras extraer texto
     try:
-        os.remove(filepath)
+        archivo.save(ruta)
+        texto, aviso = extraer_texto_archivo(ruta)
     except Exception:
-        pass
+        print(traceback.format_exc())
+        return jsonify({"ok": False, "error": "No se pudo procesar el archivo."}), 500
+    finally:
+        try:
+            os.remove(ruta)
+        except OSError:
+            pass
 
-    if not texto.strip():
-        return jsonify({"ok": False, "error": "No se pudo extraer texto del archivo"}), 400
-
+    texto = (texto or '').replace('\x00', '')
     return jsonify({
         "ok": True,
-        "filename": filename,
-        "text": texto[:50000],  # límite 50k chars
-        "length": len(texto)
+        "filename": nombre,
+        "kind": "imagen" if extension in EXT_IMAGEN else extension,
+        "text": texto[:LIMITE_TEXTO],
+        "length": len(texto),
+        "truncated": len(texto) > LIMITE_TEXTO,
+        "warning": "" if texto.strip() else (aviso or "No se encontró texto en el archivo."),
     })
+
+
+@app.route('/api/files/<fid>')
+def descargar_archivo_salida(fid):
+    """Descarga un archivo creado por la IA (el id es aleatorio y no se puede adivinar)."""
+    if not re.fullmatch(r'[0-9a-f]{32}', fid or ''):
+        abort(404)
+    try:
+        for nombre in os.listdir(CARPETA_SALIDA):
+            if nombre.startswith(fid + '__'):
+                return send_file(os.path.join(CARPETA_SALIDA, nombre), as_attachment=True,
+                                 download_name=nombre[len(fid) + 2:])
+    except OSError:
+        pass
+    abort(404, description="El archivo ya no está disponible (se borra pasadas 24 horas).")
 
 
 @app.route('/api/analyze-document', methods=['POST'])
