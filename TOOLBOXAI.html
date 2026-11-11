@@ -566,7 +566,7 @@ details.act-step>summary::after{margin-left:6px;color:var(--muted)}
         <textarea id="aiInput" rows="1" maxlength="12000" placeholder="Pregunta lo que quieras…" aria-label="Mensaje"></textarea>
         <span class="style-hint" id="styleHint"></span>
         <div class="composer-bar">
-          <input type="file" id="fileInput" hidden multiple accept=".txt,.pdf,.doc,.docx,.png,.jpg,.jpeg,.gif,.md,.csv,.tsv,.json,.js,.ts,.py,.html,.htm,.css,.xml,.yaml,.yml,.log,.sql,.ini,.cfg,.sh,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.rb,.tex,.toml">
+          <input type="file" id="fileInput" hidden multiple accept=".txt,.pdf,.doc,.docx,.xlsx,.pptx,.webp,.png,.jpg,.jpeg,.gif,.md,.csv,.tsv,.json,.js,.ts,.py,.html,.htm,.css,.xml,.yaml,.yml,.log,.sql,.ini,.cfg,.sh,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.rb,.tex,.toml">
           <button class="cbtn" id="attachBtn" type="button" title="Adjuntar archivo" aria-label="Adjuntar archivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           <div class="chips" id="chips" role="group" aria-label="Formato de la respuesta"></div>
           <div class="bar-right">
@@ -624,6 +624,7 @@ const CFG = {
   webSearch: true,          // búsqueda automática en la web (cuando el modelo la necesita)
   streamEndpoint: '/api/ai/stream',
   python: true,
+  hintInline: false,
   maxPyLoops: 4,
   pyodide: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js'
 };
@@ -1025,24 +1026,15 @@ const touch = c => { c.updated = Date.now(); };
    FUNCIONES DE IA MEJORADA
 ========================================================= */
 async function uploadFile(file) {
-  const formData = new FormData();
-  formData.append('file', file);
-
-  try {
-    const res = await fetch('/api/upload', {
-      method: 'POST',
-      body: formData
-    });
-
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.error || 'Error al subir archivo');
-    }
-
-    return await res.json();
-  } catch (e) {
-    throw new Error(e.message || 'Error al subir archivo');
-  }
+  const fd = new FormData(); fd.append('file', file);
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 90000);
+  let res;
+  try { res = await fetch('/api/upload', { method: 'POST', body: fd, signal: ctl.signal }); }
+  catch (e) { throw new Error(e && e.name === 'AbortError' ? 'La subida tardó demasiado. Prueba con un archivo más pequeño.' : 'No se pudo conectar con el servidor.'); }
+  finally { clearTimeout(timer); }
+  let data = {}; try { data = await res.json(); } catch (e) {}
+  if (!res.ok || data.ok === false) throw new Error(data.error || (res.status === 413 ? 'El archivo es demasiado grande (máx. 16 MB).' : 'Error al subir el archivo.'));
+  return data;
 }
 
 async function analyzeDocument(texto, pregunta) {
@@ -1196,7 +1188,7 @@ async function askChat(messages, signal, onEvent) {
   if (CFG.webSearch && CFG.streamEndpoint) {
     let res = null;
     try {
-      res = await fetch(CFG.streamEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages, mode: CFG.mode, web: true }), signal });
+      res = await fetch(CFG.streamEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages, mode: CFG.mode, web: true, python: !!CFG.python }), signal });
     } catch (e) { if (e && e.name === 'AbortError') throw e; res = null; }
     if (res && res.ok && (res.headers.get('content-type') || '').indexOf('text/event-stream') >= 0) return readStream(res, onEvent);
     if (res && !res.ok && res.status !== 404 && res.status !== 405) {
@@ -1218,7 +1210,7 @@ function buildPayload(conv) {
   const lastUser = [...conv.messages].reverse().find(m => m.role === 'user');
   const hints = [];
   if (CFG.sendFormatHint) hints.push(FORMAT_HINT);
-  if (CFG.python) hints.push(TOOLS_HINT);
+  if (CFG.python && CFG.hintInline) hints.push(TOOLS_HINT);
   const st = lastUser && STYLES.find(s => s.id === lastUser.style);
   if (st) hints.push(st.prompt);
   if (hints.length && msgs.length) {
@@ -1491,7 +1483,7 @@ function liveLabel(L) {
   else if (s.type === 'think') t = sec < 4 ? 'Analizando tu pregunta' : sec < 10 ? 'Pensando la mejor respuesta' : 'Sigue pensando… puedes detener la respuesta';
   else if (s.type === 'file') t = s.live || 'Leyendo el archivo';
   else if (s.type === 'search') t = 'Buscando en la web: «' + String(s.detail || '').slice(0, 50) + '»';
-  else if (s.type === 'python') t = s.live || 'Ejecutando Python';
+  else if (s.type === 'python' || s.type === 'out') t = s.live || s.title;
   else if (s.type === 'write') t = 'Redactando la respuesta';
   else t = s.title || 'Trabajando';
   return t + (t.endsWith('…') ? '' : '…') + (sec >= 5 ? ' · ' + sec + ' s' : '');
@@ -1505,7 +1497,7 @@ function paintLive(id) {
   const lab = $('typingLabel'), list = $('liveList'); if (!lab || !list) return;
   const L = R(id).live || newLive();
   lab.textContent = liveLabel(L);
-  const sig = L.steps.map(s => s.id + s.status + (s.detail || '') + (s.title || '') + (s.out ? s.out.length : 0) + (s.err ? 1 : 0) + (s.sources ? s.sources.length : 0)).join('|') + '|' + (L.notice || '');
+  const sig = L.steps.map(s => s.id + s.status + (s.detail || '') + (s.title || '') + (s.out ? s.out.length : 0) + (s.err ? 1 : 0) + (s.sources ? s.sources.length : 0) + (s.files ? s.files.length : 0)).join('|') + '|' + (L.notice || '');
   if (list.dataset.sig !== sig) {
     list.dataset.sig = sig; list.innerHTML = '';
     if (L.steps.length) list.appendChild(buildActivity(L.steps, { live: true, open: L.open }));
@@ -1556,6 +1548,17 @@ function handleLive(id, ev) {
     const s = find(ev.query); if (s) { s.done = true; s.error = true; endStep(s.step, { status: 'error', title: 'No se pudo buscar' }); }
     L.notice = ev.error || 'No se pudo buscar en la web';
   } else if (ev.type === 'limit') { L.notice = ev.reason || 'Límite de búsquedas alcanzado'; }
+  else if (ev.type === 'creating') {
+    endRunning(L, ['think', 'read', 'write']); L.writeStep = null;
+    L.fileStep = newStep('out', 'Creando archivo', { detail: ev.name, live: 'Creando el archivo ' + (ev.name || '') });
+    L.steps.push(L.fileStep);
+  } else if (ev.type === 'file') {
+    if (!L.fileStep) { L.fileStep = newStep('out', 'Creando archivo', { detail: ev.name }); L.steps.push(L.fileStep); }
+    endStep(L.fileStep, { title: 'Creó el archivo', detail: ev.name + ' · ' + formatFileSize(ev.size || 0), files: [{ name: ev.name, size: ev.size, url: ev.url }] });
+    L.fileStep = null; L.text = '';
+  } else if (ev.type === 'file_error') {
+    if (L.fileStep) { endStep(L.fileStep, { status: 'error', title: 'No se pudo crear el archivo', body: ev.error || '' }); L.fileStep = null; }
+  }
   else if (ev.type === 'writing') {
     endRunning(L, ['think', 'read']);
     if (!L.writeStep && !L.pyDraft) { L.writeStep = newStep('write', 'Redactando la respuesta'); L.steps.push(L.writeStep); }
@@ -1750,9 +1753,10 @@ async function requestReply(c) {
   if (c.id === currentId) startTypingRow(); updateSend();
   try {
     let msgs = buildPayload(c), res, loops = 0;
-    const runFiles = [];
+    const runFiles = [], srvFiles = [];
     for (;;) {
       res = await askChat(msgs, r.controller.signal, ev => handleLive(c.id, ev));
+      (res.files || []).forEach(f => { if (f && f.url) srvFiles.push({ name: f.name, size: f.size, url: f.url }); });
       const code = CFG.python ? extractPyRun(res.reply) : null;
       if (!code || loops >= CFG.maxPyLoops) break;
       loops++;
@@ -1785,7 +1789,7 @@ async function requestReply(c) {
     if (res.searches && res.searches.length) msg.searches = res.searches.map(x => ({ query: String(x.query || ''), results: Array.isArray(x.results) ? x.results.length : (+x.results || 0) }));
     if (res.web_error) msg.webError = String(res.web_error);
     msg.steps = packSteps(L.steps);
-    if (runFiles.length) msg.files = runFiles;
+    if (runFiles.length || srvFiles.length) msg.files = srvFiles.concat(runFiles);
     c.messages.push(msg); touch(c); save();
     r.busy = false; r.controller = null;
     if (c.id === currentId) renderThread({ revealLast: !streamed, keepScroll: true });
@@ -1983,7 +1987,7 @@ function bind() {
       const inp = $('aiInput'); inp.value = s.text; resizeInput(); updateCounter(); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
       if (s.send !== false) send(); return;
     }
-    const dlb = e.target.closest('[data-dl]'); if (dlb) { downloadStored(dlb.dataset.key, dlb.dataset.name); return; }
+    const dlb = e.target.closest('[data-dl]'); if (dlb) { downloadStored(dlb.dataset.key, dlb.dataset.name, dlb.dataset.url); return; }
     const act0 = e.target.closest('[data-act]');
     if (act0 && act0.dataset.act === 'dlcode') { saveBlob(new Blob([act0.closest('.md-code').querySelector('code').textContent], { type: 'text/plain;charset=utf-8' }), act0.dataset.name || 'codigo.txt'); return; }
     if (act0 && act0.dataset.act === 'runcode') { runCodeBlock(act0); return; }
@@ -2074,7 +2078,7 @@ Object.assign(ICO, {
 });
 
 const TEXT_EXT = ['txt', 'md', 'csv', 'tsv', 'json', 'js', 'ts', 'py', 'html', 'htm', 'css', 'xml', 'yaml', 'yml', 'log', 'sql', 'ini', 'cfg', 'sh', 'java', 'c', 'cpp', 'h', 'cs', 'go', 'rs', 'php', 'rb', 'tex', 'toml'];
-const ATTACH_EXT = ['pdf', 'doc', 'docx', 'png', 'jpg', 'jpeg', 'gif'].concat(TEXT_EXT);
+const ATTACH_EXT = ['pdf', 'doc', 'docx', 'xlsx', 'pptx', 'png', 'jpg', 'jpeg', 'gif', 'webp'].concat(TEXT_EXT);
 const INLINE_MAX = 8000;     // hasta aquí el archivo se envía entero a la IA
 const STORE_MAX = 80000;     // texto que se guarda del archivo (para Python al recargar)
 const PYRUN = /```\s*(?:python-run|pyrun)/i;
@@ -2107,13 +2111,13 @@ function packSteps(steps) {
     if (s.code) o.code = String(s.code).slice(0, 4000);
     if (s.out) o.out = String(s.out).slice(0, 4000);
     if (s.err) o.err = String(s.err).slice(0, 2000);
-    if (s.files && s.files.length) o.files = s.files.map(f => ({ name: f.name, size: f.size, key: f.key }));
+    if (s.files && s.files.length) o.files = s.files.map(f => ({ name: f.name, size: f.size, key: f.key, url: f.url }));
     return o;
   });
 }
 
 /* ---- panel de actividad (se abre como en Claude: qué hizo, paso a paso) ---- */
-const STEP_ICO = { think: 'brain', search: 'globe', read: 'doc', file: 'folder', python: 'code', write: 'edit' };
+const STEP_ICO = { think: 'brain', search: 'globe', read: 'doc', file: 'folder', out: 'doc', python: 'code', write: 'edit' };
 function actSummary(steps, live) {
   const cnt = t => steps.filter(s => s.type === t).length;
   const p = [];
@@ -2121,6 +2125,7 @@ function actSummary(steps, live) {
   const ns = cnt('search'); if (ns) p.push((live ? 'buscando en la web' : 'buscó en la web') + (ns > 1 ? ' (' + ns + ' veces)' : ''));
   const src = steps.reduce((a, s) => a + (s.type === 'search' && s.sources ? s.sources.length : 0), 0);
   if (src && !live) p.push('leyó ' + src + (src === 1 ? ' fuente' : ' fuentes'));
+  const no = cnt('out'); if (no) p.push((live ? 'creando ' : 'creó ') + (no === 1 ? 'un archivo' : no + ' archivos'));
   const np = cnt('python'); if (np) p.push((live ? 'ejecutando Python' : 'ejecutó Python') + (np > 1 ? ' (' + np + ' veces)' : ''));
   let t = live ? 'Trabajando' + (p.length ? ': ' + p.join(', ') : '') : (p.length ? p.join(', ') : 'Pensó');
   t = t.charAt(0).toUpperCase() + t.slice(1);
@@ -2168,7 +2173,7 @@ function buildActivity(steps, o) {
 
 /* ---- archivos: tarjetas, descargas, adjuntos ---- */
 function mkFileCard(f) {
-  const b = el('button', 'file-card'); b.type = 'button'; b.dataset.dl = '1'; b.dataset.key = f.key || ''; b.dataset.name = f.name;
+  const b = el('button', 'file-card'); b.type = 'button'; b.dataset.dl = '1'; b.dataset.key = f.key || ''; b.dataset.url = f.url || ''; b.dataset.name = f.name;
   b.innerHTML = '<span class="fc-ic">' + ico('doc', 18) + '</span><span class="fc-info"><strong></strong><small></small></span><span class="fc-dl">' + ico('dl', 17) + '</span>';
   b.querySelector('strong').textContent = f.name; b.querySelector('small').textContent = 'Descargar · ' + formatFileSize(f.size || 0);
   return b;
@@ -2182,7 +2187,8 @@ function saveBlob(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
-function downloadStored(key, name) {
+function downloadStored(key, name, url) {
+  if (url) { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); return; }
   let blob = key && RUNBLOBS[key];
   if (!blob) {
     const c = current();
@@ -2231,12 +2237,12 @@ function renderAttached() {
 async function readAttachment(file) {
   const ext = (file.name.split('.').pop() || '').toLowerCase();
   FILEBLOBS[file.name] = file;
-  let text = '';
+  let text = '', warn = '';
   if (TEXT_EXT.includes(ext)) text = await file.text();           // se lee aquí mismo, sin subirlo
-  else { const up = await uploadFile(file); text = up.text || up.texto || ''; }
+  else { const up = await uploadFile(file); text = up.text || ''; warn = up.warning || ''; if (warn) toast('⚠️ ' + file.name + ': ' + warn); }
   const note = CFG.python ? '\n(El archivo completo está disponible en Python con el nombre «' + file.name + '».)' : '';
   let inject;
-  if (!text.trim()) inject = '(No se pudo extraer texto de este archivo.)' + note;
+  if (!text.trim()) inject = '(No se pudo extraer texto de este archivo' + (warn ? ': ' + warn : '.') + ')' + note;
   else if (text.length <= INLINE_MAX) inject = 'Contenido:\n' + text;
   else {
     let resumen = '';
