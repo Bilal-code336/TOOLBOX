@@ -117,15 +117,15 @@ NVIDIA_URL = os.environ.get(
 # Nemotron 3 Ultra es un modelo que "piensa" antes de contestar: con el razonamiento activado
 # tarda decenas de segundos. Para un chat lo desactivamos (NVIDIA_PENSAR=1 lo vuelve a activar).
 NVIDIA_PENSAR = os.environ.get("NVIDIA_PENSAR", "0").strip().lower() in ("1", "true", "si", "sí", "yes")
-NVIDIA_MAX_TOKENS = int(os.environ.get("NVIDIA_MAX_TOKENS", "4096"))
+NVIDIA_MAX_TOKENS = int(os.environ.get("NVIDIA_MAX_TOKENS", "8192"))
 NVIDIA_TIMEOUT_LECTURA = int(os.environ.get("NVIDIA_TIMEOUT_LECTURA", "60"))
 
 # --- Búsqueda web ---
 TAVILY_API_KEY = os.environ.get("TAVILY_API_KEY")
 TAVILY_URL = os.environ.get("TAVILY_URL", "https://api.tavily.com/search")
 BUSQUEDA_RESULTADOS = int(os.environ.get("BUSQUEDA_RESULTADOS", "5"))
-BUSQUEDA_MAX_RONDAS = int(os.environ.get("BUSQUEDA_MAX_RONDAS", "2"))
-BUSQUEDAS_MAX_POR_RESPUESTA = int(os.environ.get("BUSQUEDAS_MAX_POR_RESPUESTA", "3"))
+BUSQUEDA_MAX_RONDAS = int(os.environ.get("BUSQUEDA_MAX_RONDAS", "3"))
+BUSQUEDAS_MAX_POR_RESPUESTA = int(os.environ.get("BUSQUEDAS_MAX_POR_RESPUESTA", "5"))
 # Protege tu cuota gratuita de búsquedas frente a abusos
 BUSQUEDAS_POR_IP_HORA = int(os.environ.get("BUSQUEDAS_POR_IP_HORA", "20"))
 BUSQUEDAS_MAX_DIA = int(os.environ.get("BUSQUEDAS_MAX_DIA", "300"))
@@ -155,7 +155,6 @@ class BusquedaError(Exception):
 # PROVEEDORES DE IA CON RESPALDO AUTOMÁTICO
 # ============================================================
 
-IA_MAX_TOKENS = int(os.environ.get("IA_MAX_TOKENS", "3000"))
 IA_ESPERA_429 = int(os.environ.get("IA_ESPERA_429", "25"))
 IA_ORDEN = [
     p.strip().lower()
@@ -163,22 +162,84 @@ IA_ORDEN = [
     if p.strip()
 ]
 
+# Modelos gratuitos que se ofrecen en el selector, por proveedor (el primero es el predeterminado).
+# Se pueden cambiar sin tocar el código con variables de entorno, p. ej.:
+#   MODELOS_GROQ="openai/gpt-oss-120b,llama-3.3-70b-versatile"      MODELO_GROQ="..." (predeterminado)
+# Si un modelo deja de existir, el servidor lo aparta una hora y usa otro automáticamente.
+MODELOS_DEF = {
+    "groq": ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile",
+             "meta-llama/llama-4-scout-17b-16e-instruct"],
+    "mistral": ["mistral-small-latest", "mistral-large-latest", "codestral-latest"],
+    "openrouter": ["openai/gpt-oss-120b:free", "openai/gpt-oss-20b:free", "meta-llama/llama-3.3-70b-instruct:free"],
+    "sambanova": ["Meta-Llama-3.3-70B-Instruct", "DeepSeek-V3.1"],
+    "nvidia": [MODELO_NVIDIA],
+    "extra": [],
+}
+# Máximo de tokens por respuesta (cada proveedor tiene su propio tope; se puede ajustar con MAXTOKENS_<PROVEEDOR>)
+TOKENS_DEF = {"groq": 16000, "mistral": 8000, "openrouter": 8000, "sambanova": 6000, "nvidia": NVIDIA_MAX_TOKENS, "extra": 8000}
+
+# Límites de uso POR PROVEEDOR y por persona (IP): (mensajes por hora, mensajes por día).
+# Son muy generosos; se pueden cambiar con LIMITE_IA_<PROVEEDOR>_HORA y LIMITE_IA_<PROVEEDOR>_DIA.
+LIMITES_IA_DEF = {
+    "groq": (200, 2000), "mistral": (200, 2000), "openrouter": (150, 1500),
+    "sambanova": (200, 2000), "nvidia": (150, 1500), "extra": (150, 1500),
+}
+
+ETIQUETAS_IA = {
+    "groq": "Groq", "mistral": "Mistral", "openrouter": "OpenRouter",
+    "sambanova": "SambaNova", "nvidia": "NVIDIA", "extra": "Extra",
+}
+NOMBRES_MODELO = {
+    "openai/gpt-oss-120b": "GPT-OSS 120B", "openai/gpt-oss-20b": "GPT-OSS 20B",
+    "llama-3.3-70b-versatile": "Llama 3.3 70B", "meta-llama/llama-4-scout-17b-16e-instruct": "Llama 4 Scout",
+    "mistral-small-latest": "Mistral Small", "mistral-large-latest": "Mistral Large", "codestral-latest": "Codestral",
+    "meta-llama/llama-3.3-70b-instruct": "Llama 3.3 70B", "Meta-Llama-3.3-70B-Instruct": "Llama 3.3 70B",
+    "DeepSeek-V3.1": "DeepSeek V3.1", "nvidia/nemotron-3-ultra-550b-a55b": "Nemotron 3 Ultra",
+}
+
+
+def etiqueta_modelo(modelo):
+    """Nombre corto y legible de un modelo para el selector."""
+    base = str(modelo or "").replace(":free", "")
+    if base in NOMBRES_MODELO:
+        return NOMBRES_MODELO[base]
+    nombre = base.split("/")[-1]
+    nombre = re.sub(r"-(latest|instruct|versatile)$", "", nombre, flags=re.I)
+    return nombre.replace("-", " ").replace("_", " ").strip() or str(modelo)
+
+
+def _lista_modelos(nombre, defecto):
+    crudo = os.environ.get(f"MODELOS_{nombre.upper()}", "")
+    lista = [m.strip() for m in crudo.split(",") if m.strip()] or list(MODELOS_DEF.get(nombre, []))
+    if defecto and defecto not in lista:
+        lista.insert(0, defecto)
+    vistos, salida = set(), []
+    for m in lista:
+        if m not in vistos:
+            vistos.add(m)
+            salida.append(m)
+    # El predeterminado va siempre el primero
+    if defecto in salida:
+        salida.remove(defecto)
+        salida.insert(0, defecto)
+    return salida
+
 
 def _definir_proveedores():
     """Lista de proveedores con clave configurada, en el orden de IA_ORDEN."""
     catalogo = {
         "groq": ("GROQ_API_KEY",
                  os.environ.get("GROQ_URL", "https://api.groq.com/openai/v1/chat/completions"),
-                 os.environ.get("MODELO_GROQ", "openai/gpt-oss-120b")),
+                 os.environ.get("MODELO_GROQ", MODELOS_DEF["groq"][0])),
         "mistral": ("MISTRAL_API_KEY",
                     os.environ.get("MISTRAL_URL", "https://api.mistral.ai/v1/chat/completions"),
-                    os.environ.get("MODELO_MISTRAL", "mistral-small-latest")),
+                    os.environ.get("MODELO_MISTRAL", MODELOS_DEF["mistral"][0])),
         "openrouter": ("OPENROUTER_API_KEY",
                        os.environ.get("OPENROUTER_URL", "https://openrouter.ai/api/v1/chat/completions"),
-                       os.environ.get("MODELO_OPENROUTER", "openai/gpt-oss-120b:free")),
+                       os.environ.get("MODELO_OPENROUTER", MODELOS_DEF["openrouter"][0])),
         "sambanova": ("SAMBANOVA_API_KEY",
                       os.environ.get("SAMBANOVA_URL", "https://api.sambanova.ai/v1/chat/completions"),
-                      os.environ.get("MODELO_SAMBANOVA", "Meta-Llama-3.3-70B-Instruct")),
+                      os.environ.get("MODELO_SAMBANOVA", MODELOS_DEF["sambanova"][0])),
         "nvidia": ("NVIDIA_API_KEY", NVIDIA_URL, MODELO_NVIDIA),
         "extra": ("EXTRA_API_KEY",
                   os.environ.get("EXTRA_URL", ""),
@@ -194,14 +255,20 @@ def _definir_proveedores():
         clave = (os.environ.get(variable) or "").strip()
         if not clave or not url or not modelo:
             continue
+        try:
+            tokens = int(os.environ.get(f"MAXTOKENS_{nombre.upper()}") or os.environ.get("IA_MAX_TOKENS") or TOKENS_DEF.get(nombre, 8000))
+        except ValueError:
+            tokens = TOKENS_DEF.get(nombre, 8000)
         lista.append({
             "nombre": nombre,
             "url": url,
             "modelo": modelo,
+            "modelo_def": modelo,
+            "modelos": _lista_modelos(nombre, modelo),
             "clave": clave,
             # Los campos extra (chat_template_kwargs...) son solo de NVIDIA; los demás los rechazan
             "extras": nombre == "nvidia",
-            "max_tokens": NVIDIA_MAX_TOKENS if nombre == "nvidia" else IA_MAX_TOKENS,
+            "max_tokens": tokens,
         })
     return lista
 
@@ -211,50 +278,123 @@ PROVEEDORES_IA = _definir_proveedores()
 # Se mantiene el nombre antiguo porque otras rutas lo comprueban: ahora significa "hay alguna IA lista".
 nvidia_client_ok = bool(PROVEEDORES_IA)
 if nvidia_client_ok:
-    print("[OK] Proveedores de IA (en orden):", ", ".join(f"{p['nombre']}:{p['modelo']}" for p in PROVEEDORES_IA))
+    print("[OK] Proveedores de IA (en orden):", ", ".join(f"{p['nombre']}:{'/'.join(p['modelos'])}" for p in PROVEEDORES_IA))
 else:
     print("\n[ERROR] No hay ninguna clave de IA. Añade GROQ_API_KEY, MISTRAL_API_KEY, OPENROUTER_API_KEY, NVIDIA_API_KEY...\n")
 
 _ia_lock = threading.Lock()
 _ia_ultimo = None     # último proveedor que respondió: sirve para avisar al usuario cuando cambia
-_ia_libre_desde = {}  # nombre del proveedor -> momento (time.time()) a partir del cual vuelve a usarse
+_ia_libre_desde = {}  # "proveedor|modelo" (o "proveedor|*") -> momento a partir del cual vuelve a usarse
 
 
-def _marcar_ocupado(prov, segundos):
+def _marcar_ocupado(prov, segundos, todo=False):
+    """Aparta un modelo (o, con todo=True, el proveedor entero) durante unos segundos."""
+    clave = prov["nombre"] + "|" + ("*" if todo else prov["modelo"])
     with _ia_lock:
-        _ia_libre_desde[prov["nombre"]] = time.time() + segundos
+        _ia_libre_desde[clave] = time.time() + segundos
+
+
+def _libre_desde(prov):
+    with _ia_lock:
+        return max(_ia_libre_desde.get(prov["nombre"] + "|*", 0), _ia_libre_desde.get(prov["nombre"] + "|" + prov["modelo"], 0))
+
+
+# ---- límites de uso por proveedor y persona ----
+_uso_ia = {}          # (ip, proveedor) -> lista de momentos de uso (últimas 24 h)
+_uso_lock = threading.Lock()
+
+
+def _limites_ia(nombre):
+    por_hora, por_dia = LIMITES_IA_DEF.get(nombre, (150, 1500))
+    try:
+        por_hora = int(os.environ.get(f"LIMITE_IA_{nombre.upper()}_HORA", por_hora))
+        por_dia = int(os.environ.get(f"LIMITE_IA_{nombre.upper()}_DIA", por_dia))
+    except ValueError:
+        pass
+    return por_hora, por_dia
+
+
+def uso_ia(ip, nombre):
+    """(usados en la última hora, usados en las últimas 24 h)"""
+    ahora = time.time()
+    with _uso_lock:
+        lista = [t for t in _uso_ia.get((ip, nombre), []) if ahora - t < 86400]
+        if lista:
+            _uso_ia[(ip, nombre)] = lista
+        else:
+            _uso_ia.pop((ip, nombre), None)
+    return sum(1 for t in lista if ahora - t < 3600), len(lista)
+
+
+def limite_alcanzado(ip, nombre):
+    por_hora, por_dia = _limites_ia(nombre)
+    hora, dia = uso_ia(ip, nombre)
+    return hora >= por_hora or dia >= por_dia
+
+
+def registrar_uso_ia(ip, nombre):
+    with _uso_lock:
+        _uso_ia.setdefault((ip, nombre), []).append(time.time())
+        if len(_uso_ia) > 20000:  # evita que la memoria crezca sin límite
+            ahora = time.time()
+            for k in [k for k, v in _uso_ia.items() if not v or ahora - v[-1] > 86400]:
+                _uso_ia.pop(k, None)
+
+
+def _candidatos(ctx=None):
+    """
+    Devuelve (lista de modelos a probar en orden, nombres de proveedores que han llegado a su límite).
+    Primero lo que ha elegido el usuario; luego, el modelo predeterminado de cada proveedor en el orden configurado.
+    Los que están descansando (por 429 o error) van al final; los que han llegado a su límite de uso, fuera.
+    """
+    ctx = ctx or {}
+    ip = ctx.get("ip") or "?"
+    cand = []
+
+    def anadir(p, m):
+        if not any(c["nombre"] == p["nombre"] and c["modelo"] == m for c in cand):
+            cand.append(dict(p, modelo=m))
+
+    pref = next((p for p in PROVEEDORES_IA if p["nombre"] == ctx.get("provider")), None)
+    if pref:
+        m = ctx.get("model") if ctx.get("model") in pref["modelos"] else pref["modelo_def"]
+        anadir(pref, m)
+        for m2 in pref["modelos"]:
+            anadir(pref, m2)
+    for p in PROVEEDORES_IA:
+        anadir(p, p["modelo_def"])
+
+    limitados = set()
+    libres, ocupados = [], []
+    ahora = time.time()
+    for v in cand:
+        if v["nombre"] in limitados or limite_alcanzado(ip, v["nombre"]):
+            limitados.add(v["nombre"])
+            continue
+        (libres if _libre_desde(v) <= ahora else ocupados).append(v)
+    ocupados.sort(key=_libre_desde)
+    return libres + ocupados, limitados
 
 
 def _proveedores_en_orden():
-    """Primero los que están libres (en el orden configurado); después los que descansan, el que antes se libere primero."""
-    ahora = time.time()
-    with _ia_lock:
-        libres = [p for p in PROVEEDORES_IA if _ia_libre_desde.get(p["nombre"], 0) <= ahora]
-        ocupados = sorted(
-            (p for p in PROVEEDORES_IA if _ia_libre_desde.get(p["nombre"], 0) > ahora),
-            key=lambda p: _ia_libre_desde[p["nombre"]],
-        )
-    return libres + ocupados
+    """Compatibilidad: los modelos que se usarían ahora mismo, en orden."""
+    return _candidatos({})[0]
 
 
-ETIQUETAS_IA = {
-    "groq": "Groq", "mistral": "Mistral", "openrouter": "OpenRouter",
-    "sambanova": "SambaNova", "nvidia": "NVIDIA", "extra": "Extra",
-}
-
-
-def info_proveedor(prov, cambio=False):
+def info_proveedor(prov, cambio=False, motivo=""):
     """Datos que ve el navegador. NUNCA incluye la clave."""
     return {
         "nombre": prov["nombre"],
         "etiqueta": ETIQUETAS_IA.get(prov["nombre"], prov["nombre"].capitalize()),
         "modelo": prov["modelo"],
+        "modelo_etiqueta": etiqueta_modelo(prov["modelo"]),
         "cambio": bool(cambio),
+        "motivo": motivo or "",
     }
 
 
 def modelo_actual():
-    """El proveedor que se usaría ahora mismo (el primero que no esté descansando)."""
+    """El modelo que se usaría ahora mismo (el primero que no esté descansando)."""
     orden = _proveedores_en_orden()
     return info_proveedor(orden[0]) if orden else None
 
@@ -1608,7 +1748,20 @@ HERRAMIENTA_WEB = {
 }
 
 
-def cuerpo_ia(prov, mensajes, tools=None, stream=False, extras=True):
+ESFUERZO = {"rapido": "low", "equilibrado": "medium", "profundo": "high"}
+
+
+def _extras_razonamiento(prov):
+    """Modelos que aceptan el parámetro de esfuerzo de razonamiento."""
+    return "gpt-oss" in prov["modelo"].lower() and prov["nombre"] in ("groq", "openrouter")
+
+
+def _tiene_extras(prov):
+    return bool(prov["extras"]) or _extras_razonamiento(prov)
+
+
+def cuerpo_ia(prov, mensajes, tools=None, stream=False, extras=True, ctx=None):
+    esfuerzo = ESFUERZO.get((ctx or {}).get("razonamiento"), "medium")
     cuerpo = {
         "model": prov["modelo"],
         "messages": mensajes,
@@ -1616,25 +1769,31 @@ def cuerpo_ia(prov, mensajes, tools=None, stream=False, extras=True):
         "max_tokens": prov["max_tokens"],  # sin esto algunos servidores aplican un tope bajo y cortan las respuestas
     }
     if extras and prov["extras"]:
-        cuerpo["chat_template_kwargs"] = {"enable_thinking": NVIDIA_PENSAR}
-        if not NVIDIA_PENSAR:
+        pensar = NVIDIA_PENSAR or esfuerzo == "high"
+        cuerpo["chat_template_kwargs"] = {"enable_thinking": pensar}
+        if not pensar:
             cuerpo["force_nonempty_content"] = True
+    if extras and _extras_razonamiento(prov):
+        if prov["nombre"] == "groq":
+            cuerpo["reasoning_effort"] = esfuerzo
+        else:
+            cuerpo["reasoning"] = {"effort": esfuerzo}
     if tools:
         cuerpo["tools"] = tools
         cuerpo["tool_choice"] = "auto"
     return cuerpo
 
 
-def _enviar_proveedor(prov, mensajes, tools, stream, timeout):
+def _enviar_proveedor(prov, mensajes, tools, stream, timeout, ctx=None):
     """POST a un proveedor. Si rechaza los campos extra (400/422), reintenta una vez sin ellos."""
     for extras in (True, False):
-        if not extras and not prov["extras"]:
+        if not extras and not _tiene_extras(prov):
             break  # este proveedor no lleva campos extra: no hay nada que quitar
         try:
             r = requests.post(
                 prov["url"],
                 headers=cabeceras_ia(prov),
-                json=cuerpo_ia(prov, mensajes, tools, stream, extras),
+                json=cuerpo_ia(prov, mensajes, tools, stream, extras, ctx),
                 timeout=timeout,
                 stream=stream,
             )
@@ -1642,43 +1801,62 @@ def _enviar_proveedor(prov, mensajes, tools, stream, timeout):
             raise ErrorNVIDIA(504, f"{prov['nombre']} ha tardado demasiado en responder. Inténtalo de nuevo.")
         except requests.RequestException as e:
             raise ErrorNVIDIA(502, f"No se pudo conectar con {prov['nombre']}: {e}")
-        if extras and prov["extras"] and r.status_code in (400, 422):
+        if extras and _tiene_extras(prov) and r.status_code in (400, 422):
             r.close()
             continue
         return r
 
 
-def _abrir_respuesta(mensajes, tools, stream, timeout):
+def _abrir_respuesta(mensajes, tools, stream, timeout, ctx=None):
     """
-    Prueba los proveedores en orden hasta que uno responda bien. Devuelve (respuesta, proveedor).
-    Un 429 (demasiadas peticiones) o un fallo del servidor deja descansar a ese proveedor un rato,
-    así las siguientes peticiones ni lo intentan y van directas a uno libre.
+    Prueba los modelos en orden (primero el que eligió el usuario) hasta que uno responda bien.
+    Devuelve (respuesta, proveedor). Un 429 o un fallo del servidor deja descansar a ese modelo un rato.
+    Los proveedores que han llegado a su límite de uso de la persona se saltan.
     """
     global _ia_ultimo
+    ctx = ctx if ctx is not None else {}
+    ip = ctx.get("ip") or "?"
+    solicitado = ctx.get("provider")
     ultimo = None
+    limitados = set()
     for vuelta in range(2):
-        for prov in _proveedores_en_orden():
+        candidatos, limitados = _candidatos(ctx)
+        for prov in candidatos:
             try:
-                r = _enviar_proveedor(prov, mensajes, tools, stream, timeout)
+                r = _enviar_proveedor(prov, mensajes, tools, stream, timeout, ctx)
                 _lanzar_si_error(r)
                 with _ia_lock:
-                    cambio = _ia_ultimo is not None and _ia_ultimo != prov["nombre"]
+                    if solicitado:
+                        cambio = prov["nombre"] != solicitado or bool(ctx.get("model") and prov["modelo"] != ctx.get("model"))
+                    else:
+                        cambio = _ia_ultimo is not None and _ia_ultimo != prov["nombre"]
                     _ia_ultimo = prov["nombre"]
-                return r, dict(prov, cambio=cambio)
+                if not ctx.get("contado"):
+                    registrar_uso_ia(ip, prov["nombre"])
+                    ctx["contado"] = True
+                motivo = ""
+                if cambio and solicitado:
+                    motivo = "limite" if solicitado in limitados else "ocupado"
+                return r, dict(prov, cambio=cambio, motivo=motivo)
             except ErrorNVIDIA as e:
                 ultimo = e
                 if e.status == 429:
                     _marcar_ocupado(prov, min(e.espera or IA_ESPERA_429, 900))
-                elif e.status in (401, 402, 403, 404):
-                    _marcar_ocupado(prov, 600)  # clave, saldo o modelo mal: no insistir cada petición
+                elif e.status in (401, 402, 403):
+                    _marcar_ocupado(prov, 600, todo=True)  # clave o saldo mal: no insistir cada petición
+                elif e.status == 404:
+                    _marcar_ocupado(prov, 3600)            # ese modelo no existe o no está disponible
                 elif e.status >= 500:
                     _marcar_ocupado(prov, 15)
-                print(f"[IA] {prov['nombre']} falló ({e.status}): {(e.detalle or '')[:150]}")
+                print(f"[IA] {prov['nombre']}:{prov['modelo']} falló ({e.status}): {(e.detalle or '')[:150]}")
         # Si todos están saturados, una segunda vuelta tras una pausa corta suele bastar
         if vuelta == 0 and ultimo is not None and ultimo.status == 429:
             time.sleep(2)
             continue
         break
+    if ultimo is None and limitados:
+        nombres = ", ".join(ETIQUETAS_IA.get(n, n) for n in sorted(limitados))
+        raise ErrorNVIDIA(429, f"Has llegado al límite de uso de {nombres}. Elige otro modelo en el selector o vuelve más tarde.")
     raise ultimo or ErrorNVIDIA(500, "No hay ningún proveedor de IA configurado.")
 
 
@@ -1706,22 +1884,22 @@ def _lanzar_si_error(r):
     raise ErrorNVIDIA(r.status_code, detalle or f"Error {r.status_code}", espera)
 
 
-def llamar_nvidia(mensajes, tools=None, timeout=120):
+def llamar_nvidia(mensajes, tools=None, timeout=120, ctx=None):
     """Llama a la IA (con respaldo entre proveedores), sin streaming; para herramientas cortas."""
-    r, _prov = _abrir_respuesta(mensajes, tools, False, timeout)
+    r, _prov = _abrir_respuesta(mensajes, tools, False, timeout, ctx)
     try:
         return r.json()["choices"][0]["message"]
     except (ValueError, KeyError, IndexError, TypeError):
         raise ErrorNVIDIA(502, "La IA devolvió una respuesta no válida.")
 
 
-def llamar_nvidia_stream(mensajes, tools=None):
+def llamar_nvidia_stream(mensajes, tools=None, ctx=None):
     """
     Llama a la IA en modo streaming (con respaldo entre proveedores). Va generando:
-      ("proveedor", datos) · ("delta", texto) · ("ping", None) · y al final ("final", {content, tool_calls?, finish_reason})
+      ("proveedor", datos) · ("delta", texto) · ("razon", texto) · ("ping", None) · y al final ("final", {content, tool_calls?, finish_reason})
     Así el navegador recibe datos desde el primer token y la conexión no se queda muda.
     """
-    r, _prov = _abrir_respuesta(mensajes, tools, True, (10, NVIDIA_TIMEOUT_LECTURA))
+    r, _prov = _abrir_respuesta(mensajes, tools, True, (10, NVIDIA_TIMEOUT_LECTURA), ctx)
     yield ("proveedor", _prov)
 
     contenido = []
@@ -1750,12 +1928,15 @@ def llamar_nvidia_stream(mensajes, tools=None):
             delta = ch.get("delta") or {}
 
             texto = delta.get("content")
+            razon = delta.get("reasoning") or delta.get("reasoning_content") or delta.get("reasoning_text")
             if texto:
                 contenido.append(texto)
                 yield ("delta", texto)
+            elif razon and isinstance(razon, str):
+                yield ("razon", razon)          # el modelo está razonando: se lo enseñamos al usuario
             else:
                 ahora = time.time()
-                if ahora - ultimo_ping > 10:  # el modelo está razonando: mantenemos viva la conexión
+                if ahora - ultimo_ping > 10:  # mantenemos viva la conexión
                     ultimo_ping = ahora
                     yield ("ping", None)
 
@@ -1790,16 +1971,21 @@ def llamar_nvidia_stream(mensajes, tools=None):
     yield ("final", msg)
 
 
-def ronda_modelo(conversacion, tools):
+def ronda_modelo(conversacion, tools, ctx=None):
     """Una vuelta al modelo reenviando al navegador lo que va escribiendo. Devuelve el mensaje final."""
     msg = None
-    for tipo, valor in llamar_nvidia_stream(conversacion, tools):
+    pensado = 0
+    for tipo, valor in llamar_nvidia_stream(conversacion, tools, ctx):
         if tipo == "delta":
             yield {"type": "delta", "text": valor}
+        elif tipo == "razon":
+            if pensado < 12000:                    # no saturamos el navegador con razonamientos larguísimos
+                pensado += len(valor)
+                yield {"type": "thinking", "text": valor}
         elif tipo == "ping":
             yield {"type": "ping"}
         elif tipo == "proveedor":
-            yield dict(info_proveedor(valor, valor.get("cambio")), type="provider")
+            yield dict(info_proveedor(valor, valor.get("cambio"), valor.get("motivo")), type="provider")
         else:
             msg = valor
     return msg or {"content": ""}
@@ -1874,7 +2060,7 @@ def formatear_resultados_para_modelo(consulta, nuevos):
     return "\n".join(partes)
 
 
-def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False):
+def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False, ctx=None):
     """
     Generador. Va emitiendo eventos y termina con uno de tipo 'done':
       start · search · results · search_error · limit · writing · done
@@ -1913,7 +2099,7 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False):
         usar_herramienta = bool(herramientas)
 
         try:
-            msg = yield from ronda_modelo(conversacion, herramientas or None)
+            msg = yield from ronda_modelo(conversacion, herramientas or None, ctx)
         except ErrorNVIDIA as e:
             # Si falla justo al usar herramientas (p. ej. llamada mal formada),
             # reintentamos una vez sin herramientas en lugar de dar error.
@@ -1923,7 +2109,7 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False):
                 web_disponible = False
                 archivos_ok = False
                 conversacion[0]["content"] = construir_system_prompt(False, idioma, False, python)
-                msg = yield from ronda_modelo(conversacion, None)
+                msg = yield from ronda_modelo(conversacion, None, ctx)
             else:
                 raise
 
@@ -2082,23 +2268,42 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False):
 
 
 def construir_system_prompt(web_disponible, idioma=None, archivos=False, python=False):
+    hoy = datetime.now(timezone.utc).strftime("%d/%m/%Y")
     base = (
-        "Eres TOOLBOX AI, un asistente útil, honesto y conciso. "
-        "Respondes en el idioma del usuario (o español por defecto). "
+        f"Eres TOOLBOX AI, un asistente experto, honesto y práctico. Hoy es {hoy}. "
+        "Respondes en el idioma del usuario (o español por defecto).\n\n"
+        "CÓMO TRABAJAS\n"
+        "1. Entiende primero qué necesita de verdad el usuario (objetivo, contexto y formato). Si falta algo esencial y no "
+        "puedes suponerlo con sensatez, haz UNA pregunta breve; si no, asume lo más razonable y dilo en una línea.\n"
+        "2. En tareas complejas (proyectos, código, análisis, matemáticas, planes, decisiones) piensa paso a paso antes de "
+        "contestar: divide el problema, resuelve cada parte y revisa el resultado antes de darlo. Comprueba cifras, fechas, "
+        "nombres y que el código funcione y no tenga errores de sintaxis.\n"
+        "3. Entrega trabajo completo y utilizable: nada de «…», «el resto igual» ni partes a medias. Si es tan largo que "
+        "no cabe en una respuesta, entrégalo por partes ordenadas, di qué viene después y pide que escriba «sigue».\n"
+        "4. Sé honesto: si no sabes algo o no estás seguro, dilo y propón cómo comprobarlo. Nunca inventes datos, fuentes, "
+        "enlaces, citas ni resultados de herramientas.\n"
+        "5. Ve al grano: empieza por la respuesta o la solución y explica solo lo necesario. Sin rellenos, sin disculpas "
+        "innecesarias, sin repetir la pregunta.\n"
+        "6. Con código: explica la idea en pocas líneas, da el código completo y ejecutable en bloques con su lenguaje, "
+        "y señala cómo probarlo y los casos límite importantes.\n"
+        "7. Cuestiona tu propio razonamiento: si detectas un error tuyo o una premisa falsa del usuario, corrígelo con "
+        "amabilidad y sin rodeos.\n\n"
+        "FORMATO\n"
         "Puedes usar Markdown cuando mejore la lectura: títulos, listas, **negrita**, "
         "==resaltado==, ++subrayado++, ~~tachado~~, tablas, listas de tareas, "
         "citas con avisos (> 💡 **Consejo:**, > ⚠️ **Ojo:**, > ℹ️ **Nota:**), "
         "bloques de código con lenguaje, y esquemas visuales (```esquema con tema central "
         "en la primera línea y ramas con sangría de 2 espacios). "
         "No uses más de un esquema por respuesta salvo que lo pidan. "
-        "Si el usuario solo conversa o hace una pregunta corta, responde en texto natural sin formato pesado."
+        "Si el usuario solo conversa o hace una pregunta corta, responde en texto natural, breve y sin formato pesado."
     )
     if web_disponible:
         base += (
-            "\n\nTIENES ACCESO A BÚSQUEDA WEB: usa la herramienta 'buscar_en_web' cuando "
-            "necesites información actual, noticias, precios, documentación reciente, etc. "
+            "\n\nBÚSQUEDA WEB: tienes la herramienta 'buscar_en_web'. Úsala cuando necesites información actual, noticias, "
+            "precios, versiones, documentación reciente o datos que puedan haber cambiado. Haz consultas concretas y "
+            "distintas entre sí, contrasta las fuentes y, si se contradicen, dilo. "
             "Cita cada dato con su número entre corchetes [1], [2]... "
-            "No busques para conocimiento general o preguntas triviales."
+            "No busques para conocimiento general, cálculos o preguntas triviales."
         )
     if archivos:
         base += FRAGMENTO_ARCHIVOS
@@ -2129,6 +2334,26 @@ def sse(evento):
 # API DE IA — CON STREAMING (la usa TOOLBOX AI)
 # ============================================================
 
+@app.route("/api/ai/providers")
+def ai_providers():
+    """Modelos disponibles (solo de proveedores con clave) y el uso de esta persona. NUNCA devuelve claves."""
+    ip = ip_cliente()
+    ahora = time.time()
+    lista = []
+    for p in PROVEEDORES_IA:
+        por_hora, por_dia = _limites_ia(p["nombre"])
+        hora, dia = uso_ia(ip, p["nombre"])
+        lista.append({
+            "id": p["nombre"],
+            "label": ETIQUETAS_IA.get(p["nombre"], p["nombre"].capitalize()),
+            "available": not limite_alcanzado(ip, p["nombre"]) and _libre_desde(dict(p, modelo=p["modelo_def"])) <= ahora,
+            "limit_day": por_dia, "used_day": dia, "limit_hour": por_hora, "used_hour": hora,
+            "models": [{"id": m, "label": etiqueta_modelo(m), "default": m == p["modelo_def"]} for m in p["modelos"]],
+        })
+    actual = modelo_actual()
+    return jsonify({"ok": True, "providers": lista, "default": actual})
+
+
 @app.route("/api/ai/stream", methods=["POST"])
 def ai_stream():
 
@@ -2141,10 +2366,16 @@ def ai_stream():
     usar_web = bool(data.get("web", True))
     ip = ip_cliente()
     idioma = data.get("lang")
+    ctx = {
+        "ip": ip,
+        "provider": str(data.get("provider") or "").strip().lower()[:30],
+        "model": str(data.get("model") or "").strip()[:120],
+        "razonamiento": str(data.get("razonamiento") or "equilibrado").strip().lower()[:20],
+    }
 
     def generar():
         try:
-            for evento in chat_eventos(mensajes, usar_web, ip, idioma, bool(data.get("python"))):
+            for evento in chat_eventos(mensajes, usar_web, ip, idioma, bool(data.get("python")), ctx):
                 yield sse(evento)
         except Exception as error:
             print(traceback.format_exc())
