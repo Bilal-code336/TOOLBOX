@@ -515,6 +515,21 @@ details.act-step>summary::after{margin-left:6px;color:var(--muted)}
 .mm-seg button.on{background:var(--hover2);color:var(--text)}
 @media(max-width:640px){.model-btn #modelLabel{display:none}.model-btn{padding:0 8px}}
 .model-menu.down{bottom:auto;top:calc(100% + 10px);transform-origin:top right}
+
+/* ---------- imágenes, consumo y respaldo ---------- */
+.img-out{margin:14px 0 4px;max-width:min(100%,520px)}
+.img-out a{display:block;border-radius:16px;overflow:hidden;border:1px solid var(--border);background:var(--card)}
+.img-out img{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;animation:fadeIn .5s}
+.img-out .file-card-mini{margin-top:8px;min-width:0;padding:8px 12px}
+.mm-warn{color:var(--amber)!important}
+.mm-toggle{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px 10px;border-radius:10px;text-align:left;color:var(--text);font-size:14px}
+.mm-toggle:hover{background:var(--hover)}
+.mm-toggle .mm-name small{line-height:1.35}
+.mm-switch{flex-shrink:0;width:38px;height:22px;border-radius:999px;background:var(--border2);position:relative;transition:background .2s}
+.mm-switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
+.mm-switch.on{background:var(--accent)}
+.mm-switch.on::after{transform:translateX(16px)}
+.mm-think+.mm-think{padding-top:2px}
 </style>
 </head>
 <body>
@@ -1431,7 +1446,7 @@ function buildRow(conv, m, i, ctx) {
     else { md.innerHTML = MD.render(m.content, { sources: m.sources }); decorateRuns(md, m); }
     const tail = m.error ? null : buildAnswerTail(m, anim);
     if (tail) bubble.appendChild(tail);
-    if (!m.error && m.files && m.files.length) { const fc = el('div', 'file-cards'); m.files.forEach(f => fc.appendChild(mkFileCard(f))); bubble.appendChild(fc); }
+    if (!m.error && m.files && m.files.length) { const fc = el('div', 'file-cards'); m.files.forEach(f => fc.appendChild(mkFileCard(f, true))); bubble.appendChild(fc); }
   }
   col.appendChild(bubble);
 
@@ -1588,14 +1603,15 @@ function handleLive(id, ev) {
   } else if (ev.type === 'limit') { L.notice = ev.reason || 'Límite de búsquedas alcanzado'; }
   else if (ev.type === 'creating') {
     endRunning(L, ['think', 'read', 'write']); L.writeStep = null;
-    L.fileStep = newStep('out', 'Creando archivo', { detail: ev.name, live: 'Creando el archivo ' + (ev.name || '') });
+    const img = ev.kind === 'image';
+    L.fileStep = newStep('out', img ? 'Generando imagen' : 'Creando archivo', { detail: img ? '' : ev.name, live: img ? 'Generando la imagen…' : 'Creando el archivo ' + (ev.name || ''), ico: img ? 'image' : undefined });
     L.steps.push(L.fileStep);
   } else if (ev.type === 'file') {
     if (!L.fileStep) { L.fileStep = newStep('out', 'Creando archivo', { detail: ev.name }); L.steps.push(L.fileStep); }
-    endStep(L.fileStep, { title: 'Creó el archivo', detail: ev.name + ' · ' + formatFileSize(ev.size || 0), files: [{ name: ev.name, size: ev.size, url: ev.url }] });
+    endStep(L.fileStep, { title: ev.kind === 'image' ? 'Generó la imagen' : 'Creó el archivo', detail: ev.name + ' · ' + formatFileSize(ev.size || 0), files: [{ name: ev.name, size: ev.size, url: ev.url }] });
     L.fileStep = null; L.text = '';
   } else if (ev.type === 'file_error') {
-    if (L.fileStep) { endStep(L.fileStep, { status: 'error', title: 'No se pudo crear el archivo', body: ev.error || '' }); L.fileStep = null; }
+    if (L.fileStep) { endStep(L.fileStep, { status: 'error', title: ev.name === 'imagen' ? 'No se pudo generar la imagen' : 'No se pudo crear el archivo', body: ev.error || '' }); L.fileStep = null; }
   }
   else if (ev.type === 'writing') {
     endRunning(L, ['think', 'read']);
@@ -2146,6 +2162,7 @@ function extractPyRun(reply) { const m = /```\s*(?:python-run|pyrun)[^\n]*\n([\s
 function packSteps(steps) {
   return steps.map(s => {
     const o = { type: s.type, title: s.title, status: s.status === 'run' ? 'done' : s.status };
+    if (s.ico) o.ico = s.ico;
     if (s.detail) o.detail = String(s.detail).slice(0, 300);
     if (s.body) o.body = String(s.body).slice(0, s.type === 'think' ? 3000 : 700);
     const ms = stepMs(s); if (ms) o.ms = ms;
@@ -2167,7 +2184,9 @@ function actSummary(steps, live) {
   const ns = cnt('search'); if (ns) p.push((live ? 'buscando en la web' : 'buscó en la web') + (ns > 1 ? ' (' + ns + ' veces)' : ''));
   const src = steps.reduce((a, s) => a + (s.type === 'search' && s.sources ? s.sources.length : 0), 0);
   if (src && !live) p.push('leyó ' + src + (src === 1 ? ' fuente' : ' fuentes'));
-  const no = cnt('out'); if (no) p.push((live ? 'creando ' : 'creó ') + (no === 1 ? 'un archivo' : no + ' archivos'));
+  const ni = steps.filter(s => s.type === 'out' && s.ico === 'image').length, no = cnt('out') - ni;
+  if (ni) p.push((live ? 'generando ' : 'generó ') + (ni === 1 ? 'una imagen' : ni + ' imágenes'));
+  if (no) p.push((live ? 'creando ' : 'creó ') + (no === 1 ? 'un archivo' : no + ' archivos'));
   const np = cnt('python'); if (np) p.push((live ? 'ejecutando Python' : 'ejecutó Python') + (np > 1 ? ' (' + np + ' veces)' : ''));
   let t = live ? 'Trabajando' + (p.length ? ': ' + p.join(', ') : '') : (p.length ? p.join(', ') : (steps.some(s => s.type === 'think' && s.body) ? 'Razonó' : 'Pensó'));
   t = t.charAt(0).toUpperCase() + t.slice(1);
@@ -2181,7 +2200,7 @@ function buildStep(s, o) {
   const body = hasBody(s);
   const box = el(body ? 'details' : 'div', 'act-step ' + (run ? 'run' : err ? 'err' : 'done'));
   const head = el(body ? 'summary' : 'div', 'act-head');
-  const ic = el('span', 'act-ic'); ic.innerHTML = ico(err ? 'alert' : (STEP_ICO[s.type] || 'spark'), 15); head.appendChild(ic);
+  const ic = el('span', 'act-ic'); ic.innerHTML = ico(err ? 'alert' : (s.ico || STEP_ICO[s.type] || 'spark'), 15); head.appendChild(ic);
   head.appendChild(el('span', 'act-t', s.title));
   if (s.detail) head.appendChild(el('span', 'act-d', s.detail));
   const ms = stepMs(s); if (ms && !run) head.appendChild(el('span', 'act-ms', fmtMs(ms)));
@@ -2214,7 +2233,15 @@ function buildActivity(steps, o) {
 }
 
 /* ---- archivos: tarjetas, descargas, adjuntos ---- */
-function mkFileCard(f) {
+const IMG_EXT = /\.(png|jpe?g|webp|gif)$/i;
+function mkFileCard(f, thumb) {
+  if (thumb && f.url && IMG_EXT.test(f.name || '')) {          // las imágenes se ven directamente en el chat
+    const w = el('div', 'img-out');
+    const a = el('a'); a.href = f.url; a.target = '_blank'; a.rel = 'noopener';
+    const im = new Image(); im.src = f.url; im.alt = 'Imagen generada'; im.loading = 'lazy'; a.appendChild(im); w.appendChild(a);
+    const d = mkFileCard(f, false); d.classList.add('file-card-mini'); w.appendChild(d);
+    return w;
+  }
   const b = el('button', 'file-card'); b.type = 'button'; b.dataset.dl = '1'; b.dataset.key = f.key || ''; b.dataset.url = f.url || ''; b.dataset.name = f.name;
   b.innerHTML = '<span class="fc-ic">' + ico('doc', 18) + '</span><span class="fc-info"><strong></strong><small></small></span><span class="fc-dl">' + ico('dl', 17) + '</span>';
   b.querySelector('strong').textContent = f.name; b.querySelector('small').textContent = 'Descargar · ' + formatFileSize(f.size || 0);
@@ -2433,14 +2460,16 @@ self.onmessage = async (e) => {
 const PROV_COL = { groq: '#F55036', mistral: '#FF7000', openrouter: '#6366F1', sambanova: '#8B5CF6', nvidia: '#76B900', extra: '#64748B' };
 const PROV_TXT = { groq: 'G', mistral: 'M', openrouter: 'OR', sambanova: 'S', nvidia: 'N', extra: '+' };
 const LOGO_URL = {};   // proveedor -> url del logo oficial si existe (o '' si no)
-let PROVS = [], modelSel = null, thinkLevel = 'equilibrado';
+let PROVS = [], modelSel = null, thinkLevel = 'equilibrado', consumoLevel = 'normal', fallbackOn = true;
 try {
   modelSel = JSON.parse(localStorage.getItem('toolboxModel') || 'null');
   thinkLevel = localStorage.getItem('toolboxThink') || 'equilibrado';
+  consumoLevel = localStorage.getItem('toolboxConsumo') || 'normal';
+  fallbackOn = localStorage.getItem('toolboxFallback') !== '0';
 } catch (e) {}
-function saveModelPrefs() { try { localStorage.setItem('toolboxModel', JSON.stringify(modelSel)); localStorage.setItem('toolboxThink', thinkLevel); } catch (e) {} }
+function saveModelPrefs() { try { localStorage.setItem('toolboxModel', JSON.stringify(modelSel)); localStorage.setItem('toolboxThink', thinkLevel); localStorage.setItem('toolboxConsumo', consumoLevel); localStorage.setItem('toolboxFallback', fallbackOn ? '1' : '0'); } catch (e) {} }
 function modelParams() {
-  const o = { razonamiento: thinkLevel };
+  const o = { razonamiento: thinkLevel, consumo: consumoLevel, fallback: fallbackOn };
   if (modelSel && modelSel.provider) { o.provider = modelSel.provider; o.model = modelSel.model; }
   return o;
 }
@@ -2491,15 +2520,6 @@ function renderModelBtn() {
 function renderModelMenu() {
   const m = $('modelMenu'); m.innerHTML = '';
   m.appendChild(el('div', 'mm-title', 'Modelo'));
-  const th = el('div', 'mm-think'); th.appendChild(el('span', null, 'Razonamiento'));
-  const seg = el('div', 'mm-seg');
-  [['rapido', 'Rápido'], ['equilibrado', 'Equilibrado'], ['profundo', 'Profundo']].forEach(([id, lab]) => {
-    const b = el('button', thinkLevel === id ? 'on' : '', lab); b.type = 'button';
-    b.addEventListener('click', () => { thinkLevel = id; saveModelPrefs(); seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
-    seg.appendChild(b);
-  });
-  th.appendChild(seg); th.appendChild(el('small', null, 'Profundo piensa más antes de responder: tarda más pero acierta más en tareas difíciles.')); m.appendChild(th);
-  m.appendChild(el('div', 'mm-sep'));
   const choose = (sel) => { modelSel = sel; saveModelPrefs(); renderModelBtn(); closeModelMenu(); toast(sel ? 'Modelo: ' + modelLabelOf(sel) : 'Modelo: automático'); };
   const auto = el('button', 'mm-item' + (!modelSel ? ' on' : '')); auto.type = 'button';
   const al = el('span', 'plogo plogo-auto'); al.style.width = al.style.height = '22px'; al.innerHTML = star(20); auto.appendChild(al);
@@ -2509,11 +2529,13 @@ function renderModelMenu() {
   PROVS.forEach(p => {
     const head = el('div', 'mm-prov'); head.appendChild(provLogo(p.id, 18)); head.appendChild(el('span', null, p.label));
     const left = Math.max(0, p.limit_day - p.used_day);
-    head.appendChild(el('small', null, !p.available && left <= 0 ? 'Límite alcanzado' : 'Quedan ' + left.toLocaleString('es-ES') + ' hoy'));
+    const blocked = p.blocked_until && p.blocked_until * 1000 > Date.now();
+    const hora = blocked ? new Date(p.blocked_until * 1000).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '';
+    head.appendChild(el('small', blocked ? 'mm-warn' : null, blocked ? 'Bloqueado hasta las ' + hora : (left <= 0 ? 'Límite alcanzado' : 'Quedan ' + left.toLocaleString('es-ES') + ' hoy')));
     m.appendChild(head);
     p.models.forEach(md => {
       const on = modelSel && modelSel.provider === p.id && modelSel.model === md.id;
-      const b = el('button', 'mm-item' + (on ? ' on' : '') + (left <= 0 ? ' off' : '')); b.type = 'button'; b.disabled = left <= 0;
+      const off = left <= 0 || blocked; const b = el('button', 'mm-item' + (on ? ' on' : '') + (off ? ' off' : '')); b.type = 'button'; b.disabled = off;
       b.appendChild(el('span', 'mm-name', md.label));
       if (md.default) b.appendChild(el('small', 'mm-def', 'recomendado'));
       if (on) { const c = el('span', 'mm-check'); c.innerHTML = ico('check', 16); b.appendChild(c); }
@@ -2521,6 +2543,28 @@ function renderModelMenu() {
       m.appendChild(b);
     });
   });
+  m.appendChild(el('div', 'mm-sep'));
+  const th = el('div', 'mm-think'); th.appendChild(el('span', null, 'Razonamiento'));
+  const seg = el('div', 'mm-seg');
+  [['rapido', 'Rápido'], ['equilibrado', 'Equilibrado'], ['profundo', 'Profundo']].forEach(([id, lab]) => {
+    const b = el('button', thinkLevel === id ? 'on' : '', lab); b.type = 'button';
+    b.addEventListener('click', () => { thinkLevel = id; saveModelPrefs(); seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+    seg.appendChild(b);
+  });
+  th.appendChild(seg); th.appendChild(el('small', null, 'Profundo piensa más antes de responder: tarda más pero acierta más en tareas difíciles.')); m.appendChild(th);
+  const co = el('div', 'mm-think'); co.appendChild(el('span', null, 'Consumo de tokens'));
+  const seg2 = el('div', 'mm-seg');
+  [['ahorro', 'Ahorro'], ['normal', 'Normal'], ['completo', 'Completo']].forEach(([id, lab]) => {
+    const b = el('button', consumoLevel === id ? 'on' : '', lab); b.type = 'button';
+    b.addEventListener('click', () => { consumoLevel = id; saveModelPrefs(); seg2.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+    seg2.appendChild(b);
+  });
+  co.appendChild(seg2); co.appendChild(el('small', null, 'Ahorro: respuestas cortas, ideal para que más personas usen la IA a la vez. Completo: respuestas largas para proyectos grandes.')); m.appendChild(co);
+  const fb = el('button', 'mm-toggle'); fb.type = 'button';
+  const fbt = el('span', 'mm-name'); fbt.appendChild(el('span', null, 'Respaldo automático')); fbt.appendChild(el('small', null, 'Si el modelo elegido falla o su proveedor llega al límite, usa otro en su lugar.'));
+  const sw = el('span', 'mm-switch' + (fallbackOn ? ' on' : '')); fb.appendChild(fbt); fb.appendChild(sw);
+  fb.addEventListener('click', () => { fallbackOn = !fallbackOn; saveModelPrefs(); sw.classList.toggle('on', fallbackOn); });
+  m.appendChild(fb);
 
 }
 function placeModelMenu() {
