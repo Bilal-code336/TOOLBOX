@@ -155,46 +155,78 @@ class BusquedaError(Exception):
 # PROVEEDORES DE IA CON RESPALDO AUTOMÁTICO
 # ============================================================
 
-IA_ESPERA_429 = int(os.environ.get("IA_ESPERA_429", "25"))
+IA_ESPERA_429 = int(os.environ.get("IA_ESPERA_429", "60"))
 IA_ORDEN = [
     p.strip().lower()
-    for p in os.environ.get("IA_ORDEN", "groq,mistral,openrouter,sambanova,nvidia,extra").split(",")
+    for p in os.environ.get("IA_ORDEN", "groq,mistral,cloudflare,nvidia,pollinations,openrouter,sambanova,extra").split(",")
     if p.strip()
 ]
 
-# Modelos gratuitos que se ofrecen en el selector, por proveedor (el primero es el predeterminado).
+# Modelos GRATUITOS que se ofrecen en el selector, por proveedor (el primero es el predeterminado).
+# Comprobados con la documentación y listas públicas a noviembre de 2026; los catálogos gratuitos cambian a menudo.
+# Si un modelo deja de existir, el servidor lo aparta una hora y usa otro automáticamente.
 # Se pueden cambiar sin tocar el código con variables de entorno, p. ej.:
 #   MODELOS_GROQ="openai/gpt-oss-120b,llama-3.3-70b-versatile"      MODELO_GROQ="..." (predeterminado)
-# Si un modelo deja de existir, el servidor lo aparta una hora y usa otro automáticamente.
 MODELOS_DEF = {
-    "groq": ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile",
-             "meta-llama/llama-4-scout-17b-16e-instruct"],
-    "mistral": ["mistral-small-latest", "mistral-large-latest", "codestral-latest"],
+    "groq": ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant",
+             "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3.8-27b", "qwen/qwen3-32b"],
+    "mistral": ["mistral-small-latest", "mistral-medium-latest", "mistral-large-latest", "magistral-medium-latest",
+                "magistral-small-latest", "codestral-latest", "ministral-8b-latest", "ministral-3b-latest",
+                "open-mistral-nemo"],
+    "cloudflare": ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/qwen/qwen3.8-27b", "@cf/openai/gpt-oss-120b",
+                   "@cf/openai/gpt-oss-20b", "@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/google/gemma-4-26b-a4b-it",
+                   "@cf/google/gemma-3-12b-it", "@cf/qwen/qwen2.5-coder-32b-instruct", "@cf/zai-org/glm-4.7-flash",
+                   "@cf/nvidia/nemotron-3-120b-a12b", "@cf/meta/llama-3.1-8b-instruct-fast",
+                   "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b"],
+    "nvidia": [MODELO_NVIDIA, "deepseek-ai/deepseek-v4.1-flash", "mistralai/mistral-large-4-1t-a52b",
+               "qwen/qwen3-coder-480b-a35b-instruct", "qwen/qwen3.5-122b-a10b",
+               "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "openai/gpt-oss-20b", "google/gemma-4-31b-it",
+               "qwen/qwen2.5-coder-32b-instruct", "deepseek-ai/deepseek-v4-pro"],
+    "pollinations": ["openai-fast", "openai", "mistral", "gemini-fast"],
     "openrouter": ["openai/gpt-oss-120b:free", "openai/gpt-oss-20b:free", "meta-llama/llama-3.3-70b-instruct:free"],
     "sambanova": ["Meta-Llama-3.3-70B-Instruct", "DeepSeek-V3.1"],
-    "nvidia": [MODELO_NVIDIA],
     "extra": [],
 }
-# Máximo de tokens por respuesta (cada proveedor tiene su propio tope; se puede ajustar con MAXTOKENS_<PROVEEDOR>)
-TOKENS_DEF = {"groq": 16000, "mistral": 8000, "openrouter": 8000, "sambanova": 6000, "nvidia": NVIDIA_MAX_TOKENS, "extra": 8000}
+# Máximo de tokens por respuesta en nivel «Completo» (cada proveedor tiene su tope; ajustable con MAXTOKENS_<PROVEEDOR>)
+TOKENS_DEF = {"groq": 8000, "mistral": 8000, "cloudflare": 6000, "nvidia": NVIDIA_MAX_TOKENS, "pollinations": 4000,
+              "openrouter": 8000, "sambanova": 6000, "extra": 8000}
+# Niveles de consumo que elige el usuario: «Ahorro» deja respuestas cortas, ideal para que lo use mucha gente a la vez
+TOKENS_NIVEL = {"ahorro": int(os.environ.get("TOKENS_AHORRO", "1200")), "normal": int(os.environ.get("TOKENS_NORMAL", "4000"))}
 
-# Límites de uso POR PROVEEDOR y por persona (IP): (mensajes por hora, mensajes por día).
-# Son muy generosos; se pueden cambiar con LIMITE_IA_<PROVEEDOR>_HORA y LIMITE_IA_<PROVEEDOR>_DIA.
+# Límites de uso por persona (IP) y por proveedor: (mensajes por hora, mensajes por día). El RPM/TPM propio de cada
+# proveedor NO se toca: cuando un proveedor llega a su límite se BLOQUEA EL PROVEEDOR ENTERO hasta que se reinicia.
 LIMITES_IA_DEF = {
-    "groq": (200, 2000), "mistral": (200, 2000), "openrouter": (150, 1500),
-    "sambanova": (200, 2000), "nvidia": (150, 1500), "extra": (150, 1500),
+    "groq": (200, 2000), "mistral": (200, 2000), "cloudflare": (100, 600), "nvidia": (150, 1500),
+    "pollinations": (100, 800), "openrouter": (150, 1500), "sambanova": (200, 2000), "extra": (150, 1500),
 }
 
 ETIQUETAS_IA = {
-    "groq": "Groq", "mistral": "Mistral", "openrouter": "OpenRouter",
-    "sambanova": "SambaNova", "nvidia": "NVIDIA", "extra": "Extra",
+    "groq": "Groq", "mistral": "Mistral", "cloudflare": "Cloudflare", "nvidia": "NVIDIA",
+    "pollinations": "Pollinations", "openrouter": "OpenRouter", "sambanova": "SambaNova", "extra": "Extra",
 }
 NOMBRES_MODELO = {
     "openai/gpt-oss-120b": "GPT-OSS 120B", "openai/gpt-oss-20b": "GPT-OSS 20B",
-    "llama-3.3-70b-versatile": "Llama 3.3 70B", "meta-llama/llama-4-scout-17b-16e-instruct": "Llama 4 Scout",
-    "mistral-small-latest": "Mistral Small", "mistral-large-latest": "Mistral Large", "codestral-latest": "Codestral",
+    "llama-3.3-70b-versatile": "Llama 3.3 70B", "llama-3.1-8b-instant": "Llama 3.1 8B",
+    "meta-llama/llama-4-scout-17b-16e-instruct": "Llama 4 Scout", "qwen/qwen3.8-27b": "Qwen 3.8 27B",
+    "qwen/qwen3-32b": "Qwen 3 32B",
+    "mistral-small-latest": "Mistral Small", "mistral-medium-latest": "Mistral Medium", "mistral-large-latest": "Mistral Large",
+    "magistral-medium-latest": "Magistral Medium", "magistral-small-latest": "Magistral Small", "codestral-latest": "Codestral",
+    "ministral-8b-latest": "Ministral 8B", "ministral-3b-latest": "Ministral 3B", "open-mistral-nemo": "Mistral Nemo",
     "meta-llama/llama-3.3-70b-instruct": "Llama 3.3 70B", "Meta-Llama-3.3-70B-Instruct": "Llama 3.3 70B",
-    "DeepSeek-V3.1": "DeepSeek V3.1", "nvidia/nemotron-3-ultra-550b-a55b": "Nemotron 3 Ultra",
+    "DeepSeek-V3.1": "DeepSeek V3.1",
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast": "Llama 3.3 70B (rápido)", "@cf/qwen/qwen3.8-27b": "Qwen 3.8 27B",
+    "@cf/openai/gpt-oss-120b": "GPT-OSS 120B", "@cf/openai/gpt-oss-20b": "GPT-OSS 20B",
+    "@cf/meta/llama-4-scout-17b-16e-instruct": "Llama 4 Scout", "@cf/google/gemma-4-26b-a4b-it": "Gemma 4 26B",
+    "@cf/google/gemma-3-12b-it": "Gemma 3 12B", "@cf/qwen/qwen2.5-coder-32b-instruct": "Qwen 2.5 Coder 32B",
+    "@cf/zai-org/glm-4.7-flash": "GLM 4.7 Flash", "@cf/nvidia/nemotron-3-120b-a12b": "Nemotron 3 120B",
+    "@cf/meta/llama-3.1-8b-instruct-fast": "Llama 3.1 8B (rápido)",
+    "@cf/mistralai/mistral-small-3.1-24b-instruct": "Mistral Small 3.1", "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b": "DeepSeek R1 32B",
+    "nvidia/nemotron-3-ultra-550b-a55b": "Nemotron 3 Ultra", "deepseek-ai/deepseek-v4.1-flash": "DeepSeek V4.1 Flash",
+    "deepseek-ai/deepseek-v4-pro": "DeepSeek V4 Pro", "mistralai/mistral-large-4-1t-a52b": "Mistral Large 4",
+    "qwen/qwen3-coder-480b-a35b-instruct": "Qwen3 Coder 480B", "qwen/qwen3.5-122b-a10b": "Qwen 3.5 122B",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": "Nemotron 3 Nano Omni", "google/gemma-4-31b-it": "Gemma 4 31B",
+    "qwen/qwen2.5-coder-32b-instruct": "Qwen 2.5 Coder 32B",
+    "openai-fast": "GPT Nano (rápido)", "openai": "GPT Nano", "mistral": "Mistral Small", "gemini-fast": "Gemini Flash Lite",
 }
 
 
@@ -215,35 +247,39 @@ def _lista_modelos(nombre, defecto):
         lista.insert(0, defecto)
     vistos, salida = set(), []
     for m in lista:
-        if m not in vistos:
+        if m and m not in vistos:
             vistos.add(m)
             salida.append(m)
-    # El predeterminado va siempre el primero
-    if defecto in salida:
+    if defecto in salida:               # el predeterminado va siempre el primero
         salida.remove(defecto)
         salida.insert(0, defecto)
     return salida
 
 
+CF_CUENTA = (os.environ.get("CLOUDFLARE_ACCOUNT_ID") or "").strip()
+
+
 def _definir_proveedores():
-    """Lista de proveedores con clave configurada, en el orden de IA_ORDEN."""
+    """Lista de proveedores listos para usar, en el orden de IA_ORDEN."""
+    cf_url = f"https://api.cloudflare.com/client/v4/accounts/{CF_CUENTA}/ai/v1/chat/completions" if CF_CUENTA else ""
+    # nombre: (variable de la clave, url, modelo predeterminado, ¿la clave es obligatoria?)
     catalogo = {
-        "groq": ("GROQ_API_KEY",
-                 os.environ.get("GROQ_URL", "https://api.groq.com/openai/v1/chat/completions"),
-                 os.environ.get("MODELO_GROQ", MODELOS_DEF["groq"][0])),
-        "mistral": ("MISTRAL_API_KEY",
-                    os.environ.get("MISTRAL_URL", "https://api.mistral.ai/v1/chat/completions"),
-                    os.environ.get("MODELO_MISTRAL", MODELOS_DEF["mistral"][0])),
-        "openrouter": ("OPENROUTER_API_KEY",
-                       os.environ.get("OPENROUTER_URL", "https://openrouter.ai/api/v1/chat/completions"),
-                       os.environ.get("MODELO_OPENROUTER", MODELOS_DEF["openrouter"][0])),
-        "sambanova": ("SAMBANOVA_API_KEY",
-                      os.environ.get("SAMBANOVA_URL", "https://api.sambanova.ai/v1/chat/completions"),
-                      os.environ.get("MODELO_SAMBANOVA", MODELOS_DEF["sambanova"][0])),
-        "nvidia": ("NVIDIA_API_KEY", NVIDIA_URL, MODELO_NVIDIA),
-        "extra": ("EXTRA_API_KEY",
-                  os.environ.get("EXTRA_URL", ""),
-                  os.environ.get("MODELO_EXTRA", "")),
+        "groq": ("GROQ_API_KEY", os.environ.get("GROQ_URL", "https://api.groq.com/openai/v1/chat/completions"),
+                 os.environ.get("MODELO_GROQ", MODELOS_DEF["groq"][0]), True),
+        "mistral": ("MISTRAL_API_KEY", os.environ.get("MISTRAL_URL", "https://api.mistral.ai/v1/chat/completions"),
+                    os.environ.get("MODELO_MISTRAL", MODELOS_DEF["mistral"][0]), True),
+        "cloudflare": ("CLOUDFLARE_API_TOKEN", cf_url,
+                       os.environ.get("MODELO_CLOUDFLARE", MODELOS_DEF["cloudflare"][0]), True),
+        "nvidia": ("NVIDIA_API_KEY", NVIDIA_URL, MODELO_NVIDIA, True),
+        # Pollinations funciona SIN clave (nivel anónimo, con límites bajos); con clave de enter.pollinations.ai sube el límite
+        "pollinations": ("POLLINATIONS_API_KEY",
+                         os.environ.get("POLLINATIONS_URL", "https://gen.pollinations.ai/v1/chat/completions"),
+                         os.environ.get("MODELO_POLLINATIONS", MODELOS_DEF["pollinations"][0]), False),
+        "openrouter": ("OPENROUTER_API_KEY", os.environ.get("OPENROUTER_URL", "https://openrouter.ai/api/v1/chat/completions"),
+                       os.environ.get("MODELO_OPENROUTER", MODELOS_DEF["openrouter"][0]), True),
+        "sambanova": ("SAMBANOVA_API_KEY", os.environ.get("SAMBANOVA_URL", "https://api.sambanova.ai/v1/chat/completions"),
+                      os.environ.get("MODELO_SAMBANOVA", MODELOS_DEF["sambanova"][0]), True),
+        "extra": ("EXTRA_API_KEY", os.environ.get("EXTRA_URL", ""), os.environ.get("MODELO_EXTRA", ""), True),
     }
     lista = []
     vistos = set()
@@ -251,9 +287,11 @@ def _definir_proveedores():
         if nombre in vistos or nombre not in catalogo:
             continue
         vistos.add(nombre)
-        variable, url, modelo = catalogo[nombre]
+        variable, url, modelo, obligatoria = catalogo[nombre]
         clave = (os.environ.get(variable) or "").strip()
-        if not clave or not url or not modelo:
+        if nombre == "pollinations" and os.environ.get("POLLINATIONS_ACTIVO", "1") == "0":
+            continue
+        if (obligatoria and not clave) or not url or not modelo:
             continue
         try:
             tokens = int(os.environ.get(f"MAXTOKENS_{nombre.upper()}") or os.environ.get("IA_MAX_TOKENS") or TOKENS_DEF.get(nombre, 8000))
@@ -266,8 +304,7 @@ def _definir_proveedores():
             "modelo_def": modelo,
             "modelos": _lista_modelos(nombre, modelo),
             "clave": clave,
-            # Los campos extra (chat_template_kwargs...) son solo de NVIDIA; los demás los rechazan
-            "extras": nombre == "nvidia",
+            "extras": nombre == "nvidia",   # los campos extra de NVIDIA los rechazan los demás
             "max_tokens": tokens,
         })
     return lista
@@ -278,20 +315,27 @@ PROVEEDORES_IA = _definir_proveedores()
 # Se mantiene el nombre antiguo porque otras rutas lo comprueban: ahora significa "hay alguna IA lista".
 nvidia_client_ok = bool(PROVEEDORES_IA)
 if nvidia_client_ok:
-    print("[OK] Proveedores de IA (en orden):", ", ".join(f"{p['nombre']}:{'/'.join(p['modelos'])}" for p in PROVEEDORES_IA))
+    print("[OK] Proveedores de IA (en orden):", ", ".join(f"{p['nombre']}({len(p['modelos'])} modelos)" for p in PROVEEDORES_IA))
 else:
-    print("\n[ERROR] No hay ninguna clave de IA. Añade GROQ_API_KEY, MISTRAL_API_KEY, OPENROUTER_API_KEY, NVIDIA_API_KEY...\n")
+    print("\n[ERROR] No hay ninguna clave de IA. Añade GROQ_API_KEY, MISTRAL_API_KEY, CLOUDFLARE_API_TOKEN...\n")
 
 _ia_lock = threading.Lock()
 _ia_ultimo = None     # último proveedor que respondió: sirve para avisar al usuario cuando cambia
-_ia_libre_desde = {}  # "proveedor|modelo" (o "proveedor|*") -> momento a partir del cual vuelve a usarse
+_ia_libre_desde = {}  # "proveedor|modelo" (o "proveedor|*" = proveedor entero) -> momento en que vuelve a estar disponible
+
+
+def _hasta_medianoche_utc():
+    """Segundos hasta las 00:00 UTC (cuando se reinician casi todos los cupos diarios)."""
+    ahora = datetime.now(timezone.utc)
+    sig = (ahora + timedelta(days=1)).replace(hour=0, minute=0, second=5, microsecond=0)
+    return max(60, int((sig - ahora).total_seconds()))
 
 
 def _marcar_ocupado(prov, segundos, todo=False):
-    """Aparta un modelo (o, con todo=True, el proveedor entero) durante unos segundos."""
+    """Aparta un modelo (o, con todo=True, el proveedor ENTERO) durante unos segundos."""
     clave = prov["nombre"] + "|" + ("*" if todo else prov["modelo"])
     with _ia_lock:
-        _ia_libre_desde[clave] = time.time() + segundos
+        _ia_libre_desde[clave] = max(_ia_libre_desde.get(clave, 0), time.time() + segundos)
 
 
 def _libre_desde(prov):
@@ -299,7 +343,31 @@ def _libre_desde(prov):
         return max(_ia_libre_desde.get(prov["nombre"] + "|*", 0), _ia_libre_desde.get(prov["nombre"] + "|" + prov["modelo"], 0))
 
 
-# ---- límites de uso por proveedor y persona ----
+def _bloqueo_proveedor(nombre):
+    """Momento (epoch) hasta el que está bloqueado el proveedor entero, o 0 si no lo está."""
+    with _ia_lock:
+        t = _ia_libre_desde.get(nombre + "|*", 0)
+    return t if t > time.time() else 0
+
+
+def _espera_429(e, prov):
+    """Segundos que hay que dejar descansar a un proveedor que ha llegado a su límite (hasta que se reinicie)."""
+    d = (e.detalle or "").lower()
+    # Cloudflare: cupo diario de «neurons» agotado -> hasta las 00:00 UTC
+    if prov["nombre"] == "cloudflare" and re.search(r"neuron|daily|allocation|4006", d):
+        return _hasta_medianoche_utc()
+    if e.espera:
+        return int(min(max(e.espera, 1), 86400))
+    m = re.search(r"try again in\s*(?:(\d+)h)?\s*(?:(\d+)m(?!s))?\s*(?:([\d.]+)s)?", d)
+    if m and any(m.groups()):
+        h, mi, s = int(m.group(1) or 0), int(m.group(2) or 0), float(m.group(3) or 0)
+        return int(min(max(h * 3600 + mi * 60 + s + 1, 1), 86400))
+    if re.search(r"per day|daily|tokens per day|\brpd\b|\btpd\b|quota", d):
+        return _hasta_medianoche_utc()
+    return IA_ESPERA_429
+
+
+# ---- límites de uso por persona y proveedor ----
 _uso_ia = {}          # (ip, proveedor) -> lista de momentos de uso (últimas 24 h)
 _uso_lock = threading.Lock()
 
@@ -343,12 +411,13 @@ def registrar_uso_ia(ip, nombre):
 
 def _candidatos(ctx=None):
     """
-    Devuelve (lista de modelos a probar en orden, nombres de proveedores que han llegado a su límite).
-    Primero lo que ha elegido el usuario; luego, el modelo predeterminado de cada proveedor en el orden configurado.
-    Los que están descansando (por 429 o error) van al final; los que han llegado a su límite de uso, fuera.
+    Devuelve (modelos a probar en orden, proveedores que han llegado a su límite de uso, {proveedor: momento de reinicio}).
+    Primero lo que ha elegido el usuario; después (si el respaldo está activado) el modelo predeterminado de cada proveedor.
+    Los proveedores BLOQUEADOS por haber llegado a su límite de peticiones o tokens quedan fuera hasta que se reinicien.
     """
     ctx = ctx or {}
     ip = ctx.get("ip") or "?"
+    respaldo = ctx.get("fallback", True) is not False
     cand = []
 
     def anadir(p, m):
@@ -359,21 +428,31 @@ def _candidatos(ctx=None):
     if pref:
         m = ctx.get("model") if ctx.get("model") in pref["modelos"] else pref["modelo_def"]
         anadir(pref, m)
-        for m2 in pref["modelos"]:
-            anadir(pref, m2)
-    for p in PROVEEDORES_IA:
-        anadir(p, p["modelo_def"])
+        if respaldo:
+            for m2 in pref["modelos"]:
+                anadir(pref, m2)
+    if respaldo or not pref:
+        for p in PROVEEDORES_IA:
+            anadir(p, p["modelo_def"])
 
     limitados = set()
+    bloqueados = {}
     libres, ocupados = [], []
     ahora = time.time()
     for v in cand:
         if v["nombre"] in limitados or limite_alcanzado(ip, v["nombre"]):
             limitados.add(v["nombre"])
             continue
-        (libres if _libre_desde(v) <= ahora else ocupados).append(v)
+        bloqueo = _bloqueo_proveedor(v["nombre"])
+        if bloqueo:                             # el proveedor llegó a su límite: bloqueado ENTERO hasta que se reinicie
+            bloqueados[v["nombre"]] = bloqueo
+            continue
+        hasta = _libre_desde(v)                 # (solo ese modelo, por error o porque no existe)
+        if hasta - ahora > 120:
+            continue
+        (libres if hasta <= ahora else ocupados).append(v)
     ocupados.sort(key=_libre_desde)
-    return libres + ocupados, limitados
+    return libres + ocupados, limitados, bloqueados
 
 
 def _proveedores_en_orden():
@@ -400,10 +479,9 @@ def modelo_actual():
 
 
 def cabeceras_ia(prov):
-    cab = {
-        "Authorization": f"Bearer {prov['clave']}",
-        "Content-Type": "application/json",
-    }
+    cab = {"Content-Type": "application/json"}
+    if prov.get("clave"):                       # Pollinations funciona también sin clave
+        cab["Authorization"] = f"Bearer {prov['clave']}"
     if prov["nombre"] == "openrouter":
         cab["HTTP-Referer"] = os.environ.get("SITE_URL", "https://toolbox-zci6.onrender.com")
         cab["X-Title"] = "TOOLBOX"
@@ -1756,19 +1834,26 @@ def _extras_razonamiento(prov):
     return "gpt-oss" in prov["modelo"].lower() and prov["nombre"] in ("groq", "openrouter")
 
 
+def _extras_nvidia(prov):
+    """Los campos de «pensar» (chat_template_kwargs) solo los entienden los modelos Nemotron de NVIDIA."""
+    return bool(prov["extras"]) and "nemotron" in prov["modelo"].lower()
+
+
 def _tiene_extras(prov):
-    return bool(prov["extras"]) or _extras_razonamiento(prov)
+    return _extras_nvidia(prov) or _extras_razonamiento(prov)
 
 
 def cuerpo_ia(prov, mensajes, tools=None, stream=False, extras=True, ctx=None):
     esfuerzo = ESFUERZO.get((ctx or {}).get("razonamiento"), "medium")
+    # Nivel de consumo: «ahorro» y «normal» limitan los tokens por respuesta (así llega para más gente); «completo» usa el tope del proveedor
+    tope = TOKENS_NIVEL.get((ctx or {}).get("consumo"), prov["max_tokens"])
     cuerpo = {
         "model": prov["modelo"],
         "messages": mensajes,
         "stream": stream,
-        "max_tokens": prov["max_tokens"],  # sin esto algunos servidores aplican un tope bajo y cortan las respuestas
+        "max_tokens": min(prov["max_tokens"], tope),  # sin esto algunos servidores aplican un tope bajo y cortan las respuestas
     }
-    if extras and prov["extras"]:
+    if extras and _extras_nvidia(prov):
         pensar = NVIDIA_PENSAR or esfuerzo == "high"
         cuerpo["chat_template_kwargs"] = {"enable_thinking": pensar}
         if not pensar:
@@ -1807,21 +1892,36 @@ def _enviar_proveedor(prov, mensajes, tools, stream, timeout, ctx=None):
         return r
 
 
+def _hora_reinicio(ts):
+    """Texto corto de cuándo se reinicia un bloqueo."""
+    resto = int(ts - time.time())
+    if resto < 90:
+        return "en menos de un minuto"
+    if resto < 3600:
+        return f"en unos {max(1, round(resto / 60))} min"
+    return "a las " + datetime.fromtimestamp(ts, timezone.utc).strftime("%H:%M") + " UTC"
+
+
 def _abrir_respuesta(mensajes, tools, stream, timeout, ctx=None):
     """
     Prueba los modelos en orden (primero el que eligió el usuario) hasta que uno responda bien.
-    Devuelve (respuesta, proveedor). Un 429 o un fallo del servidor deja descansar a ese modelo un rato.
-    Los proveedores que han llegado a su límite de uso de la persona se saltan.
+    Devuelve (respuesta, proveedor).
+    · Si un proveedor llega a su límite (429), se BLOQUEA EL PROVEEDOR ENTERO hasta que se reinicie (no solo ese modelo).
+    · Si un modelo no existe (404) se aparta solo ese modelo una hora.
+    · Con «fallback» desactivado no se cambia de modelo: se avisa de lo que pasa.
     """
     global _ia_ultimo
     ctx = ctx if ctx is not None else {}
     ip = ctx.get("ip") or "?"
     solicitado = ctx.get("provider")
+    respaldo = ctx.get("fallback", True) is not False
     ultimo = None
-    limitados = set()
+    limitados, bloqueados = set(), {}
     for vuelta in range(2):
-        candidatos, limitados = _candidatos(ctx)
+        candidatos, limitados, bloqueados = _candidatos(ctx)
         for prov in candidatos:
+            if _bloqueo_proveedor(prov["nombre"]):
+                continue                        # lo acaba de bloquear otro intento de esta misma petición
             try:
                 r = _enviar_proveedor(prov, mensajes, tools, stream, timeout, ctx)
                 _lanzar_si_error(r)
@@ -1836,27 +1936,40 @@ def _abrir_respuesta(mensajes, tools, stream, timeout, ctx=None):
                     ctx["contado"] = True
                 motivo = ""
                 if cambio and solicitado:
-                    motivo = "limite" if solicitado in limitados else "ocupado"
+                    motivo = "limite" if (solicitado in limitados or solicitado in bloqueados) else "ocupado"
                 return r, dict(prov, cambio=cambio, motivo=motivo)
             except ErrorNVIDIA as e:
                 ultimo = e
-                if e.status == 429:
-                    _marcar_ocupado(prov, min(e.espera or IA_ESPERA_429, 900))
+                if e.status == 429 or (e.status in (400, 402, 403) and prov["nombre"] == "cloudflare"
+                                       and re.search(r"neuron|daily|allocation", (e.detalle or "").lower())):
+                    espera = _espera_429(e, prov)
+                    _marcar_ocupado(prov, espera, todo=True)     # se bloquea el PROVEEDOR hasta que se reinicie
+                    print(f"[IA] {prov['nombre']} bloqueado {espera}s ({e.detalle[:100] if e.detalle else '429'})")
                 elif e.status in (401, 402, 403):
-                    _marcar_ocupado(prov, 600, todo=True)  # clave o saldo mal: no insistir cada petición
+                    _marcar_ocupado(prov, 600, todo=True)        # clave o saldo mal: no insistir en cada petición
                 elif e.status == 404:
-                    _marcar_ocupado(prov, 3600)            # ese modelo no existe o no está disponible
+                    _marcar_ocupado(prov, 3600)                  # ese modelo no existe o no está disponible
+                elif e.status == 413:
+                    pass                                         # petición demasiado grande para su límite por minuto: probar otro
                 elif e.status >= 500:
                     _marcar_ocupado(prov, 15)
                 print(f"[IA] {prov['nombre']}:{prov['modelo']} falló ({e.status}): {(e.detalle or '')[:150]}")
-        # Si todos están saturados, una segunda vuelta tras una pausa corta suele bastar
+        # Si todos estaban saturados un instante, una segunda vuelta tras una pausa corta suele bastar
         if vuelta == 0 and ultimo is not None and ultimo.status == 429:
-            time.sleep(2)
-            continue
+            prox = min((t for t in (_bloqueo_proveedor(p["nombre"]) for p in PROVEEDORES_IA) if t), default=0)
+            if prox and prox - time.time() <= 6:           # límites por segundo (p. ej. Mistral): basta esperar un instante
+                time.sleep(max(0.5, prox - time.time() + 0.2))
+                continue
         break
-    if ultimo is None and limitados:
-        nombres = ", ".join(ETIQUETAS_IA.get(n, n) for n in sorted(limitados))
-        raise ErrorNVIDIA(429, f"Has llegado al límite de uso de {nombres}. Elige otro modelo en el selector o vuelve más tarde.")
+    if ultimo is None:
+        partes = []
+        for n in sorted(limitados):
+            partes.append(f"{ETIQUETAS_IA.get(n, n)} (tu límite de uso)")
+        for n, t in sorted(bloqueados.items()):
+            partes.append(f"{ETIQUETAS_IA.get(n, n)} (se reinicia {_hora_reinicio(t)})")
+        if partes:
+            extra = "" if respaldo else " Activa el respaldo automático en el selector de modelos o elige otro proveedor."
+            raise ErrorNVIDIA(429, "Sin disponibilidad ahora mismo: " + "; ".join(partes) + "." + extra)
     raise ultimo or ErrorNVIDIA(500, "No hay ningún proveedor de IA configurado.")
 
 
@@ -1884,11 +1997,32 @@ def _lanzar_si_error(r):
     raise ErrorNVIDIA(r.status_code, detalle or f"Error {r.status_code}", espera)
 
 
+def _partes_contenido(partes):
+    """De un contenido en forma de lista saca (texto visible, razonamiento)."""
+    texto, razon = [], []
+    for p in partes:
+        if isinstance(p, str):
+            texto.append(p)
+        elif isinstance(p, dict):
+            if p.get("type") == "text":
+                texto.append(p.get("text") or "")
+            elif p.get("type") == "thinking":
+                th = p.get("thinking")
+                if isinstance(th, list):
+                    razon.extend((x.get("text") or "") for x in th if isinstance(x, dict))
+                elif isinstance(th, str):
+                    razon.append(th)
+    return "".join(texto), "".join(razon)
+
+
 def llamar_nvidia(mensajes, tools=None, timeout=120, ctx=None):
     """Llama a la IA (con respaldo entre proveedores), sin streaming; para herramientas cortas."""
     r, _prov = _abrir_respuesta(mensajes, tools, False, timeout, ctx)
     try:
-        return r.json()["choices"][0]["message"]
+        msg = r.json()["choices"][0]["message"]
+        if isinstance(msg.get("content"), list):
+            msg["content"] = _partes_contenido(msg["content"])[0]
+        return msg
     except (ValueError, KeyError, IndexError, TypeError):
         raise ErrorNVIDIA(502, "La IA devolvió una respuesta no válida.")
 
@@ -1929,6 +2063,9 @@ def llamar_nvidia_stream(mensajes, tools=None, ctx=None):
 
             texto = delta.get("content")
             razon = delta.get("reasoning") or delta.get("reasoning_content") or delta.get("reasoning_text")
+            if isinstance(texto, list):               # p. ej. Magistral: el contenido llega en partes (texto / pensamiento)
+                texto, razon_parte = _partes_contenido(texto)
+                razon = razon or razon_parte
             if texto:
                 contenido.append(texto)
                 yield ("delta", texto)
@@ -2076,10 +2213,15 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False, ctx=
         print("⚠️ Búsqueda web desactivada: falta la variable TAVILY_API_KEY en Render.")
 
     archivos_ok = ARCHIVOS_ACTIVOS
-    archivos = []         # archivos que crea la IA en esta respuesta
+    imagenes_ok = IMAGENES_ACTIVAS
+    archivos = []         # archivos e imágenes que crea la IA en esta respuesta
+    consumo = (ctx or {}).get("consumo")
+    breve = consumo == "ahorro"
+    if breve:
+        mensajes = mensajes[-6:]      # en modo ahorro se envía menos historial: menos tokens por mensaje
 
     conversacion = [
-        {"role": "system", "content": construir_system_prompt(web_disponible, idioma, archivos_ok, python)}
+        {"role": "system", "content": construir_system_prompt(web_disponible, idioma, archivos_ok, python, imagenes_ok, breve)}
     ] + mensajes
 
     fuentes = []          # todas las fuentes de esta respuesta (id global)
@@ -2096,6 +2238,8 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False, ctx=
             herramientas.append(HERRAMIENTA_WEB)
         if archivos_ok and ronda < rondas_max:
             herramientas.append(HERRAMIENTA_ARCHIVO)
+        if imagenes_ok and ronda < rondas_max:
+            herramientas.append(HERRAMIENTA_IMAGEN)
         usar_herramienta = bool(herramientas)
 
         try:
@@ -2108,7 +2252,8 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False, ctx=
                     web_error = web_error or "No se pudo usar la búsqueda en la web en esta respuesta."
                 web_disponible = False
                 archivos_ok = False
-                conversacion[0]["content"] = construir_system_prompt(False, idioma, False, python)
+                imagenes_ok = False
+                conversacion[0]["content"] = construir_system_prompt(False, idioma, False, python, False, breve)
                 msg = yield from ronda_modelo(conversacion, None, ctx)
             else:
                 raise
@@ -2143,6 +2288,39 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False, ctx=
         for llamada in llamadas:
             funcion = llamada.get("function") or {}
             id_llamada = llamada.get("id") or ""
+
+            if funcion.get("name") == "generar_imagen":
+                try:
+                    args_i = json.loads(funcion.get("arguments") or "{}")
+                except ValueError:
+                    args_i = {}
+                if not isinstance(args_i, dict):
+                    args_i = {}
+                yield {"type": "creating", "name": "imagen", "kind": "image"}
+                try:
+                    info = generar_imagen_cf(args_i.get("prompt"), args_i.get("formato"), ip)
+                except ValueError as e:
+                    conversacion.append({
+                        "role": "tool", "tool_call_id": id_llamada,
+                        "content": f"No se pudo generar la imagen: {e} Díselo al usuario con amabilidad.",
+                    })
+                    yield {"type": "file_error", "name": "imagen", "error": str(e)}
+                    continue
+                except Exception:
+                    print(traceback.format_exc())
+                    conversacion.append({
+                        "role": "tool", "tool_call_id": id_llamada,
+                        "content": "No se pudo generar la imagen por un error interno. Díselo al usuario.",
+                    })
+                    yield {"type": "file_error", "name": "imagen", "error": "Error interno al generar la imagen."}
+                    continue
+                archivos.append(info)
+                yield dict(info, type="file")
+                conversacion.append({
+                    "role": "tool", "tool_call_id": id_llamada,
+                    "content": "Imagen generada y mostrada al usuario en el chat. Confirma en una frase qué has creado y ofrece ajustes; no pongas enlaces.",
+                })
+                continue
 
             if funcion.get("name") == "crear_archivo":
                 try:
@@ -2267,7 +2445,7 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False, ctx=
             })
 
 
-def construir_system_prompt(web_disponible, idioma=None, archivos=False, python=False):
+def construir_system_prompt(web_disponible, idioma=None, archivos=False, python=False, imagenes=False, breve=False):
     hoy = datetime.now(timezone.utc).strftime("%d/%m/%Y")
     base = (
         f"Eres TOOLBOX AI, un asistente experto, honesto y práctico. Hoy es {hoy}. "
@@ -2309,6 +2487,11 @@ def construir_system_prompt(web_disponible, idioma=None, archivos=False, python=
         base += FRAGMENTO_ARCHIVOS
     if python:
         base += FRAGMENTO_PYTHON
+    if imagenes:
+        base += FRAGMENTO_IMAGENES
+    if breve:
+        base += ("\n\nMODO AHORRO: responde de forma breve y directa (unas 150 palabras como máximo salvo que el usuario pida más). "
+                 "Sin introducciones ni resúmenes finales.")
     base += linea_idioma(idioma)
     return base
 
@@ -2336,22 +2519,23 @@ def sse(evento):
 
 @app.route("/api/ai/providers")
 def ai_providers():
-    """Modelos disponibles (solo de proveedores con clave) y el uso de esta persona. NUNCA devuelve claves."""
+    """Modelos disponibles (solo de proveedores configurados) y el estado/uso de esta persona. NUNCA devuelve claves."""
     ip = ip_cliente()
     ahora = time.time()
     lista = []
     for p in PROVEEDORES_IA:
         por_hora, por_dia = _limites_ia(p["nombre"])
         hora, dia = uso_ia(ip, p["nombre"])
+        bloqueo = _bloqueo_proveedor(p["nombre"])
         lista.append({
             "id": p["nombre"],
             "label": ETIQUETAS_IA.get(p["nombre"], p["nombre"].capitalize()),
-            "available": not limite_alcanzado(ip, p["nombre"]) and _libre_desde(dict(p, modelo=p["modelo_def"])) <= ahora,
+            "available": not limite_alcanzado(ip, p["nombre"]) and not bloqueo,
+            "blocked_until": int(bloqueo) if bloqueo else 0,
             "limit_day": por_dia, "used_day": dia, "limit_hour": por_hora, "used_hour": hora,
             "models": [{"id": m, "label": etiqueta_modelo(m), "default": m == p["modelo_def"]} for m in p["modelos"]],
         })
-    actual = modelo_actual()
-    return jsonify({"ok": True, "providers": lista, "default": actual})
+    return jsonify({"ok": True, "providers": lista, "default": modelo_actual(), "images": IMAGENES_ACTIVAS})
 
 
 @app.route("/api/ai/stream", methods=["POST"])
@@ -2371,6 +2555,8 @@ def ai_stream():
         "provider": str(data.get("provider") or "").strip().lower()[:30],
         "model": str(data.get("model") or "").strip()[:120],
         "razonamiento": str(data.get("razonamiento") or "equilibrado").strip().lower()[:20],
+        "consumo": str(data.get("consumo") or "normal").strip().lower()[:20],
+        "fallback": data.get("fallback") is not False,
     }
 
     def generar():
@@ -2927,6 +3113,153 @@ def guardar_archivo_salida(nombre, contenido):
             pass
         raise
     return {"id": fid, "name": nombre, "size": os.path.getsize(ruta), "url": "/api/files/" + fid}
+
+
+# ============================================================
+# GENERAR IMÁGENES (herramienta «generar_imagen» de la IA) con modelos gratuitos de Cloudflare Workers AI.
+# Usa una API independiente de la del chat: CLOUDFLARE_IMG_ACCOUNT_ID + CLOUDFLARE_IMG_API_TOKEN
+# (si no existen, usa las del chat: CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN).
+# No hay botón: el usuario simplemente pide «dibújame…» y la IA decide usarla.
+# ============================================================
+IMG_CUENTA = (os.environ.get("CLOUDFLARE_IMG_ACCOUNT_ID") or os.environ.get("CLOUDFLARE_ACCOUNT_ID") or "").strip()
+IMG_TOKEN = (os.environ.get("CLOUDFLARE_IMG_API_TOKEN") or os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
+IMAGENES_ACTIVAS = bool(IMG_CUENTA and IMG_TOKEN) and os.environ.get("IMAGENES_IA", "1") != "0"
+# En este orden se prueban si uno falla o está agotado (el primero es el más barato y rápido)
+IMG_MODELOS = [m.strip() for m in os.environ.get(
+    "MODELOS_IMAGEN",
+    "@cf/black-forest-labs/flux-1-schnell,@cf/black-forest-labs/flux-2-klein-9b,"
+    "@cf/leonardo/phoenix-1.0,@cf/stabilityai/stable-diffusion-xl-base-1.0"
+).split(",") if m.strip()]
+LIMITE_IMG_DIA = int(os.environ.get("LIMITE_IMG_DIA", "15"))                # por persona y día
+LIMITE_IMG_GLOBAL_DIA = int(os.environ.get("LIMITE_IMG_GLOBAL_DIA", "45"))  # entre todos (cada imagen gasta ~170 «neurons» de los 10.000 diarios)
+_img_uso = {}            # (fecha UTC, ip) -> nº de imágenes
+_img_global = {}         # fecha UTC -> nº de imágenes
+_img_bloqueado = {}      # modelo -> momento en que vuelve a probarse
+_img_lock = threading.Lock()
+TAM_IMAGEN = {"cuadrada": (1024, 1024), "horizontal": (1344, 768), "vertical": (768, 1344)}
+
+HERRAMIENTA_IMAGEN = {
+    "type": "function",
+    "function": {
+        "name": "generar_imagen",
+        "description": (
+            "Genera una imagen a partir de una descripción. Úsala SOLO cuando el usuario pida dibujar, crear, generar o "
+            "ilustrar una imagen, foto, logo, póster o similar."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "prompt": {"type": "string", "description": "Descripción detallada EN INGLÉS: sujeto, estilo, luz, composición, colores."},
+                "formato": {"type": "string", "enum": ["cuadrada", "horizontal", "vertical"], "description": "Forma de la imagen (por defecto cuadrada)."},
+            },
+            "required": ["prompt"],
+        },
+    },
+}
+
+FRAGMENTO_IMAGENES = (
+    "\n\nIMÁGENES: si el usuario te pide dibujar, crear o generar una imagen (ilustración, logo, póster, foto…), usa la "
+    "herramienta 'generar_imagen' con una descripción detallada en inglés (sujeto, estilo, luz, composición, colores). "
+    "La imagen se muestra sola en el chat: no pongas enlaces ni la describas entera; di en una frase qué has creado y "
+    "ofrece ajustes. No la uses si no piden una imagen."
+)
+
+
+def _img_comprobar_limites(ip):
+    hoy = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    with _img_lock:
+        if _img_global.get(hoy, 0) >= LIMITE_IMG_GLOBAL_DIA:
+            raise ValueError("Se ha agotado el cupo diario de imágenes de TOOLBOX AI. Se reinicia a las 00:00 UTC.")
+        if _img_uso.get((hoy, ip), 0) >= LIMITE_IMG_DIA:
+            raise ValueError(f"Has llegado a tu límite de {LIMITE_IMG_DIA} imágenes por día. Se reinicia a las 00:00 UTC.")
+    return hoy
+
+
+def _img_registrar(hoy, ip):
+    with _img_lock:
+        _img_global[hoy] = _img_global.get(hoy, 0) + 1
+        _img_uso[(hoy, ip)] = _img_uso.get((hoy, ip), 0) + 1
+        for k in [k for k in _img_uso if k[0] != hoy]:
+            _img_uso.pop(k, None)
+        for k in [k for k in _img_global if k != hoy]:
+            _img_global.pop(k, None)
+
+
+def _img_llamar(modelo, prompt, ancho, alto):
+    """Llama a un modelo de imagen de Workers AI y devuelve los bytes de la imagen."""
+    import base64
+    url = f"https://api.cloudflare.com/client/v4/accounts/{IMG_CUENTA}/ai/run/{modelo}"
+    cab = {"Authorization": f"Bearer {IMG_TOKEN}"}
+    try:
+        if "flux-2" in modelo:
+            # La familia FLUX.2 solo acepta multipart/form-data, aunque solo lleve texto
+            r = requests.post(url, headers=cab, timeout=90, files={
+                "prompt": (None, prompt), "width": (None, str(ancho)), "height": (None, str(alto)),
+            })
+        elif "flux-1-schnell" in modelo:
+            r = requests.post(url, headers=cab, timeout=90, json={"prompt": prompt, "steps": 6})
+        else:
+            r = requests.post(url, headers=cab, timeout=90, json={"prompt": prompt, "width": ancho, "height": alto})
+    except requests.Timeout:
+        raise ErrorNVIDIA(504, "La generación de imagen tardó demasiado.")
+    except requests.RequestException as e:
+        raise ErrorNVIDIA(502, f"No se pudo conectar con Cloudflare: {e}")
+    if r.status_code >= 400:
+        detalle = ""
+        try:
+            errs = r.json().get("errors") or []
+            detalle = "; ".join(str(x.get("message", "")) for x in errs if isinstance(x, dict))
+        except ValueError:
+            detalle = r.text[:200]
+        raise ErrorNVIDIA(r.status_code, detalle or f"Error {r.status_code}")
+    tipo = (r.headers.get("content-type") or "").lower()
+    if "json" in tipo:                                  # {"result": {"image": "<base64>"}}
+        try:
+            datos = r.json()
+            b64 = ((datos.get("result") or {}).get("image")) if isinstance(datos, dict) else None
+        except ValueError:
+            b64 = None
+        if not b64:
+            raise ErrorNVIDIA(502, "Cloudflare no devolvió ninguna imagen.")
+        return base64.b64decode(b64)
+    return r.content                                    # SDXL, Phoenix…: la imagen llega directa
+
+
+def generar_imagen_cf(prompt, formato, ip):
+    """Genera la imagen (probando los modelos en orden) y la guarda. Devuelve {id,name,size,url,kind}."""
+    prompt = str(prompt or "").strip()[:1500]
+    if not prompt:
+        raise ValueError("Falta la descripción de la imagen.")
+    ancho, alto = TAM_IMAGEN.get(str(formato or "cuadrada").lower(), TAM_IMAGEN["cuadrada"])
+    hoy = _img_comprobar_limites(ip)
+    ultimo = None
+    for modelo in IMG_MODELOS:
+        if _img_bloqueado.get(modelo, 0) > time.time():
+            continue
+        try:
+            datos = _img_llamar(modelo, prompt, ancho, alto)
+        except ErrorNVIDIA as e:
+            ultimo = e
+            if e.status in (429, 400, 403) and re.search(r"neuron|daily|allocation|limit|quota", (e.detalle or "").lower()):
+                _img_bloqueado[modelo] = time.time() + _hasta_medianoche_utc()
+            elif e.status in (404, 401, 403):
+                _img_bloqueado[modelo] = time.time() + 3600
+            else:
+                _img_bloqueado[modelo] = time.time() + 30
+            print(f"[IMG] {modelo} falló ({e.status}): {(e.detalle or '')[:120]}")
+            continue
+        if not datos or len(datos) < 200:
+            continue
+        ext = "png" if datos[:4] == b"\x89PNG" else ("jpg" if datos[:2] == b"\xff\xd8" else "png")
+        _limpiar_salida_antigua()
+        fid = uuid.uuid4().hex
+        nombre = f"imagen-{fid[:6]}.{ext}"
+        ruta = os.path.join(CARPETA_SALIDA, f"{fid}__{nombre}")
+        with open(ruta, "wb") as f:
+            f.write(datos)
+        _img_registrar(hoy, ip)
+        return {"id": fid, "name": nombre, "size": len(datos), "url": "/api/files/" + fid, "kind": "image"}
+    raise ValueError("No se pudo generar la imagen ahora mismo" + (f" ({ultimo.detalle[:120]})" if ultimo and ultimo.detalle else "") + ". Inténtalo más tarde.")
 
 
 # Prompts del sistema para herramientas de texto
