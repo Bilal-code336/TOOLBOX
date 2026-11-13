@@ -530,6 +530,13 @@ details.act-step>summary::after{margin-left:6px;color:var(--muted)}
 .mm-switch.on{background:var(--accent)}
 .mm-switch.on::after{transform:translateX(16px)}
 .mm-think+.mm-think{padding-top:2px}
+
+/* ---------- sin sesión ---------- */
+.mm-prov.locked,.mm-item.locked{opacity:.38}
+.mm-item.locked{cursor:pointer}
+.mm-item.locked:hover{opacity:.62}
+.mm-guest{display:flex;flex-direction:column;gap:8px;margin:2px 4px 6px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:13px;line-height:1.4;color:var(--text)}
+.mm-guest button{align-self:flex-start;padding:6px 14px;border-radius:999px;background:var(--send-bg);color:var(--send-fg);font-size:13px;font-weight:500}
 </style>
 </head>
 <body>
@@ -1248,7 +1255,8 @@ async function askChat(messages, signal, onEvent) {
 
 function buildPayload(conv) {
   const CITA = /\s*\[\d{1,2}(?:\s*,\s*\d{1,2})*\]/g; // las citas de turnos anteriores no valen en el nuevo
-  const kept = conv.messages.filter(m => !m.error).slice(-CFG.maxHistory);
+  const desde = conv.mem && conv.mem.upTo <= conv.messages.length ? conv.mem.upTo : 0;   // lo anterior va resumido en la memoria
+  const kept = conv.messages.slice(desde).filter(m => !m.error).slice(-CFG.maxHistory);
   const msgs = kept.map(m => {
     let content = (m.sources && m.sources.length) ? m.content.replace(CITA, '') : m.content;
     if (m.role === 'user' && m.files && m.files.length) content += m.files.map(f => '\n\n[Archivo adjunto: ' + f.name + ']\n\n' + (f.inject || '')).join('');
@@ -1806,6 +1814,7 @@ async function send(textOverride) {
 async function requestReply(c) {
   const r = R(c.id);
   r.busy = true; r.controller = new AbortController();
+  MEMTEXT = (c.mem && c.mem.upTo <= c.messages.length) ? c.mem.text : '';
   const L = r.live = newLive();
   L.steps = pendingSteps.splice(0).concat([newStep('think', 'Analizando la pregunta')]);
   if (c.id === currentId) startTypingRow(); updateSend();
@@ -1854,6 +1863,8 @@ async function requestReply(c) {
     else toast('Nueva respuesta en “' + c.title + '”');
     renderSidebar();
     autoTitle(c, false);
+    updateMemory(c);
+    if (typeof refreshGuest === 'function') refreshGuest();
   } catch (e) {
     r.busy = false; r.controller = null;
     if (e && e.name === 'AbortError') { PY.kill(); toast('Respuesta detenida'); if (c.id === currentId) renderThread({ keepScroll: true }); }
@@ -2127,6 +2138,23 @@ function bind() {
   window.addEventListener('offline', () => { setOnline(false); toast('Sin conexión a internet'); });
 }
 
+/* ---- memoria de la conversación: el mismo resumen para cualquier modelo, aunque cambie el proveedor ---- */
+let MEMTEXT = '';
+const MEM_KEEP = 8, MEM_START = 14, memBusy = new Set();
+async function updateMemory(c) {
+  if (memBusy.has(c.id)) return;
+  const valida = c.mem && c.mem.upTo <= c.messages.length;
+  const desde = valida ? c.mem.upTo : 0, hasta = c.messages.length - MEM_KEEP;
+  if (c.messages.length < MEM_START || hasta - desde < 4) return;
+  const nuevos = c.messages.slice(desde, hasta).filter(m => !m.error).map(m => ({ role: m.role, content: (m.content || '') + (m.files && m.files.length ? ' [archivos: ' + m.files.map(x => x.name).join(', ') + ']' : '') }));
+  if (!nuevos.length) return;
+  memBusy.add(c.id);
+  try {
+    const r = await fetch('/api/ai/memory', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ memory: valida ? c.mem.text : '', messages: nuevos }) });
+    const d = await r.json();
+    if (d && d.ok && typeof d.memory === 'string') { c.mem = { text: d.memory, upTo: hasta }; save(); }
+  } catch (e) {} finally { memBusy.delete(c.id); }
+}
 /* =========================================================
    ARCHIVOS, PASOS DE ACTIVIDAD Y PYTHON
 ========================================================= */
@@ -2460,6 +2488,7 @@ self.onmessage = async (e) => {
 const PROV_COL = { groq: '#F55036', mistral: '#FF7000', openrouter: '#6366F1', sambanova: '#8B5CF6', nvidia: '#76B900', extra: '#64748B' };
 const PROV_TXT = { groq: 'G', mistral: 'M', openrouter: 'OR', sambanova: 'S', nvidia: 'N', extra: '+' };
 const LOGO_URL = {};   // proveedor -> url del logo oficial si existe (o '' si no)
+let LOGGED = true, GUEST = null;
 let PROVS = [], modelSel = null, thinkLevel = 'equilibrado', consumoLevel = 'normal', fallbackOn = true;
 try {
   modelSel = JSON.parse(localStorage.getItem('toolboxModel') || 'null');
@@ -2470,6 +2499,7 @@ try {
 function saveModelPrefs() { try { localStorage.setItem('toolboxModel', JSON.stringify(modelSel)); localStorage.setItem('toolboxThink', thinkLevel); localStorage.setItem('toolboxConsumo', consumoLevel); localStorage.setItem('toolboxFallback', fallbackOn ? '1' : '0'); } catch (e) {} }
 function modelParams() {
   const o = { razonamiento: thinkLevel, consumo: consumoLevel, fallback: fallbackOn };
+  if (MEMTEXT) o.memory = MEMTEXT;
   if (modelSel && modelSel.provider) { o.provider = modelSel.provider; o.model = modelSel.model; }
   return o;
 }
@@ -2501,10 +2531,15 @@ function modelLabelOf(sel) {
 async function loadProviders() {
   try {
     const r = await fetch('/api/ai/providers'); const d = await r.json();
-    if (d && d.ok) PROVS = d.providers || [];
+    if (d && d.ok) { PROVS = d.providers || []; LOGGED = !!d.logged_in; GUEST = d.guest || null; }
   } catch (e) {}
   if (modelSel && !PROVS.some(p => p.id === modelSel.provider && p.models.some(m => m.id === modelSel.model))) { modelSel = null; saveModelPrefs(); }
+  if (modelSel && PROVS.some(p => p.id === modelSel.provider && p.locked)) { modelSel = null; saveModelPrefs(); }   // sin cuenta solo Groq
   renderModelBtn();
+}
+function goLogin() { try { sessionStorage.setItem('toolboxReturn', location.href); } catch (e) {} location.href = '/login.html'; }
+function refreshGuest() {
+  loadProviders().then(() => { if (GUEST && GUEST.remaining > 0 && GUEST.remaining <= 3) toast('Te quedan ' + GUEST.remaining + ' mensajes sin cuenta. Inicia sesión para seguir sin límite.'); });
 }
 function renderModelBtn() {
   const b = $('modelBtn'); if (!b) return;
@@ -2520,6 +2555,10 @@ function renderModelBtn() {
 function renderModelMenu() {
   const m = $('modelMenu'); m.innerHTML = '';
   m.appendChild(el('div', 'mm-title', 'Modelo'));
+  if (GUEST) {
+    const gb = el('div', 'mm-guest'); gb.appendChild(el('span', null, 'Sin cuenta: te quedan ' + GUEST.remaining + ' de ' + GUEST.limit + ' mensajes y solo puedes usar Groq.'));
+    const bt = el('button', null, 'Iniciar sesión'); bt.type = 'button'; bt.addEventListener('click', goLogin); gb.appendChild(bt); m.appendChild(gb);
+  }
   const choose = (sel) => { modelSel = sel; saveModelPrefs(); renderModelBtn(); closeModelMenu(); toast(sel ? 'Modelo: ' + modelLabelOf(sel) : 'Modelo: automático'); };
   const auto = el('button', 'mm-item' + (!modelSel ? ' on' : '')); auto.type = 'button';
   const al = el('span', 'plogo plogo-auto'); al.style.width = al.style.height = '22px'; al.innerHTML = star(20); auto.appendChild(al);
@@ -2527,19 +2566,19 @@ function renderModelMenu() {
   auto.appendChild(at); if (!modelSel) { const c = el('span', 'mm-check'); c.innerHTML = ico('check', 16); auto.appendChild(c); }
   auto.addEventListener('click', () => choose(null)); m.appendChild(auto);
   PROVS.forEach(p => {
-    const head = el('div', 'mm-prov'); head.appendChild(provLogo(p.id, 18)); head.appendChild(el('span', null, p.label));
+    const head = el('div', 'mm-prov' + (p.locked ? ' locked' : '')); head.appendChild(provLogo(p.id, 18)); head.appendChild(el('span', null, p.label));
     const left = Math.max(0, p.limit_day - p.used_day);
     const blocked = p.blocked_until && p.blocked_until * 1000 > Date.now();
     const hora = blocked ? new Date(p.blocked_until * 1000).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '';
-    head.appendChild(el('small', blocked ? 'mm-warn' : null, blocked ? 'Bloqueado hasta las ' + hora : (left <= 0 ? 'Límite alcanzado' : 'Quedan ' + left.toLocaleString('es-ES') + ' hoy')));
+    head.appendChild(el('small', blocked && !p.locked ? 'mm-warn' : null, p.locked ? '🔒 Requiere cuenta' : blocked ? 'Bloqueado hasta las ' + hora : (left <= 0 ? 'Límite alcanzado' : 'Quedan ' + left.toLocaleString('es-ES') + ' hoy')));
     m.appendChild(head);
     p.models.forEach(md => {
       const on = modelSel && modelSel.provider === p.id && modelSel.model === md.id;
-      const off = left <= 0 || blocked; const b = el('button', 'mm-item' + (on ? ' on' : '') + (off ? ' off' : '')); b.type = 'button'; b.disabled = off;
+      const off = left <= 0 || blocked; const b = el('button', 'mm-item' + (on ? ' on' : '') + (off && !p.locked ? ' off' : '') + (p.locked ? ' locked' : '')); b.type = 'button'; b.disabled = off && !p.locked;
       b.appendChild(el('span', 'mm-name', md.label));
       if (md.default) b.appendChild(el('small', 'mm-def', 'recomendado'));
       if (on) { const c = el('span', 'mm-check'); c.innerHTML = ico('check', 16); b.appendChild(c); }
-      b.addEventListener('click', () => choose({ provider: p.id, model: md.id }));
+      b.addEventListener('click', () => p.locked ? goLogin() : choose({ provider: p.id, model: md.id }));
       m.appendChild(b);
     });
   });
