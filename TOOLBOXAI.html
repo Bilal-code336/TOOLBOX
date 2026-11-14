@@ -537,6 +537,15 @@ details.act-step>summary::after{margin-left:6px;color:var(--muted)}
 .mm-item.locked:hover{opacity:.62}
 .mm-guest{display:flex;flex-direction:column;gap:8px;margin:2px 4px 6px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:13px;line-height:1.4;color:var(--text)}
 .mm-guest button{align-self:flex-start;padding:6px 14px;border-radius:999px;background:var(--send-bg);color:var(--send-fg);font-size:13px;font-weight:500}
+
+/* ---------- botón de inicio de sesión ---------- */
+.login-btn{display:inline-flex;align-items:center;height:36px;padding:0 16px;margin-right:6px;border-radius:999px;background:var(--send-bg);color:var(--send-fg);font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;transition:transform .15s,opacity .15s}
+.login-btn:hover{transform:translateY(-1px);opacity:.9}
+.login-btn .lb-short{display:none}
+.account-btn{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:6px;border-radius:50%;background:var(--accent);color:#fff;font-weight:600;font-size:14px;text-decoration:none}
+.guest-box{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:13px;line-height:1.4}
+.guest-login{align-self:flex-start;padding:6px 14px;border-radius:999px;background:var(--send-bg);color:var(--send-fg);font-size:13px;font-weight:500;text-decoration:none}
+@media(max-width:640px){.login-btn .lb-long{display:none}.login-btn .lb-short{display:inline}.login-btn{padding:0 12px}}
 </style>
 </head>
 <body>
@@ -567,6 +576,7 @@ details.act-step>summary::after{margin-left:6px;color:var(--muted)}
     <nav class="conv-list" id="convList"></nav>
 
     <div class="sb-foot">
+      <div class="guest-box" id="guestBox" hidden><span id="guestText"></span><a class="guest-login" href="/login.html">Iniciar sesión · es gratis</a></div>
       <button class="link-btn" id="clearAll" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>Borrar todo</button>
       <div class="status">
         <span class="status-av"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5v25M5.2 9.75l21.6 12.5M26.8 9.75 5.2 22.25"/><path d="M16 9.5 11 6M16 9.5 21 6M16 22.5 11 26M16 22.5 21 26" opacity=".55"/></svg></span>
@@ -587,6 +597,8 @@ details.act-step>summary::after{margin-left:6px;color:var(--muted)}
         </div>
       </div>
       <div class="head-right">
+        <a class="login-btn" id="loginBtn" href="/login.html" hidden><span class="lb-long">Iniciar sesión</span><span class="lb-short">Entrar</span></a>
+        <a class="account-btn" id="accountBtn" href="/community.html" hidden></a>
         <button class="icon-btn" id="newChatTop" title="Nueva conversación (Alt N)" aria-label="Nueva conversación"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="icon-btn" id="themeBtn" title="Cambiar tema" aria-label="Cambiar tema"></button>
         <button class="icon-btn" id="moreBtn" title="Más opciones" aria-label="Más opciones" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -850,7 +862,7 @@ const MD = (() => {
     const st = [];
     const keep = h => { st.push(h); return '\u0000' + (st.length - 1) + '\u0001'; };
     t = t.replace(/`([^`\n]+)`/g, (_, c) => keep('<code>' + c + '</code>'));
-    t = t.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, (_, txt, url) => keep('<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + fmt(txt) + '</a>'));
+    t = t.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+|\/(?!\/)[\w.\/?=&%#-]*)\)/g, (_, txt, url) => keep('<a href="' + url + '"' + (url.charAt(0) === '/' ? '' : ' target="_blank" rel="noopener noreferrer"') + '>' + fmt(txt) + '</a>'));
     t = t.replace(/(^|[\s(])(https?:\/\/[^\s<]*[^\s<.,;:!?)\]])/g, (_, p, url) => p + keep('<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>'));
     if (CITES) t = t.replace(/\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\](?!\()/g, (m, nums) => {
       const ids = nums.split(/\s*,\s*/).map(Number);
@@ -1775,6 +1787,7 @@ async function send(textOverride) {
   if (files.length && !text) text = files.length === 1 ? 'He adjuntado el archivo «' + files[0].name + '». Por favor, analízalo.' : 'He adjuntado ' + files.length + ' archivos. Por favor, analízalos.';
   if (!text && !files.length) return;
   if (readingFiles) return;
+  if (guestBlocked()) { showGuestLimit(); return; }      // sin cuenta: máximo de mensajes
 
   let c = current() || createConversation(false);
   const r = R(c.id);
@@ -1806,6 +1819,7 @@ async function send(textOverride) {
 
   c.messages.push({ role: 'user', content: text, ts: Date.now(), style: pendingStyle || undefined, files: fileInfos.length ? fileInfos.map(f => ({ name: f.name, size: f.size, chars: f.chars, text: f.text, inject: f.inject })) : undefined });
   if (c.messages.filter(m => m.role === 'user').length === 1 && !c.titleLocked) { c.title = smartTitle(text); c.titleAuto = false; }
+  guestCountMessage();
   touch(c); input.value = ''; delete drafts[c.id]; resizeInput(); updateCounter();
   pendingStyle = null; renderChips(); stick = true;
   save(); renderSidebar(); renderThread({ animateLast: true });
@@ -2534,12 +2548,55 @@ async function loadProviders() {
     if (d && d.ok) { PROVS = d.providers || []; LOGGED = !!d.logged_in; GUEST = d.guest || null; }
   } catch (e) {}
   if (modelSel && !PROVS.some(p => p.id === modelSel.provider && p.models.some(m => m.id === modelSel.model))) { modelSel = null; saveModelPrefs(); }
+  normProvs();
   if (modelSel && PROVS.some(p => p.id === modelSel.provider && p.locked)) { modelSel = null; saveModelPrefs(); }   // sin cuenta solo Groq
-  renderModelBtn();
+  renderModelBtn(); renderAuthUI();
+}
+/* ---- sesión: botón de inicio de sesión, límite de invitado y modelos bloqueados ---- */
+const GUEST_PROVS = ['groq'], GUEST_LIMIT = 10;
+let AUTH_USER;            // undefined = aún no se sabe · null = sin sesión · objeto = con sesión
+function isGuest() { return AUTH_USER === null || (AUTH_USER === undefined && LOGGED === false); }
+function guestTimes() { try { return JSON.parse(localStorage.getItem('toolboxGuest') || '[]').filter(t => Date.now() - t < 86400000); } catch (e) { return []; } }
+function guestCountMessage() {
+  if (!isGuest()) return;
+  try { const a = guestTimes(); a.push(Date.now()); localStorage.setItem('toolboxGuest', JSON.stringify(a)); } catch (e) {}
+  renderAuthUI();
+}
+function guestInfo() {
+  if (!isGuest()) return null;
+  const limit = GUEST ? GUEST.limit : GUEST_LIMIT, used = Math.max(guestTimes().length, GUEST ? GUEST.used : 0);
+  return { limit, used, remaining: Math.max(0, limit - used) };
+}
+function guestBlocked() { const g = guestInfo(); return !!g && g.remaining <= 0; }
+function showGuestLimit() {
+  const c = current() || createConversation(false);
+  c.messages.push({ role: 'assistant', content: 'Has usado tus ' + GUEST_LIMIT + ' mensajes sin cuenta. [Inicia sesión](/login.html) (es gratis) para seguir sin límite.', ts: Date.now(), error: true });
+  save(); renderThread();
+}
+function normProvs() { PROVS.forEach(p => { if (p.locked === undefined) p.locked = isGuest() && !GUEST_PROVS.includes(p.id); else if (AUTH_USER === null && !GUEST_PROVS.includes(p.id)) p.locked = true; }); }
+function renderAuthUI() {
+  const g = guestInfo(), lb = $('loginBtn'), gb = $('guestBox'), ab = $('accountBtn');
+  if (lb) lb.hidden = !g;
+  if (gb) { gb.hidden = !g; if (g) $('guestText').textContent = 'Sin cuenta · te quedan ' + g.remaining + ' de ' + g.limit + ' mensajes'; }
+  if (ab) {
+    ab.hidden = !AUTH_USER;
+    if (AUTH_USER) { const n = AUTH_USER.username || AUTH_USER.name || AUTH_USER.email || 'U'; ab.textContent = String(n).charAt(0).toUpperCase(); ab.title = 'Mi cuenta · ' + n; }
+  }
+  normProvs(); renderModelBtn();
+}
+async function loadAuth() {
+  try {
+    const r = await fetch('/api/auth/me', { cache: 'no-store', credentials: 'same-origin' });
+    const d = await r.json();
+    AUTH_USER = d && d.ok ? (d.user || null) : undefined;
+  } catch (e) { AUTH_USER = undefined; }
+  if (AUTH_USER !== undefined) LOGGED = !!AUTH_USER;
+  renderAuthUI();
+  if (modelSel && PROVS.some(p => p.id === modelSel.provider && p.locked)) { modelSel = null; saveModelPrefs(); renderModelBtn(); }
 }
 function goLogin() { try { sessionStorage.setItem('toolboxReturn', location.href); } catch (e) {} location.href = '/login.html'; }
 function refreshGuest() {
-  loadProviders().then(() => { if (GUEST && GUEST.remaining > 0 && GUEST.remaining <= 3) toast('Te quedan ' + GUEST.remaining + ' mensajes sin cuenta. Inicia sesión para seguir sin límite.'); });
+  loadProviders().then(() => { const gi = guestInfo(); if (gi && gi.remaining > 0 && gi.remaining <= 3) toast('Te ' + (gi.remaining === 1 ? 'queda 1 mensaje' : 'quedan ' + gi.remaining + ' mensajes') + ' sin cuenta. Inicia sesión para seguir sin límite.'); });
 }
 function renderModelBtn() {
   const b = $('modelBtn'); if (!b) return;
@@ -2555,8 +2612,9 @@ function renderModelBtn() {
 function renderModelMenu() {
   const m = $('modelMenu'); m.innerHTML = '';
   m.appendChild(el('div', 'mm-title', 'Modelo'));
-  if (GUEST) {
-    const gb = el('div', 'mm-guest'); gb.appendChild(el('span', null, 'Sin cuenta: te quedan ' + GUEST.remaining + ' de ' + GUEST.limit + ' mensajes y solo puedes usar Groq.'));
+  const gi = guestInfo();
+  if (gi) {
+    const gb = el('div', 'mm-guest'); gb.appendChild(el('span', null, 'Sin cuenta: te quedan ' + gi.remaining + ' de ' + gi.limit + ' mensajes y solo puedes usar Groq.'));
     const bt = el('button', null, 'Iniciar sesión'); bt.type = 'button'; bt.addEventListener('click', goLogin); gb.appendChild(bt); m.appendChild(gb);
   }
   const choose = (sel) => { modelSel = sel; saveModelPrefs(); renderModelBtn(); closeModelMenu(); toast(sel ? 'Modelo: ' + modelLabelOf(sel) : 'Modelo: automático'); };
@@ -2625,6 +2683,7 @@ $('modelBtn').addEventListener('click', e => {
 document.addEventListener('click', e => { const m = $('modelMenu'); if (!m.hidden && !m.contains(e.target)) closeModelMenu(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modelMenu').hidden) closeModelMenu(); });
 loadProviders();
+loadAuth();
 
 
 /* =========================================================
