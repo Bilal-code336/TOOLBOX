@@ -2,175 +2,565 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#0f1213">
 <title>Iniciar sesión — TOOLBOX</title>
+<link rel="icon" type="image/svg+xml" href="/faviconia.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,750&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#111412;--card:#1a1d1b;--ink:#f1f2ee;--muted:#9aa39d;--line:#2b302d;--line-strong:#3a403c;--icon-bg:#232825;--accent:#e07a56;--bad:#e5695c;--chip-bg:#f1f2ee;--chip-fg:#121614}
-body.light{color-scheme:light;--bg:#f4f5f2;--card:#fff;--ink:#121614;--muted:#5a635e;--line:#dcdfd8;--line-strong:#c2c7bf;--icon-bg:#edefea;--accent:#c85f3c;--bad:#b83b30;--chip-bg:#121614;--chip-fg:#fff}
+:root{
+  color-scheme:dark;
+  --bg:#0f1213; --panel:#14181a; --raised:#1b2123; --line:#2a3235; --line-2:#3b4548;
+  --ink:#eceff0; --muted:#8f9b9e; --accent:#2cc4d8; --accent-ink:#052a30; --accent-soft:rgba(44,196,216,.13);
+  --ok:#5ce0a4; --bad:#ff8f84; --bad-soft:rgba(255,143,132,.11);
+  --display:'Bricolage Grotesque','Inter',system-ui,sans-serif;
+  --ui:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+body.light{
+  color-scheme:light;
+  --bg:#f3f6f6; --panel:#e7eded; --raised:#ffffff; --line:#d3dedf; --line-2:#b6c5c8;
+  --ink:#0e2c32; --muted:#5b7276; --accent:#12808f; --accent-ink:#ffffff; --accent-soft:rgba(18,128,143,.1);
+  --ok:#0f7a55; --bad:#bf3a2d; --bad-soft:rgba(191,58,45,.08);
+}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;border-bottom:1px solid var(--line)}
-.brand{font:700 13px ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--ink);text-decoration:none}
-.top a.back{font-size:14px;color:var(--muted);text-decoration:none}
-.top a:hover{color:var(--ink)}
-.wrap{display:grid;place-items:start center;padding:48px 16px 64px}
-.card{width:min(440px,100%);padding:32px 30px 28px;border:1px solid var(--line);border-radius:18px;background:var(--card);animation:in .4s cubic-bezier(.16,1,.3,1)}
-@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-h1{margin:0 0 6px;font-size:26px;line-height:1.15;letter-spacing:-.03em}
-.sub{margin:0 0 22px;color:var(--muted);line-height:1.55}
-#googleBox[hidden]{display:none}
-#googleBtn{display:flex;justify-content:center;min-height:44px;color-scheme:light}
-.or{display:flex;align-items:center;gap:12px;margin:18px 0 4px;font:500 11px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:16px 0;padding:4px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
-.tabs button{height:34px;border:0;border-radius:8px;background:none;color:var(--muted);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
-.tabs button:disabled{opacity:.45;cursor:not-allowed}
-label{display:block;margin-bottom:14px;font-weight:600;font-size:13px}
-input{display:block;width:100%;height:44px;margin-top:6px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-family:inherit;font-weight:400;font-size:15px}
-input:hover{border-color:var(--line-strong)}
-input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
-.pw{display:block;position:relative}
-.pw input{padding-right:78px}
-.pw button{position:absolute;right:6px;top:50%;translate:0 -50%;height:32px;padding:0 10px;border:0;border-radius:7px;background:none;color:var(--muted);font-family:inherit;font-weight:600;font-size:12px;cursor:pointer}
-.pw button:hover{color:var(--ink);background:var(--icon-bg)}
-.hint{margin:-6px 0 14px;font-size:12px;color:var(--muted)}
-.err{margin:0 0 14px;padding:10px 12px;border:1px solid var(--bad);border-radius:10px;background:color-mix(in srgb,var(--bad) 12%,transparent);font-size:13px;line-height:1.45}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--ui);-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
 [hidden]{display:none!important}
-.go{width:100%;height:46px;border:0;border-radius:11px;background:var(--chip-bg);color:var(--chip-fg);font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
-.go:hover{opacity:.9}
-.go:disabled{opacity:.6;cursor:progress}
-.go:focus-visible,.tabs button:focus-visible,.pw button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
-.foot{margin:20px 0 0;text-align:center;font-size:13px}
-.foot a{color:var(--muted)}
-.foot a:hover{color:var(--ink)}
-.code-input{margin:10px 0 14px;height:60px;text-align:center;letter-spacing:.5em;padding-left:.5em;font-family:ui-monospace,Consolas,monospace;font-weight:600;font-size:28px}
-.linkbtn{padding:0;border:0;background:none;color:var(--muted);font-family:inherit;font-size:inherit;text-decoration:underline;cursor:pointer}
-.linkbtn:hover:not(:disabled){color:var(--ink)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-60px;z-index:20;padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
+
+/* ---------- estructura ---------- */
+.shell{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"bar bar" "story stage"}
+.bar{grid-area:bar;display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px;padding:0 clamp(20px,4vw,48px);border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:750 18px/1 var(--display);letter-spacing:.01em}
+.brand svg{width:26px;height:26px;transition:transform .7s var(--ease)}
+.brand:hover svg{transform:rotate(180deg)}
+.nav{display:flex;align-items:center;gap:4px}
+.nav a{padding:8px 12px;border-radius:9px;color:var(--muted);font-size:14px;text-decoration:none;transition:color .15s,background .15s}
+.nav a:hover{color:var(--ink);background:var(--raised)}
+.theme{display:grid;place-items:center;width:38px;height:38px;margin-left:4px;border:0;border-radius:10px;background:none;color:var(--muted);transition:color .15s,background .15s}
+.theme:hover{color:var(--ink);background:var(--raised)}
+.theme svg{width:19px;height:19px}
+
+/* ---------- columna de la izquierda: lo que desbloquea la cuenta ---------- */
+.story{grid-area:story;display:flex;align-items:center;padding:clamp(28px,5vw,72px);background:var(--panel);border-right:1px solid var(--line)}
+.story-in{width:min(520px,100%)}
+.display{margin:0;font-family:var(--display);font-weight:700;letter-spacing:-.03em;font-variation-settings:"opsz" 72}
+.story h2{font-size:clamp(34px,4.3vw,56px);line-height:1.02;text-wrap:balance}
+.lead{margin:18px 0 0;max-width:46ch;color:var(--muted);font-size:16px}
+.models{list-style:none;margin:34px 0 0;padding:0;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--raised);transition:opacity .5s,border-color .5s;animation:settle .6s var(--ease) backwards;animation-delay:calc(var(--i)*90ms + 150ms)}
+.row.locked{opacity:.58}
+.row.locked:hover{opacity:.85}
+.row.unlocked{opacity:1;border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.logo{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:#fff;font:700 15px/1 var(--display)}
+.row strong{display:block;font-weight:600;font-size:15px;line-height:1.25}
+.row small{display:block;margin-top:1px;color:var(--muted);font-size:13px;line-height:1.35}
+.state{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;white-space:nowrap}
+.state svg{width:17px;height:17px;flex:none}
+.state .t-open,.row.unlocked .state .t-lock{display:none}
+.row.unlocked .state .t-open{display:inline}
+.row.unlocked .state{color:var(--ok)}
+.row.included .state{color:var(--ok)}
+.shackle{transform-box:fill-box;transform-origin:100% 100%;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.row.unlocked .shackle{transform:rotate(-34deg) translateY(-1px)}
+.story-foot{margin:22px 0 0;max-width:50ch;color:var(--muted);font-size:14px}
+@keyframes settle{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- columna de la derecha: formulario ---------- */
+.stage{grid-area:stage;display:grid;place-items:center;padding:clamp(28px,5vw,64px)}
+.view{width:min(400px,100%);transition:opacity .25s}
+body.checking .view{opacity:0}
+.view h1{font-size:clamp(30px,3.2vw,38px);line-height:1.06}
+.sub{margin:10px 0 24px;color:var(--muted)}
+.or{display:flex;align-items:center;gap:12px;margin:16px 0 0;color:var(--muted);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+#googleBtn{display:flex;justify-content:center;min-height:44px;color-scheme:light}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:20px 0 22px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.seg-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:9px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2);transition:transform .3s var(--ease)}
+.seg[data-mode="register"] .seg-ind{transform:translateX(100%)}
+.seg button{position:relative;z-index:1;height:36px;border:0;border-radius:9px;background:none;color:var(--muted);font-weight:600;font-size:14px;transition:color .2s}
+.seg button[aria-selected="true"]{color:var(--ink)}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.field{margin:0 0 16px}
+.field label{display:block;margin:0 0 6px;font-weight:500;font-size:14px}
+.field input{display:block;width:100%;height:48px;padding:0 14px;border:1px solid var(--line-2);border-radius:11px;background:var(--raised);color:var(--ink);font-size:16px;transition:border-color .15s,box-shadow .15s}
+.field input::placeholder{color:var(--muted);opacity:.7}
+.field input:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line-2))}
+.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.field input[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
+.fmsg{margin:6px 0 0;color:var(--bad);font-size:13px;line-height:1.4}
+.fmsg.info{color:var(--muted)}
+.pw{position:relative}
+.pw input{padding-right:84px}
+.pw button{position:absolute;right:6px;top:50%;translate:0 -50%;height:34px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--muted);font-weight:500;font-size:13px;transition:color .15s,background .15s}
+.pw button:hover{color:var(--ink);background:var(--panel)}
+.collapse{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s var(--ease)}
+.collapse.open{grid-template-rows:1fr}
+.collapse>div{overflow:hidden;min-height:0}
+.collapse .field{margin-bottom:16px}
+.meter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;align-items:center;margin-top:10px}
+.meter i{height:4px;border-radius:2px;background:var(--line);transition:background .25s}
+.meter[data-s="1"] i:nth-child(-n+1){background:var(--bad)}
+.meter[data-s="2"] i:nth-child(-n+2){background:#e0b341}
+.meter[data-s="3"] i:nth-child(-n+3),.meter[data-s="4"] i{background:var(--accent)}
+.meter-txt{grid-column:1/-1;margin-top:6px;color:var(--muted);font-size:13px}
+.err{margin:0 0 16px;padding:11px 14px;border:1px solid color-mix(in srgb,var(--bad) 55%,transparent);border-left:3px solid var(--bad);border-radius:10px;background:var(--bad-soft);font-size:14px;line-height:1.45}
+.err.shake,.otp.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.go{position:relative;display:grid;place-items:center;width:100%;height:50px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:16px;transition:filter .15s,transform .15s}
+.go:hover:not(:disabled){filter:brightness(1.08)}
+.go:active:not(:disabled){transform:scale(.985)}
+.go:disabled{cursor:progress;filter:none}
+.go>*{grid-area:1/1;transition:opacity .2s,transform .25s var(--ease)}
+.go .spin,.go .tick{opacity:0;transform:scale(.6)}
+.go .spin{width:20px;height:20px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--accent-ink) 30%,transparent);border-top-color:var(--accent-ink);animation:spin .7s linear infinite}
+.go .tick{width:22px;height:22px}
+.go[data-state="busy"] .label,.go[data-state="ok"] .label{opacity:0;transform:scale(.8)}
+.go[data-state="busy"] .spin{opacity:1;transform:none}
+.go[data-state="ok"] .tick{opacity:1;transform:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.back{margin:22px 0 0;font-size:14px}
+.back a,.linkbtn{color:var(--muted);text-underline-offset:3px}
+.back a:hover,.linkbtn:hover:not(:disabled){color:var(--ink)}
+.linkbtn{padding:0;border:0;background:none;font-size:14px;text-decoration:underline}
 .linkbtn:disabled{cursor:default;text-decoration:none;opacity:.7}
-.linkbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
-@media (prefers-reduced-motion:reduce){.card{animation:none}}
+.caps{margin:6px 0 0;color:#e0b341;font-size:13px}
+
+/* ---------- código de verificación ---------- */
+.otp{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 16px}
+.otp input{width:100%;height:58px;padding:0;border:1px solid var(--line-2);border-radius:11px;background:var(--raised);color:var(--ink);text-align:center;font:600 26px/1 var(--display);font-variant-numeric:tabular-nums;transition:border-color .15s,box-shadow .15s}
+.otp input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.otp input::selection{background:transparent}
+.otp input.filled{border-color:color-mix(in srgb,var(--accent) 50%,var(--line-2))}
+.otp-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:20px 0 0}
+.hint{margin:0 0 16px;padding:11px 14px;border-radius:10px;background:var(--accent-soft);font-size:14px;line-height:1.45}
+
+/* ---------- pestañas de la izquierda y panel de Community Tools ---------- */
+.story-tabs{position:relative;display:inline-flex;gap:22px;margin:0 0 30px;border-bottom:1px solid var(--line)}
+.story-tabs button{position:relative;padding:0 0 12px;border:0;background:none;color:var(--muted);font-weight:500;font-size:15px;transition:color .2s}
+.story-tabs button:hover{color:var(--ink)}
+.story-tabs button[aria-selected="true"]{color:var(--ink)}
+.st-ind{position:absolute;bottom:-1px;left:0;height:2px;width:var(--w,0);background:var(--accent);border-radius:2px;transform:translateX(var(--x,0));transition:transform .35s var(--ease),width .35s var(--ease)}
+.panel{animation:panelIn .4s var(--ease)}
+@keyframes panelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.profile{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:14px;margin:32px 0 10px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--raised);transition:border-color .5s}
+.avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 22px/1 var(--display)}
+.p-info strong{display:block;font:650 19px/1.2 var(--display);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-info small{display:block;margin-top:2px;color:var(--muted);font-size:13px}
+.p-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);font-size:13px;font-weight:500;opacity:0;transform:scale(.85);transition:opacity .35s,transform .45s cubic-bezier(.3,1.5,.5,1)}
+.p-badge svg{width:15px;height:15px}
+.profile.ready{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
+.profile.ready .p-badge{opacity:1;transform:none}
+.perks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.perk{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:start;padding:12px 6px;border-radius:12px;transition:background .4s}
+.perk-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent);transition:background .4s,color .4s}
+.perk-ic svg{width:19px;height:19px}
+.perk strong{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.perk small{display:block;margin-top:2px;color:var(--muted);font-size:13px;line-height:1.4}
+.perk.on .perk-ic{background:var(--accent);color:var(--accent-ink)}
+#errAct{margin-left:4px;color:var(--ink);font-weight:600}
+/* ---------- móvil ---------- */
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;grid-template-areas:"bar" "story" "stage"}
+  .story{padding:22px 20px;border-right:0;border-bottom:1px solid var(--line)}
+  .story h2{font-size:26px}
+  .lead{margin-top:8px;font-size:14px}
+  .models,.story-foot,.story-tabs,.profile,.perks{display:none}
+  .stage{place-items:start center;padding:28px 20px 48px}
+  .nav a.opt{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
-<body>
-<script>try{if(localStorage.getItem("toolboxTheme")!=="dark")document.body.classList.add("light")}catch(e){document.body.classList.add("light")}</script>
-<header class="top"><a class="brand" href="/">TOOLBOX</a><a class="back" href="/community.html">Community Tools</a></header>
-<main class="wrap">
-  <section class="card" id="mainCard" aria-labelledby="title">
-    <h1 id="title">Entra en TOOLBOX</h1>
-    <p class="sub" id="sub">Con una cuenta puedes crear y publicar tus propias herramientas en Community Tools.</p>
-    <div id="googleBox" hidden>
-      <div id="googleBtn"></div>
-      <div class="or"><span>o con tu email</span></div>
+<body class="checking">
+<script>try{if(localStorage.getItem("toolboxTheme")==="light")document.body.classList.add("light")}catch(e){}</script>
+<a class="skip" href="#main">Ir al formulario</a>
+<div class="shell">
+  <header class="bar">
+    <a class="brand" href="/" aria-label="TOOLBOX, inicio">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M16 3.5v25M5.2 9.75l21.6 12.5M26.8 9.75 5.2 22.25"/><path d="M16 9.5 11 6M16 9.5 21 6M16 22.5 11 26M16 22.5 21 26" opacity=".55"/></svg>
+      TOOLBOX
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <a class="opt" href="/TOOLBOXAI">TOOLBOX AI</a>
+      <a class="opt" href="/community.html">Community Tools</a>
+      <button class="theme" id="themeBtn" type="button" aria-label="Cambiar entre tema claro y oscuro"></button>
+    </nav>
+  </header>
+
+  <aside class="story" aria-label="Qué incluye tu cuenta">
+    <div class="story-in">
+      <div class="story-tabs" id="storyTabs" data-tab="ai" role="tablist" aria-label="Qué incluye tu cuenta">
+        <button type="button" role="tab" id="stAI" aria-selected="true" aria-controls="panelAI">TOOLBOX AI</button>
+        <button type="button" role="tab" id="stCom" aria-selected="false" aria-controls="panelCom">Community Tools</button>
+        <span class="st-ind" aria-hidden="true"></span>
+      </div>
+
+      <div class="panel" id="panelAI" role="tabpanel" aria-labelledby="stAI">
+        <h2 class="display">Una cuenta abre todos los modelos</h2>
+        <p class="lead">Sin cuenta tienes 10 mensajes al día y solo modelos de Groq. Al entrar se quita el límite y se activan el resto de proveedores.</p>
+        <ul class="models" id="models">
+        <li class="row included" style="--i:0">
+          <span class="logo" style="background:#F55036" aria-hidden="true">G</span>
+          <div><strong>Groq</strong><small>GPT-OSS 120B, GPT-OSS 20B y Qwen 3.8 27B</small></div>
+          <span class="state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Sin cuenta</span>
+        </li>
+        <li class="row locked" style="--i:1">
+          <span class="logo" style="background:#F38020" aria-hidden="true">C</span>
+          <div><strong>Cloudflare</strong><small>13 modelos, entre ellos Llama 3.3 70B y Gemma 4</small></div>
+          <span class="state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="t-lock">Con cuenta</span><span class="t-open">Activado</span></span>
+        </li>
+        <li class="row locked" style="--i:2">
+          <span class="logo" style="background:#76B900" aria-hidden="true">N</span>
+          <div><strong>NVIDIA</strong><small>Nemotron 3 Ultra y Gemma 4 31B</small></div>
+          <span class="state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="t-lock">Con cuenta</span><span class="t-open">Activado</span></span>
+        </li>
+        <li class="row locked" style="--i:3">
+          <span class="logo" style="background:#FF7000" aria-hidden="true">M</span>
+          <div><strong>Mistral</strong><small>Codestral, para programar</small></div>
+          <span class="state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.2"/><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="t-lock">Con cuenta</span><span class="t-open">Activado</span></span>
+        </li>
+        </ul>
+        <p class="story-foot">Es la misma cuenta que usas en Community Tools.</p>
+      </div>
+
+      <div class="panel" id="panelCom" role="tabpanel" aria-labelledby="stCom" hidden>
+        <h2 class="display">Tu cuenta, tu perfil, tus herramientas</h2>
+        <p class="lead">Con una cuenta publicas tus propias herramientas en Community Tools y aparecen con tu nombre.</p>
+        <div class="profile" id="profile">
+          <span class="avatar" id="pAvatar" aria-hidden="true">T</span>
+          <div class="p-info"><strong id="pName">Tu nombre</strong><small>Perfil público en Community Tools</small></div>
+          <span class="p-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Cuenta lista</span>
+        </div>
+        <ul class="perks" id="perks">
+        <li class="perk" style="--i:0"><span class="perk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/></svg></span><div><strong>Publica tus herramientas</strong><small>Súbelas y quedan disponibles para toda la comunidad.</small></div></li>
+        <li class="perk" style="--i:1"><span class="perk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span><div><strong>Perfil público</strong><small>Tu nombre, tu usuario y una bio para que te encuentren.</small></div></li>
+        <li class="perk" style="--i:2"><span class="perk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5 19 4M15 8l3 3"/></svg></span><div><strong>Un solo acceso</strong><small>La misma cuenta sirve en TOOLBOX AI, sin límite de mensajes.</small></div></li>
+        </ul>
+      </div>
     </div>
-    <div class="tabs" role="tablist" aria-label="Acceso">
-      <button type="button" role="tab" id="tabLogin" aria-selected="true">Entrar</button>
-      <button type="button" role="tab" id="tabRegister" aria-selected="false">Crear cuenta</button>
-    </div>
-    <form id="form" novalidate>
-      <label id="nameRow" hidden>Nombre<input type="text" id="name" autocomplete="nickname" maxlength="50"></label>
-      <label>Email<input type="email" id="email" autocomplete="email" maxlength="254" required></label>
-      <label>Contraseña
-        <span class="pw"><input type="password" id="pass" autocomplete="current-password" maxlength="128" required><button type="button" id="showPw" aria-pressed="false">Mostrar</button></span>
-      </label>
-      <p class="hint" id="hint" hidden>Mínimo 8 caracteres.</p>
-      <p class="err" id="err" role="alert" aria-live="polite" hidden></p>
-      <button type="submit" class="go" id="go">Entrar</button>
-    </form>
-    <p class="foot"><a href="/community.html">&larr; Volver a Community Tools</a></p>
-  </section>
-  <section class="card" id="codeCard" aria-labelledby="codeTitle" hidden>
-    <h1 id="codeTitle" tabindex="-1" style="outline:none">Verifica tu email</h1>
-    <p class="sub">Hemos enviado un código de 6 dígitos a <strong id="codeTo"></strong>. Caduca en 10 minutos. Mira también en spam.</p>
-    <form id="codeForm" novalidate>
-      <label for="code">Código de verificación</label>
-      <input type="text" id="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="······" aria-describedby="codeErr codeInfo">
-      <p class="err" id="codeErr" role="alert" aria-live="polite" hidden></p>
-      <p class="hint" id="codeInfo" aria-live="polite" hidden style="margin-top:0"></p>
-      <button type="submit" class="go" id="codeGo">Verificar</button>
-    </form>
-    <p class="foot"><button type="button" class="linkbtn" id="resend">Reenviar código</button> &nbsp;·&nbsp; <button type="button" class="linkbtn" id="later">Verificar más tarde</button></p>
-  </section>
-</main>
+  </aside>
+
+  <main class="stage" id="main">
+    <!-- paso 1: entrar o crear cuenta -->
+    <section class="view" id="authView" aria-labelledby="title">
+      <h1 class="display" id="title">Entra en TOOLBOX</h1>
+      <p class="sub" id="sub">Con tu cuenta se quita el límite de mensajes y se activan todos los modelos.</p>
+      <div id="googleBox" hidden>
+        <div id="googleBtn"></div>
+        <p class="or">o con tu email</p>
+      </div>
+      <div class="seg" id="seg" data-mode="login" role="tablist" aria-label="Acceso">
+        <span class="seg-ind" aria-hidden="true"></span>
+        <button type="button" role="tab" id="tabLogin" aria-selected="true">Entrar</button>
+        <button type="button" role="tab" id="tabRegister" aria-selected="false">Crear cuenta</button>
+      </div>
+      <form id="form" novalidate>
+        <div class="collapse" id="nameRow"><div inert>
+          <div class="field">
+            <label for="name">Nombre</label>
+            <input type="text" id="name" autocomplete="nickname" maxlength="50" placeholder="Cómo quieres que te llamemos">
+            <p class="fmsg" id="nameMsg" hidden></p>
+          </div>
+        </div></div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="nombre@correo.com" required>
+          <p class="fmsg" id="emailMsg" hidden></p>
+        </div>
+        <div class="field">
+          <label for="pass">Contraseña</label>
+          <div class="pw">
+            <input type="password" id="pass" autocomplete="current-password" maxlength="128" required>
+            <button type="button" id="showPw" aria-pressed="false">Mostrar</button>
+          </div>
+          <p class="caps" id="caps" hidden>Bloq Mayús está activado.</p>
+          <p class="fmsg" id="passMsg" hidden></p>
+          <div class="meter" id="meter" data-s="0" hidden aria-live="polite"><i></i><i></i><i></i><i></i><span class="meter-txt" id="meterTxt">Usa al menos 8 caracteres.</span></div>
+        </div>
+        <p class="err" id="err" role="alert" aria-live="polite" hidden><span id="errText"></span> <button type="button" class="linkbtn" id="errAct" hidden></button></p>
+        <button type="submit" class="go" id="go" data-state="idle">
+          <span class="label" id="goLabel">Entrar</span>
+          <span class="spin" aria-hidden="true"></span>
+          <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        </button>
+      </form>
+      <p class="back"><a id="backLink" href="/community.html">Volver a Community Tools</a></p>
+    </section>
+
+    <!-- paso 2: código que llega al correo -->
+    <section class="view" id="codeView" aria-labelledby="codeTitle" hidden>
+      <h1 class="display" id="codeTitle" tabindex="-1" style="outline:none">Revisa tu correo</h1>
+      <p class="sub">Hemos enviado un código de 6 dígitos a <strong id="codeTo"></strong>. Caduca en 10 minutos. Si no aparece, mira en spam.</p>
+      <form id="codeForm" novalidate>
+        <div class="otp" id="otp" role="group" aria-label="Código de verificación de 6 dígitos"></div>
+        <p class="err" id="codeErr" role="alert" aria-live="polite" hidden></p>
+        <p class="hint" id="codeInfo" aria-live="polite" hidden></p>
+        <button type="submit" class="go" id="codeGo" data-state="idle">
+          <span class="label">Verificar</span>
+          <span class="spin" aria-hidden="true"></span>
+          <svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        </button>
+      </form>
+      <div class="otp-links">
+        <button type="button" class="linkbtn" id="resend">Reenviar código</button>
+        <button type="button" class="linkbtn" id="later">Verificar más tarde</button>
+      </div>
+    </section>
+  </main>
+</div>
+<noscript><p style="padding:24px;text-align:center">Para iniciar sesión necesitas activar JavaScript.</p></noscript>
+
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
-  const rawNext = params.get('next') || '';
-  // solo se vuelve a rutas de esta misma web
-  const NEXT = (rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.startsWith('/\\')) ? rawNext : '/community.html';
-  let mode = params.get('mode') === 'register' ? 'register' : 'login', cfg = { google_client_id: '', registration_open: true }, busy = false;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const safePath = v => typeof v === 'string' && v.startsWith('/') && !v.startsWith('//') && !v.startsWith('/\\');
+
+  /* ---- a dónde volver después de entrar: ?next=, la página de la que vienes o la última visitada ---- */
+  let nextKnown = false;   // ¿sabemos de dónde vienes? (si no, la página sirve igual a las dos webs)
+  function pickNext() {
+    const raw = params.get('next') || '';
+    if (safePath(raw)) { nextKnown = true; return raw; }
+    const own = p => !/^\/login(\.html)?$/.test(p);
+    try {
+      const ref = new URL(document.referrer);
+      if (ref.origin === location.origin && own(ref.pathname)) { nextKnown = true; return ref.pathname + ref.search; }
+    } catch (e) {}
+    try {
+      const s = sessionStorage.getItem('toolboxReturn');
+      if (s) { const u = new URL(s, location.origin); if (u.origin === location.origin && own(u.pathname)) { nextKnown = true; return u.pathname + u.search; } }
+    } catch (e) {}
+    return '/community.html';
+  }
+  const NEXT = pickNext();
+  (function labelBack() {
+    const a = $('backLink'); a.href = nextKnown ? NEXT : '/';
+    a.textContent = !nextKnown ? 'Volver a TOOLBOX' : /^\/TOOLBOXAI/i.test(NEXT) ? 'Volver al chat' : /^\/community/i.test(NEXT) ? 'Volver a Community Tools' : NEXT === '/' ? 'Volver a TOOLBOX' : 'Volver';
+  })();
+
+  let mode = params.get('mode') === 'register' ? 'register' : 'login';
+  let cfg = { google_client_id: '', registration_open: true, verification_required: false };
+  let busy = false;
 
   async function api(path, body) {
     const opt = body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
-    let r; try { r = await fetch('/api/auth' + path, { credentials: 'same-origin', ...opt }); } catch (e) { return { ok: false, error: 'Sin conexión. Inténtalo de nuevo.' }; }
+    let r; try { r = await fetch('/api/auth' + path, { credentials: 'same-origin', ...opt }); } catch (e) { return { ok: false, error: 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.' }; }
     let d = {}; try { d = await r.json(); } catch (e) {}
     return { ...d, ok: r.ok && d.ok !== false, error: d.error || (r.ok ? '' : 'Error ' + r.status) };
   }
-  function showErr(m) { $('err').textContent = m; $('err').hidden = !m; }
 
-  function setMode(m) {
+  /* ---- tema ---- */
+  const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>';
+  function paintTheme() {
+    const light = document.body.classList.contains('light');
+    $('themeBtn').innerHTML = light ? MOON : SUN;
+    document.querySelector('meta[name="theme-color"]').content = light ? '#f3f6f6' : '#0f1213';
+  }
+  $('themeBtn').addEventListener('click', () => {
+    const light = document.body.classList.toggle('light');
+    try { localStorage.setItem('toolboxTheme', light ? 'light' : 'dark'); } catch (e) {}
+    paintTheme(); renderGoogle();
+  });
+  paintTheme();
+
+  /* ---- errores y estado del botón ---- */
+  function showErr(m, act) {
+    const e = $('err'); $('errText').textContent = m; e.hidden = !m;
+    const b = $('errAct'); b.hidden = !(m && act); b.textContent = act ? act.label : ''; b.onclick = act ? act.fn : null;
+    if (m) { e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); }
+  }
+  function fieldMsg(id, input, m) {
+    const p = $(id); p.textContent = m || ''; p.hidden = !m;
+    const i = $(input); if (m) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid');
+  }
+  function clearFieldMsgs() { fieldMsg('nameMsg', 'name', ''); fieldMsg('emailMsg', 'email', ''); fieldMsg('passMsg', 'pass', ''); }
+  function setBtn(btn, state, label) { btn.dataset.state = state; btn.disabled = state === 'busy' || state === 'ok'; if (label) btn.querySelector('.label').textContent = label; }
+
+  /* ---- modo entrar / crear cuenta ---- */
+  /* ---- contexto: la misma página sirve a TOOLBOX AI y a Community Tools ---- */
+  const ctxOf = p => /^\/TOOLBOXAI/i.test(p) ? 'ai' : /^\/community/i.test(p) ? 'com' : '';
+  const fromParam = params.get('from');
+  const CTX = (fromParam === 'ai' || fromParam === 'community' ? (fromParam === 'ai' ? 'ai' : 'com') : (nextKnown ? ctxOf(NEXT) : ''));   // '' = no se sabe de dónde vienes
+  const SUB = {
+    ai:  { login: 'Con tu cuenta se quita el límite de mensajes y se activan todos los modelos.', register: 'Tarda un minuto. Después podrás usar todos los modelos sin el límite de mensajes.' },
+    com: { login: 'Entra para publicar y gestionar tus herramientas en Community Tools.', register: 'Tarda un minuto. Después podrás publicar tus herramientas en Community Tools.' },
+    '':  { login: 'Una sola cuenta para TOOLBOX AI y Community Tools.', register: 'Tarda un minuto. Una sola cuenta sirve en TOOLBOX AI y en Community Tools.' }
+  };
+  const TXT = {
+    login: { title: 'Entra en TOOLBOX', sub: SUB[CTX].login, go: 'Entrar', doc: 'Iniciar sesión' },
+    register: { title: 'Crea tu cuenta', sub: SUB[CTX].register, go: 'Crear cuenta', doc: 'Crear cuenta' }
+  };
+
+  function setMode(m, focus) {
     mode = m; const reg = m === 'register';
+    $('seg').dataset.mode = m;
     $('tabLogin').setAttribute('aria-selected', String(!reg)); $('tabRegister').setAttribute('aria-selected', String(reg));
-    $('nameRow').hidden = !reg; $('hint').hidden = !reg;
+    const row = $('nameRow'); row.classList.toggle('open', reg); row.firstElementChild.inert = !reg;
+    $('meter').hidden = !reg;
     $('pass').setAttribute('autocomplete', reg ? 'new-password' : 'current-password');
-    $('go').textContent = reg ? 'Crear cuenta' : 'Entrar';
-    $('title').textContent = reg ? 'Crea tu cuenta' : 'Entra en TOOLBOX';
-    document.title = (reg ? 'Crear cuenta' : 'Iniciar sesión') + ' — TOOLBOX';
-    showErr('');
+    $('title').textContent = TXT[m].title; $('sub').textContent = TXT[m].sub; setBtn($('go'), 'idle', TXT[m].go);
+    document.title = TXT[m].doc + ' — TOOLBOX';
+    showErr(''); clearFieldMsgs(); if (reg) meter($('pass').value);
+    if (focus) setTimeout(() => $(reg ? 'name' : 'email').focus(), reg ? 120 : 0);
+  }
+  $('tabLogin').addEventListener('click', () => setMode('login', true));
+  $('tabRegister').addEventListener('click', () => { if (cfg.registration_open) setMode('register', true); });
+  $('seg').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const to = mode === 'login' ? 'register' : 'login';
+    if (to === 'register' && !cfg.registration_open) return;
+    setMode(to, false); $(to === 'register' ? 'tabRegister' : 'tabLogin').focus();
+  });
+
+  /* ---- contraseña: mostrar, mayúsculas, fortaleza ---- */
+  $('showPw').addEventListener('click', () => {
+    const p = $('pass'), show = p.type === 'password';
+    p.type = show ? 'text' : 'password'; $('showPw').textContent = show ? 'Ocultar' : 'Mostrar'; $('showPw').setAttribute('aria-pressed', String(show));
+  });
+  const capsCheck = e => { $('caps').hidden = !(e.getModifierState && e.getModifierState('CapsLock')); };
+  $('pass').addEventListener('keydown', capsCheck); $('pass').addEventListener('keyup', capsCheck); $('pass').addEventListener('blur', () => { $('caps').hidden = true; });
+  function meter(v) {
+    let s = 0;
+    if (v.length >= 8) s = 1;
+    if (s && v.length >= 10 && /[a-z]/.test(v) && /[A-Z0-9]/.test(v)) s = 2;
+    if (s >= 2 && v.length >= 12 && (/[A-Z]/.test(v) + /[0-9]/.test(v) + /[^A-Za-z0-9]/.test(v)) >= 2) s = 3;
+    if (s >= 3 && v.length >= 16) s = 4;
+    $('meter').dataset.s = String(s);
+    $('meterTxt').textContent = !v ? 'Usa al menos 8 caracteres.' : v.length < 8 ? `Te faltan ${8 - v.length} caracteres.` : ['', 'Válida. Mejor si es más larga.', 'Buena.', 'Fuerte.', 'Muy fuerte.'][s];
+  }
+  $('pass').addEventListener('input', () => { if (mode === 'register') meter($('pass').value); fieldMsg('passMsg', 'pass', ''); });
+  $('email').addEventListener('input', () => fieldMsg('emailMsg', 'email', ''));
+  $('name').addEventListener('input', () => fieldMsg('nameMsg', 'name', ''));
+
+  /* ---- candados: al entrar se abren los proveedores bloqueados, uno a uno ---- */
+  function unlockRows() {
+    document.querySelectorAll('#models .row.locked').forEach((r, i) => setTimeout(() => r.classList.add('unlocked'), reduced ? 0 : 140 + i * 170));
+  }
+  function celebrate() {
+    if ($('panelAI').hidden) {
+      $('profile').classList.add('ready');
+      document.querySelectorAll('#perks .perk').forEach((p, i) => setTimeout(() => p.classList.add('on'), reduced ? 0 : 200 + i * 170));
+    } else unlockRows();
+  }
+  let leaving = false;
+  function done(animate) {
+    if (leaving) return; leaving = true;
+    if (!animate) { location.replace(NEXT); return; }
+    celebrate();
+    setTimeout(() => location.replace(NEXT), reduced ? 150 : 1150);
   }
 
-  function done() { location.replace(NEXT); }
+  /* ---- paso 2: código de 6 dígitos ---- */
+  const otp = $('otp'), boxes = [];
+  for (let i = 0; i < 6; i++) {
+    const b = document.createElement('input');
+    b.type = 'text'; b.inputMode = 'numeric'; b.maxLength = 6; b.pattern = '[0-9]*'; b.autocomplete = i === 0 ? 'one-time-code' : 'off';
+    b.setAttribute('aria-label', `Dígito ${i + 1} de 6`); b.spellcheck = false;
+    otp.appendChild(b); boxes.push(b);
+  }
+  const codeValue = () => boxes.map(b => b.value).join('');
+  function fillFrom(i, digits) {
+    for (let k = 0; k < digits.length && i + k < 6; k++) { boxes[i + k].value = digits[k]; boxes[i + k].classList.add('filled'); }
+    const next = Math.min(i + digits.length, 5); boxes[next].focus(); boxes[next].select();
+    if (codeValue().length === 6) $('codeForm').requestSubmit();
+  }
+  boxes.forEach((b, i) => {
+    b.addEventListener('input', () => {
+      const d = b.value.replace(/\D/g, '');
+      b.value = ''; b.classList.remove('filled');
+      if (d) fillFrom(i, d);
+    });
+    b.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !b.value && i > 0) { boxes[i - 1].value = ''; boxes[i - 1].classList.remove('filled'); boxes[i - 1].focus(); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft' && i > 0) { boxes[i - 1].focus(); e.preventDefault(); }
+      else if (e.key === 'ArrowRight' && i < 5) { boxes[i + 1].focus(); e.preventDefault(); }
+    });
+    b.addEventListener('paste', e => { e.preventDefault(); const d = (e.clipboardData.getData('text') || '').replace(/\D/g, ''); if (d) fillFrom(0, d.slice(0, 6)); });
+    b.addEventListener('focus', () => b.select());
+  });
+  const clearCode = () => boxes.forEach(b => { b.value = ''; b.classList.remove('filled'); });
 
-  /* ---- paso 2: código de 6 dígitos que llega al correo ---- */
   let cooldownTimer = null, codeBusy = false;
-  function codeErr(m) { $('codeErr').textContent = m || ''; $('codeErr').hidden = !m; if (m) $('codeInfo').hidden = true; }
+  function codeErr(m) {
+    const e = $('codeErr'); e.textContent = m || ''; e.hidden = !m; if (m) $('codeInfo').hidden = true;
+    if (m) { otp.classList.remove('shake'); void otp.offsetWidth; otp.classList.add('shake'); }
+  }
   function codeInfo(m) { $('codeInfo').textContent = m || ''; $('codeInfo').hidden = !m; if (m) $('codeErr').hidden = true; }
   function startCooldown(sec) {
     clearInterval(cooldownTimer); const b = $('resend'); let left = sec;
-    const tick = () => { if (left <= 0) { clearInterval(cooldownTimer); b.disabled = false; b.textContent = 'Reenviar código'; return; } b.disabled = true; b.textContent = `Reenviar código (${left} s)`; left--; };
+    const tick = () => {
+      if (left <= 0) { clearInterval(cooldownTimer); b.disabled = false; b.textContent = 'Reenviar código'; return; }
+      b.disabled = true; b.textContent = `Reenviar código (${left} s)`; left--;
+    };
     tick(); cooldownTimer = setInterval(tick, 1000);
   }
   async function sendCode() {
     codeErr(''); const b = $('resend'); b.disabled = true;
     const r = await api('/resend-verification', {});
-    if (r.ok) { if (r.already) return done(); startCooldown(60); codeInfo('Código enviado. Revisa tu correo (y la carpeta de spam).'); }
-    else if (r.wait) { startCooldown(r.wait); codeInfo(`Ya te enviamos un código hace un momento: mira tu correo (y la carpeta de spam). Podrás pedir otro en ${r.wait} s.`); }
-    else { b.disabled = false; codeErr(r.error || 'No se pudo enviar el código.'); }
+    if (r.ok) { if (r.already) return done(true); startCooldown(60); codeInfo('Código enviado. Revisa tu correo y la carpeta de spam.'); }
+    else if (r.wait) { startCooldown(r.wait); codeInfo(`Ya te enviamos un código hace un momento: mira tu correo y la carpeta de spam. Podrás pedir otro en ${r.wait} s.`); }
+    else { b.disabled = false; codeErr(r.error || 'No se pudo enviar el código. Inténtalo de nuevo en un momento.'); }
   }
   function showCode(email, request) {
-    $('mainCard').hidden = true; $('codeCard').hidden = false; $('codeTo').textContent = email;
-    document.title = 'Verificar email — TOOLBOX'; $('code').value = ''; $('code').focus();
+    $('authView').hidden = true; $('codeView').hidden = false; $('codeTo').textContent = email;
+    document.title = 'Verificar email — TOOLBOX'; clearCode();
+    $('codeTitle').focus({ preventScroll: true }); setTimeout(() => boxes[0].focus(), 60);
     if (request) sendCode(); else startCooldown(60);
   }
   async function submitCode(ev) {
     ev.preventDefault(); if (codeBusy) return;
-    const c = $('code').value.replace(/\D/g, '');
-    if (c.length !== 6) return codeErr('Escribe los 6 dígitos del código.');
-    codeBusy = true; $('codeGo').disabled = true; $('codeGo').textContent = 'Comprobando…'; codeErr('');
+    const c = codeValue();
+    if (c.length !== 6) { codeErr('Escribe los 6 dígitos del código.'); return; }
+    codeBusy = true; setBtn($('codeGo'), 'busy'); codeErr('');
     const r = await api('/verify-code', { code: c });
-    codeBusy = false; $('codeGo').disabled = false; $('codeGo').textContent = 'Verificar';
-    if (r.ok) return done();
-    codeErr(r.error || 'No se pudo comprobar el código.'); $('code').value = ''; $('code').focus();
+    codeBusy = false;
+    if (r.ok) { setBtn($('codeGo'), 'ok'); return done(true); }
+    setBtn($('codeGo'), 'idle'); codeErr(r.error || 'El código no es correcto. Revisa el correo e inténtalo de nuevo.'); clearCode(); boxes[0].focus();
   }
+  $('codeForm').addEventListener('submit', submitCode);
+  $('resend').addEventListener('click', sendCode);
+  $('later').addEventListener('click', () => done(false));
 
+  /* ---- enviar el formulario ---- */
   async function submit(ev) {
     ev.preventDefault(); if (busy) return;
     const email = $('email').value.trim(), pass = $('pass').value, name = $('name').value.trim(), reg = mode === 'register';
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return showErr('Escribe un email válido.');
-    if (reg && !name) return showErr('Escribe tu nombre.');
-    if (reg && pass.length < 8) return showErr('La contraseña debe tener al menos 8 caracteres.');
-    if (!reg && !pass) return showErr('Escribe tu contraseña.');
-    showErr(''); busy = true; $('go').disabled = true; $('go').textContent = reg ? 'Creando…' : 'Entrando…';
+    clearFieldMsgs(); showErr('');
+    let bad = null;
+    if (reg && !name) { fieldMsg('nameMsg', 'name', 'Escribe cómo quieres que te llamemos.'); bad = bad || 'name'; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { fieldMsg('emailMsg', 'email', 'Escribe un email válido, por ejemplo nombre@correo.com.'); bad = bad || 'email'; }
+    if (reg && pass.length < 8) { fieldMsg('passMsg', 'pass', 'Usa al menos 8 caracteres.'); bad = bad || 'pass'; }
+    else if (!reg && !pass) { fieldMsg('passMsg', 'pass', 'Escribe tu contraseña.'); bad = bad || 'pass'; }
+    if (bad) { $(bad).focus(); return; }
+    busy = true; setBtn($('go'), 'busy');
     const r = await api(reg ? '/register' : '/login', reg ? { email, password: pass, name } : { email, password: pass });
-    busy = false; $('go').disabled = false; $('go').textContent = reg ? 'Crear cuenta' : 'Entrar';
-    if (!r.ok) return showErr(r.error || 'No se pudo completar. Inténtalo de nuevo.');
-    if (r.needs_verification) return showCode(email, false);
-    done();
+    busy = false;
+    if (!r.ok) {
+      setBtn($('go'), 'idle', TXT[mode].go);
+      if (/ya est[aá] registrado/i.test(r.error || '')) return showErr('Ese email ya tiene cuenta.', { label: 'Entrar con ese email', fn: () => { setMode('login', false); $('pass').focus(); } });
+      if (!reg && /credenciales/i.test(r.error || '')) return showErr('Email o contraseña incorrectos.' + (cfg.google_client_id ? ' Si te registraste con Google, usa el botón «Continuar con Google».' : ''));
+      return showErr(r.error || 'No se pudo completar. Inténtalo de nuevo.');
+    }
+    if (r.needs_verification) { setBtn($('go'), 'idle', TXT[mode].go); return showCode(email, false); }
+    setBtn($('go'), 'ok'); done(true);
   }
+  $('form').addEventListener('submit', submit);
 
+  /* ---- Google ---- */
   function loadGoogle() {
     return new Promise((res, rej) => {
       if (window.google && google.accounts && google.accounts.id) return res();
@@ -178,39 +568,71 @@ input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-co
       s.onload = res; s.onerror = rej; document.head.appendChild(s);
     });
   }
+  let googleReady = false;
+  function renderGoogle() {
+    if (!googleReady) return;
+    const w = Math.max(200, Math.min(400, $('googleBtn').parentElement.clientWidth || 340));
+    $('googleBtn').innerHTML = '';
+    google.accounts.id.renderButton($('googleBtn'), { type: 'standard', theme: document.body.classList.contains('light') ? 'outline' : 'filled_black', size: 'large', text: 'continue_with', shape: 'rectangular', width: w });
+  }
   async function startGoogle() {
     if (!cfg.google_client_id) return;
     try {
       await loadGoogle();
-      google.accounts.id.initialize({ client_id: cfg.google_client_id, callback: async (resp) => {
+      google.accounts.id.initialize({ client_id: cfg.google_client_id, ux_mode: 'popup', callback: async resp => {
         showErr(''); const r = await api('/google', { credential: resp.credential });
-        if (!r.ok) return showErr(r.error || 'No se pudo entrar con Google.'); done();
-      }, ux_mode: 'popup' });
-      google.accounts.id.renderButton($('googleBtn'), { type: 'standard', theme: document.body.classList.contains('light') ? 'outline' : 'filled_black', size: 'large', text: 'continue_with', shape: 'rectangular', width: 340 });
-      $('googleBox').hidden = false;
+        if (!r.ok) return showErr(r.error || 'No se pudo entrar con Google. Prueba con tu email.');
+        done(true);
+      } });
+      googleReady = true; $('googleBox').hidden = false; renderGoogle();
     } catch (e) { $('googleBox').hidden = true; }
   }
 
-  $('tabLogin').addEventListener('click', () => setMode('login'));
-  $('tabRegister').addEventListener('click', () => { if (cfg.registration_open) setMode('register'); });
-  $('form').addEventListener('submit', submit);
-  $('codeForm').addEventListener('submit', submitCode);
-  $('code').addEventListener('input', () => { const v = $('code').value.replace(/\D/g, '').slice(0, 6); $('code').value = v; if (v.length === 6) $('codeForm').requestSubmit(); });
-  $('resend').addEventListener('click', sendCode);
-  $('later').addEventListener('click', done);
-  $('showPw').addEventListener('click', () => { const p = $('pass'), show = p.type === 'password'; p.type = show ? 'text' : 'password'; $('showPw').textContent = show ? 'Ocultar' : 'Mostrar'; $('showPw').setAttribute('aria-pressed', String(show)); });
+  /* ---- columna izquierda: TOOLBOX AI / Community Tools ---- */
+  function placeInd() {
+    const t = $('storyTabs'), btn = $(t.dataset.tab === 'com' ? 'stCom' : 'stAI');
+    t.style.setProperty('--x', btn.offsetLeft + 'px'); t.style.setProperty('--w', btn.offsetWidth + 'px');
+  }
+  function setStory(which) {
+    const com = which === 'com';
+    $('storyTabs').dataset.tab = which;
+    $('stAI').setAttribute('aria-selected', String(!com)); $('stCom').setAttribute('aria-selected', String(com));
+    $('panelAI').hidden = com; $('panelCom').hidden = !com; placeInd();
+  }
+  $('stAI').addEventListener('click', () => setStory('ai'));
+  $('stCom').addEventListener('click', () => setStory('com'));
+  $('storyTabs').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const to = $('storyTabs').dataset.tab === 'ai' ? 'com' : 'ai'; setStory(to); $(to === 'com' ? 'stCom' : 'stAI').focus();
+  });
+  setStory(CTX === 'com' ? 'com' : 'ai');
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeInd);
+  addEventListener('resize', placeInd);
+  $('name').addEventListener('input', () => {                       // el perfil de Community Tools se rellena según escribes
+    const n = $('name').value.trim();
+    $('pName').textContent = n || 'Tu nombre'; $('pAvatar').textContent = (n.charAt(0) || 'T').toUpperCase();
+  });
 
+  /* ---- arranque: ¿ya hay sesión? ---- */
+  const reveal = () => document.body.classList.remove('checking');
+  setTimeout(reveal, 1600);   // por si el servidor tarda: el formulario no se queda oculto
   (async () => {
     const [c, me] = await Promise.all([api('/config'), api('/me')]);
     if (c.ok) cfg = { google_client_id: c.google_client_id || '', registration_open: c.registration_open !== false, verification_required: !!c.verification_required };
-    if (me.ok && me.user) {   // ya hay sesión: se vuelve a donde estabas (o se pide el código si vienes del aviso)
+    if (me.ok && me.user) {                         // ya hay sesión: se vuelve a donde estabas (o se pide el código si vienes del aviso)
       const u = me.user;
-      if (cfg.verification_required && !u.email_verified && !u.is_admin && params.get('verify') === '1') return showCode(u.email, true);
-      return done();
+      if (cfg.verification_required && !u.email_verified && !u.is_admin && params.get('verify') === '1') { reveal(); return showCode(u.email, true); }
+      return done(false);
     }
-    if (!cfg.registration_open) { $('tabRegister').disabled = true; $('tabRegister').title = 'El registro está cerrado por ahora'; if (mode === 'register') mode = 'login'; }
-    setMode(mode); $((mode === 'register' ? 'name' : 'email')).focus(); startGoogle();
+    if (!cfg.registration_open) {
+      $('tabRegister').disabled = true; $('tabRegister').title = 'El registro está cerrado por ahora';
+      if (mode === 'register') mode = 'login';
+    }
+    setMode(mode, false); placeInd(); reveal();
+    $(mode === 'register' ? 'name' : 'email').focus({ preventScroll: true });
+    startGoogle();
   })();
+  addEventListener('resize', () => { clearTimeout(renderGoogle.t); renderGoogle.t = setTimeout(renderGoogle, 200); });
 })();
 </script>
 </body>
