@@ -341,7 +341,7 @@ body.checking .view{opacity:0}
     } catch (e) {}
     try {
       const s = sessionStorage.getItem('toolboxReturn');
-      if (s) { const u = new URL(s, location.origin); if (u.origin === location.origin && own(u.pathname)) { nextKnown = true; return u.pathname + u.search; } }
+      if (s) { const u = new URL(s, location.origin); if (u.origin === location.origin && own(u.pathname)) { nextKnown = true; return u.pathname + u.search + u.hash; } }
     } catch (e) {}
     return '/community.html';
   }
