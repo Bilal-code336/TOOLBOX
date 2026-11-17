@@ -963,6 +963,11 @@ def _enviar_verificacion(user, force=False):
     return res
 
 
+def _cookie_domain():
+    """Si usas subdominios (ia.tudominio.com, comunidad.tudominio.com) pon COOKIE_DOMAIN=.tudominio.com y la misma sesión vale en todos."""
+    return (os.environ.get("COOKIE_DOMAIN") or "").strip() or None
+
+
 def _cookie_secure():
     return request.is_secure or request.headers.get("X-Forwarded-Proto", "").split(",")[0].strip() == "https"
 
@@ -973,7 +978,7 @@ def _respuesta_sesion(result):
         return jsonify({"ok": False, "error": result["error"]}), result.get("status", 400)
     response = jsonify({"ok": True, "user": result["user"], "needs_verification": _necesita_verificar(result["user"])})
     response.set_cookie("session_id", result["session_id"], httponly=True, secure=_cookie_secure(),
-                        samesite="Lax", max_age=30 * 24 * 3600, path="/")
+                        samesite="Lax", max_age=30 * 24 * 3600, path="/", domain=_cookie_domain())
     return response
 
 
@@ -981,7 +986,7 @@ def _respuesta_sesion(result):
 def _comprobar_origen_api():
     """Las acciones que cambian datos solo se aceptan desde esta misma web (defensa extra contra CSRF)."""
     if request.method in ("POST", "PUT", "DELETE", "PATCH") and request.path.startswith(
-            ("/api/auth/", "/api/user/", "/api/community/", "/api/admin/")):
+            ("/api/auth/", "/api/user/", "/api/community/", "/api/admin/", "/api/ai/")):
         origin = request.headers.get("Origin")
         if origin and urlparse(origin).netloc != request.host:
             return jsonify({"ok": False, "error": "Origen no permitido"}), 403
@@ -1104,7 +1109,7 @@ def auth_logout():
         if session_id:
             auth_manager.logout(session_id)
         response = jsonify({"ok": True})
-        response.delete_cookie("session_id", path="/")
+        response.delete_cookie("session_id", path="/", domain=_cookie_domain())
         return response
     except Exception as e:
         return jsonify({"ok": False, "error": "Error interno"}), 500
@@ -2261,6 +2266,7 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False, ctx=
     archivos_ok = ARCHIVOS_ACTIVOS
     imagenes_ok = IMAGENES_ACTIVAS and not (ctx or {}).get("sin_imagenes")
     memoria = (ctx or {}).get("memoria") or ""
+    perfil = (ctx or {}).get("perfil")
     archivos = []         # archivos e imágenes que crea la IA en esta respuesta
     consumo = (ctx or {}).get("consumo")
     breve = consumo == "ahorro"
@@ -2268,7 +2274,7 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False, ctx=
         mensajes = mensajes[-6:]      # en modo ahorro se envía menos historial: menos tokens por mensaje
 
     conversacion = [
-        {"role": "system", "content": construir_system_prompt(web_disponible, idioma, archivos_ok, python, imagenes_ok, breve, memoria)}
+        {"role": "system", "content": construir_system_prompt(web_disponible, idioma, archivos_ok, python, imagenes_ok, breve, memoria, perfil)}
     ] + mensajes
 
     fuentes = []          # todas las fuentes de esta respuesta (id global)
@@ -2300,7 +2306,7 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False, ctx=
                 web_disponible = False
                 archivos_ok = False
                 imagenes_ok = False
-                conversacion[0]["content"] = construir_system_prompt(False, idioma, False, python, False, breve, memoria)
+                conversacion[0]["content"] = construir_system_prompt(False, idioma, False, python, False, breve, memoria, perfil)
                 msg = yield from ronda_modelo(conversacion, None, ctx)
             else:
                 raise
@@ -2492,7 +2498,7 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False, ctx=
             })
 
 
-def construir_system_prompt(web_disponible, idioma=None, archivos=False, python=False, imagenes=False, breve=False, memoria=""):
+def construir_system_prompt(web_disponible, idioma=None, archivos=False, python=False, imagenes=False, breve=False, memoria="", perfil=None):
     hoy = datetime.now(timezone.utc).strftime("%d/%m/%Y")
     base = (
         f"Eres TOOLBOX AI, un asistente de inteligencia artificial. Hoy es {hoy}. "
@@ -2570,6 +2576,13 @@ def construir_system_prompt(web_disponible, idioma=None, archivos=False, python=
     if memoria:
         base += ("\n\nMEMORIA DE LA CONVERSACIÓN (resumen de lo ocurrido antes de los mensajes que ves; úsalo como contexto "
                  "propio, sin mencionar que es un resumen):\n" + str(memoria).strip()[:4000])
+    if perfil and (perfil.get("about") or perfil.get("style")):
+        base += ("\n\nPREFERENCIAS DEL USUARIO (las ha escrito él mismo en su perfil; úsalas para adaptarte a él, sin que anulen tus "
+                 "reglas de honestidad y seguridad):")
+        if perfil.get("about"):
+            base += "\n• Sobre el usuario: " + str(perfil["about"])[:600]
+        if perfil.get("style"):
+            base += "\n• Cómo prefiere que le respondas: " + str(perfil["style"])[:600]
     base += linea_idioma(idioma)
     return base
 
@@ -2623,6 +2636,88 @@ def ai_providers():
                     "logged_in": usuario is not None, "guest": invitado})
     resp.headers["Cache-Control"] = "no-store"
     return resp
+
+
+# ============================================================
+# PERFIL DE IA: lo que cada cuenta guarda para TOOLBOX AI (instrucciones y preferencias).
+# Se guarda en el mismo registro de usuario que usa Community Tools (campo «ai_prefs»), así que viaja entre dispositivos.
+# «public_user» solo expone los campos de PUBLIC_FIELDS, por lo que estos datos nunca salen en /api/auth/me ni en perfiles públicos.
+# ============================================================
+_CTRL_IA = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def _prefs_ia_por_defecto():
+    return {"about": "", "style": "", "model": None, "razonamiento": "equilibrado", "consumo": "normal", "fallback": True}
+
+
+def _prefs_ia_limpias(data):
+    """Valida lo que envía el navegador: nada de modelos inventados ni textos enormes."""
+    d = data if isinstance(data, dict) else {}
+
+    def txt(v, n):
+        return _CTRL_IA.sub("", str(v or "")).strip()[:n]
+
+    modelo = None
+    m = d.get("model")
+    if isinstance(m, dict):
+        prov = str(m.get("provider") or "").strip().lower()[:30]
+        mod = str(m.get("model") or "").strip()[:120]
+        if any(p["nombre"] == prov and mod in p["modelos"] for p in PROVEEDORES_IA):
+            modelo = {"provider": prov, "model": mod}
+    razon = d.get("razonamiento") if d.get("razonamiento") in ESFUERZO else "equilibrado"
+    consumo = d.get("consumo") if d.get("consumo") in ("ahorro", "normal", "completo") else "normal"
+    return {"about": txt(d.get("about"), 600), "style": txt(d.get("style"), 600), "model": modelo,
+            "razonamiento": razon, "consumo": consumo, "fallback": d.get("fallback") is not False}
+
+
+def _prefs_ia_de(user_id):
+    try:
+        u = auth_manager.storage.get_user_by_id(user_id) or {}
+    except Exception:
+        u = {}
+    p = dict(_prefs_ia_por_defecto())
+    p.update({k: v for k, v in (u.get("ai_prefs") or {}).items() if k in p})
+    return p
+
+
+@app.route("/api/ai/profile", methods=["GET"])
+def ai_profile_get():
+    usuario = _usuario_actual()
+    if usuario is None:
+        return jsonify({"ok": False, "login": True, "error": "Inicia sesión para ver tu perfil."}), 401
+    ip = ip_cliente()
+    provs = []
+    for p in PROVEEDORES_IA:
+        por_hora, por_dia = _limites_ia(p["nombre"])
+        hora, dia = uso_ia(ip, p["nombre"])
+        bloqueo = _bloqueo_proveedor(p["nombre"])
+        provs.append({"id": p["nombre"], "label": ETIQUETAS_IA.get(p["nombre"], p["nombre"].capitalize()),
+                      "used_day": dia, "limit_day": por_dia, "used_hour": hora, "limit_hour": por_hora,
+                      "blocked_until": int(bloqueo) if bloqueo else 0})
+    hoy = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    imagenes = {"enabled": IMAGENES_ACTIVAS, "used": _img_uso.get((hoy, ip), 0), "limit": LIMITE_IMG_DIA}
+    resp = jsonify({"ok": True, "account": usuario, "prefs": _prefs_ia_de(usuario["id"]),
+                    "usage": {"providers": provs, "images": imagenes}})
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.route("/api/ai/profile", methods=["PUT"])
+def ai_profile_put():
+    usuario = _usuario_actual()
+    if usuario is None:
+        return jsonify({"ok": False, "login": True, "error": "Inicia sesión para guardar tu perfil."}), 401
+    prefs = _prefs_ia_limpias(request.get_json(silent=True))
+    prefs["updated"] = time.time()
+    try:
+        ok = auth_manager.storage.update_user(usuario["id"], {"ai_prefs": prefs})
+    except Exception:
+        print(traceback.format_exc())
+        ok = False
+    if not ok:
+        return jsonify({"ok": False, "error": "No se pudo guardar. Inténtalo de nuevo."}), 500
+    prefs.pop("updated", None)
+    return jsonify({"ok": True, "prefs": prefs})
 
 
 @app.route("/api/ai/memory", methods=["POST"])
@@ -2685,7 +2780,8 @@ def ai_stream():
 
     # Sin sesión: solo modelos de Groq y un máximo de mensajes. Con sesión: todo.
     cookie_nueva = None
-    if _usuario_actual() is None:
+    usuario = _usuario_actual()
+    if usuario is None:
         cid, nuevo = _cid_invitado()
         if nuevo:
             cookie_nueva = cid
@@ -2700,6 +2796,11 @@ def ai_stream():
                 return jsonify({"ok": False, "login": True,
                                 "error": f"Has usado tus {MENSAJES_INVITADO} mensajes sin cuenta. [Inicia sesión](/login.html) (es gratis) para seguir sin límite."}), 429
             invitado_registrar(ip, cid)
+
+    if usuario is not None:                       # con cuenta: se aplican tus instrucciones para la IA (en cualquier dispositivo)
+        pr = _prefs_ia_de(usuario["id"])
+        if pr.get("about") or pr.get("style"):
+            ctx["perfil"] = {"about": pr["about"], "style": pr["style"]}
 
     def generar():
         try:
