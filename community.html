@@ -2436,7 +2436,8 @@ async function renderProfile(handle, toolId, seq) {
     if (pr.is_owner) {
         acts.append(
             mk('button', { type: 'button', class: 'pbtn primary', text: '+ Nueva herramienta', onclick: () => go('?new=1') }),
-            mk('button', { type: 'button', class: 'pbtn', text: 'Editar perfil', onclick: () => openProfileForm(pr, link) }));
+            mk('button', { type: 'button', class: 'pbtn', text: 'Editar perfil', onclick: () => openProfileForm(pr, link) }),
+            mk('button', { type: 'button', class: 'pbtn', text: 'Mi perfil de IA', onclick: () => { location.href = '/TOOLBOXAI#perfil'; } }));
     }
     $('profForm').hidden = true;
 
