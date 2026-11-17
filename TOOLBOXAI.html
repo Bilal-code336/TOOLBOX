@@ -546,6 +546,89 @@ details.act-step>summary::after{margin-left:6px;color:var(--muted)}
 .guest-box{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);font-size:13px;line-height:1.4}
 .guest-login{align-self:flex-start;padding:6px 14px;border-radius:999px;background:var(--send-bg);color:var(--send-fg);font-size:13px;font-weight:500;text-decoration:none}
 @media(max-width:640px){.login-btn .lb-long{display:none}.login-btn .lb-short{display:inline}.login-btn{padding:0 12px}}
+
+/* ---------- perfil de TOOLBOX AI ---------- */
+.aiprofile{flex:1;min-height:0;overflow-y:auto;padding:4px clamp(16px,4vw,48px) 72px;overscroll-behavior:contain}
+.app.is-profile .messages,.app.is-profile .composer-wrap,.app.is-profile .fab,.app.is-profile .thread,.app.is-profile .welcome,.app.is-profile .cards{display:none!important}
+.app.is-profile.is-empty .main{justify-content:flex-start;padding-bottom:0}
+.app.is-profile.is-empty .head{position:relative}
+.app.is-profile .head-pill{visibility:hidden}
+.nav-item[hidden]{display:none}
+.account-btn{display:inline-grid;place-items:center;width:36px;height:36px;margin-right:6px;border-radius:11px;background:var(--card);border:1px solid var(--border);color:var(--accent);text-decoration:none;transition:border-color .15s,background .15s}
+.account-btn:hover{border-color:var(--border2);background:var(--hover)}
+.account-btn svg{width:20px;height:20px}
+.ap{max-width:1040px;margin:0 auto}
+.ap-back{display:inline-flex;align-items:center;gap:8px;margin:6px 0 24px;padding:7px 12px 7px 8px;border-radius:10px;color:var(--muted);font-size:14px;transition:color .15s,background .15s}
+.ap-back:hover{color:var(--text);background:var(--hover)}
+.ap-grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(28px,6vw,72px);align-items:start}
+.ap-side{position:sticky;top:6px}
+.ap-avatar{display:grid;place-items:center;width:104px;height:104px;border-radius:28px;background:var(--card);border:1px solid var(--border);color:var(--accent)}
+.ap-avatar svg{width:70%;height:70%;display:block}
+.ap-name{margin:20px 0 0;font-size:clamp(26px,3vw,32px);font-weight:650;line-height:1.1;letter-spacing:-.025em;overflow-wrap:anywhere;outline:none}
+.ap-handle{margin:8px 0 0;color:var(--text2);font-size:15px;overflow-wrap:anywhere}
+.ap-meta{margin:2px 0 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.ap-badge{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font-size:13px;font-weight:500}
+.ap-verify{display:inline-block;margin-top:14px;color:var(--accent);font-size:14px}
+.ap-spaces{list-style:none;margin:28px 0 0;padding:0;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.ap-spaces li+li{border-top:1px solid var(--border)}
+.ap-spaces li{padding:14px 16px}
+.ap-spaces li.here{background:var(--accent-soft)}
+.ap-spaces a{display:block;margin:-14px -16px;padding:14px 16px;color:inherit;text-decoration:none;transition:background .15s}
+.ap-spaces a:hover{background:var(--hover)}
+.ap-spaces strong{display:block;font-size:15px;font-weight:600}
+.ap-spaces small{display:block;margin-top:2px;color:var(--muted);font-size:13px;line-height:1.45}
+.ap-note{margin:14px 2px 0;color:var(--muted);font-size:13px;line-height:1.5;max-width:62ch}
+.ap-out{margin-top:22px}
+.ap-main section{margin:0 0 40px;padding:0 0 40px;border-bottom:1px solid var(--border)}
+.ap-main section:last-child{margin:0;padding:0;border:0}
+.ap-main h2{margin:0;font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+.ap-h3{margin:26px 0 4px;font-size:15px;font-weight:600}
+.ap-sub{margin:5px 0 22px;max-width:62ch;color:var(--muted);font-size:14.5px;line-height:1.55}
+.ap-field{display:block;margin:0 0 20px}
+.ap-lab{display:block;margin:0 0 7px;font-size:14px;font-weight:500}
+.ap-hint{display:block;margin-top:8px;color:var(--muted);font-size:13px;line-height:1.45}
+.ap-field textarea,.ap-select{display:block;width:100%;padding:12px 14px;border:1px solid var(--border2);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:15px;line-height:1.5;transition:border-color .15s,box-shadow .15s}
+.ap-field textarea{min-height:104px;resize:vertical}
+.ap-select{height:46px;padding:0 12px}
+.ap-field textarea:focus,.ap-select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.ap-field textarea::placeholder{color:var(--muted);opacity:.75}
+.ap-count{display:block;margin-top:6px;text-align:right;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.ap-field .mm-seg{max-width:420px}
+.ap-toggle{max-width:560px;padding-left:0;padding-right:0}
+.ap-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:6px}
+.ap-btn{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 22px;border-radius:999px;background:var(--send-bg);color:var(--send-fg);font-weight:600;font-size:15px;transition:opacity .15s,transform .15s,background .15s}
+.ap-btn:hover:not(:disabled){opacity:.9}
+.ap-btn:active:not(:disabled){transform:scale(.98)}
+.ap-btn:disabled{opacity:.38;cursor:default}
+.ap-btn svg{width:17px;height:17px}
+.ap-btn.ghost{background:none;border:1px solid var(--border2);color:var(--text2)}
+.ap-btn.ghost:hover:not(:disabled){background:var(--hover);opacity:1}
+.ap-btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--border2))}
+.ap-saved{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--muted)}
+.ap-saved.ok{color:var(--green)}.ap-saved.bad{color:var(--red)}
+.ap-saved svg{width:16px;height:16px}
+.ap-use{display:grid;gap:4px}
+.ap-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 0}
+.ap-rowmid{display:grid;gap:7px;min-width:0}
+.ap-rowname{font-size:15px;font-weight:500}
+.ap-bar{height:6px;border-radius:3px;background:var(--border);overflow:hidden}
+.ap-bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--accent);transition:width .9s var(--ease)}
+.ap-bar i.hot{background:var(--amber)}
+.ap-rowval{color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums;text-align:right}
+.ap-rowval.warn{color:var(--amber)}
+.ap-imgico{display:grid;place-items:center;color:var(--accent)}
+.ap-stats{margin:0}
+.ap-stats>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--border)}
+.ap-stats>div:last-child{border-bottom:0}
+.ap-stats dt{color:var(--text2);font-size:15px}
+.ap-stats dd{margin:0;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.ap-main .ap-btn.danger{margin-top:24px}
+.ap-skel{display:grid;gap:16px;max-width:520px;margin-top:24px}
+.ap-skel i{display:block;height:20px;border-radius:8px;background:linear-gradient(90deg,var(--card) 25%,var(--border) 50%,var(--card) 75%);background-size:200% 100%;animation:apSkel 1.3s linear infinite}
+.ap-skel i:first-child{height:104px;width:104px;border-radius:28px}
+@keyframes apSkel{to{background-position:-200% 0}}
+@media(max-width:860px){.ap-grid{grid-template-columns:1fr}.ap-side{position:static}.ap-main{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.ap-bar i,.ap-skel i{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -564,6 +647,7 @@ details.act-step>summary::after{margin-left:6px;color:var(--muted)}
 
     <nav class="sb-nav">
       <button class="nav-item" id="newChat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nuevo</span><kbd>Alt N</kbd></button>
+      <button class="nav-item" id="navProfile" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span>Mi perfil</span></button>
       <a class="nav-item" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M3 12.5h18"/></svg><span>TOOLBOX</span></a>
     </nav>
 
@@ -598,7 +682,7 @@ details.act-step>summary::after{margin-left:6px;color:var(--muted)}
       </div>
       <div class="head-right">
         <a class="login-btn" id="loginBtn" href="/login.html" hidden><span class="lb-long">Iniciar sesión</span><span class="lb-short">Entrar</span></a>
-        <a class="account-btn" id="accountBtn" href="/community.html" hidden></a>
+        <a class="account-btn" id="accountBtn" href="#perfil" hidden></a>
         <button class="icon-btn" id="newChatTop" title="Nueva conversación (Alt N)" aria-label="Nueva conversación"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="icon-btn" id="themeBtn" title="Cambiar tema" aria-label="Cambiar tema"></button>
         <button class="icon-btn" id="moreBtn" title="Más opciones" aria-label="Más opciones" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -617,6 +701,8 @@ details.act-step>summary::after{margin-left:6px;color:var(--muted)}
         </div>
       </div>
     </header>
+
+    <section class="aiprofile" id="profileView" hidden aria-labelledby="apTitle"></section>
 
     <section class="messages" id="messages" aria-live="polite">
       <div class="thread" id="thread"></div>
@@ -1870,6 +1956,7 @@ async function requestReply(c) {
     if (res.searches && res.searches.length) msg.searches = res.searches.map(x => ({ query: String(x.query || ''), results: Array.isArray(x.results) ? x.results.length : (+x.results || 0) }));
     if (res.web_error) msg.webError = String(res.web_error);
     msg.steps = packSteps(L.steps);
+    if (IA_ACTUAL && IA_ACTUAL.nombre) msg.via = { provider: IA_ACTUAL.nombre, model: IA_ACTUAL.modelo };
     if (runFiles.length || srvFiles.length) msg.files = srvFiles.concat(runFiles);
     c.messages.push(msg); touch(c); save();
     r.busy = false; r.controller = null;
@@ -2580,8 +2667,9 @@ function renderAuthUI() {
   if (gb) { gb.hidden = !g; if (g) $('guestText').textContent = 'Sin cuenta · te quedan ' + g.remaining + ' de ' + g.limit + ' mensajes'; }
   if (ab) {
     ab.hidden = !AUTH_USER;
-    if (AUTH_USER) { const n = AUTH_USER.username || AUTH_USER.name || AUTH_USER.email || 'U'; ab.textContent = String(n).charAt(0).toUpperCase(); ab.title = 'Mi cuenta · ' + n; }
+    if (AUTH_USER) { const n = AUTH_USER.name || AUTH_USER.username || AUTH_USER.email || 'U'; ab.textContent = ''; ab.appendChild(identiconSvg(AUTH_USER.handle || AUTH_USER.email || n)); ab.title = 'Mi perfil · ' + n; }
   }
+  const np = $('navProfile'); if (np) np.hidden = !AUTH_USER;
   normProvs(); renderModelBtn();
 }
 async function loadAuth() {
@@ -2593,6 +2681,7 @@ async function loadAuth() {
   if (AUTH_USER !== undefined) LOGGED = !!AUTH_USER;
   renderAuthUI();
   if (modelSel && PROVS.some(p => p.id === modelSel.provider && p.locked)) { modelSel = null; saveModelPrefs(); renderModelBtn(); }
+  if (typeof afterAuth === 'function') afterAuth();
 }
 function goLogin() { try { sessionStorage.setItem('toolboxReturn', location.href); } catch (e) {} location.href = '/login.html'; }
 function refreshGuest() {
@@ -2684,6 +2773,234 @@ document.addEventListener('click', e => { const m = $('modelMenu'); if (!m.hidde
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modelMenu').hidden) closeModelMenu(); });
 loadProviders();
 loadAuth();
+
+/* =========================================================
+   PERFIL DE TOOLBOX AI
+   La cuenta es la misma que en Community Tools (mismo registro, misma sesión): aquí se ve su lado de IA —
+   instrucciones para la IA, preferencias de modelo, uso de hoy y actividad de este dispositivo.
+========================================================= */
+Object.assign(ICO, {
+  back: '<path d="M15 5 8 12l7 7"/>',
+  user: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+  logout: '<path d="M9 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H9M15 8l4 4-4 4M19 12H9"/>'
+});
+const AIP = { data: null, dirty: false, pushT: 0 };
+
+/* mismo dibujo que en Community Tools: el avatar sale del @usuario, así se reconoce en todas partes */
+function identiconSvg(seed) {
+  let h = 2166136261;
+  for (const ch of String(seed || '?')) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const cells = salt => { let st = (h + salt * 7919) >>> 0; const on = []; for (let i = 0; i < 15; i++) { st = (Math.imul(st, 1664525) + 1013904223) >>> 0; on.push((st >>> 27) & 1); } return on; };
+  let on = cells(0), tries = 1;
+  while (on.reduce((a, b) => a + b, 0) < 7 && tries < 8) on = cells(tries++);
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 5 5'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('fill', 'currentColor');
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) {
+    if (!on[y * 3 + x]) continue;
+    [x, 4 - x].filter((v, i, a) => a.indexOf(v) === i).forEach(px => {
+      const r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', px + .06); r.setAttribute('y', y + .06); r.setAttribute('width', .88); r.setAttribute('height', .88); r.setAttribute('rx', .16);
+      svg.appendChild(r);
+    });
+  }
+  return svg;
+}
+
+/* ---- preferencias de la cuenta: se cargan al entrar y se guardan solas cuando las cambias en el menú de modelos ---- */
+function applyPrefs(p) {
+  thinkLevel = p.razonamiento || 'equilibrado'; consumoLevel = p.consumo || 'normal'; fallbackOn = p.fallback !== false;
+  const ok = p.model && (!PROVS.length || PROVS.some(x => x.id === p.model.provider && x.models.some(m => m.id === p.model.model)));
+  modelSel = ok ? p.model : null;
+  try {
+    localStorage.setItem('toolboxModel', JSON.stringify(modelSel)); localStorage.setItem('toolboxThink', thinkLevel);
+    localStorage.setItem('toolboxConsumo', consumoLevel); localStorage.setItem('toolboxFallback', fallbackOn ? '1' : '0');
+  } catch (e) {}
+  renderModelBtn();
+}
+function currentPrefs(extra) {
+  const base = AIP.data ? AIP.data.prefs : {};
+  return Object.assign({ about: base.about || '', style: base.style || '', model: modelSel, razonamiento: thinkLevel, consumo: consumoLevel, fallback: fallbackOn }, extra || {});
+}
+async function putPrefs(prefs) {
+  const r = await fetch('/api/ai/profile', { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(prefs) });
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok || !d.ok) throw new Error(d.error || 'No se pudo guardar. Inténtalo de nuevo.');
+  if (AIP.data) AIP.data.prefs = d.prefs;
+  return d.prefs;
+}
+const _saveModelPrefsBase = saveModelPrefs;
+saveModelPrefs = function () {                                  // cualquier cambio en el menú de modelos también viaja con la cuenta
+  _saveModelPrefsBase();
+  if (!AUTH_USER || !AIP.data) return;
+  clearTimeout(AIP.pushT); AIP.pushT = setTimeout(() => { putPrefs(currentPrefs()).catch(() => {}); }, 900);
+};
+async function fetchProfile() {
+  try {
+    const r = await fetch('/api/ai/profile', { credentials: 'same-origin', cache: 'no-store' });
+    if (r.status === 401) return { login: true };
+    const d = await r.json(); return d && d.ok ? d : null;
+  } catch (e) { return null; }
+}
+async function afterAuth() {                                    // lo llama loadAuth cuando ya se sabe si hay sesión
+  if (AUTH_USER) { const d = await fetchProfile(); if (d && d.ok) { AIP.data = d; applyPrefs(d.prefs); } }
+  profileRoute();
+}
+
+/* ---- navegación: #perfil abre el perfil dentro del chat ---- */
+function profileRoute() { if (location.hash === '#perfil') openAIProfile(); else closeAIProfile(); }
+addEventListener('hashchange', profileRoute);
+function leaveProfile() { history.pushState(null, '', location.pathname + location.search); profileRoute(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('app').classList.contains('is-profile') && $('modelMenu').hidden) leaveProfile(); });
+$('navProfile').addEventListener('click', () => { location.hash = '#perfil'; if (matchMedia('(max-width:900px)').matches) closeSidebar && closeSidebar(); });
+
+let apTitleBackup = '';
+function closeAIProfile() {
+  const app = $('app'); if (!app.classList.contains('is-profile')) return;
+  app.classList.remove('is-profile'); $('profileView').hidden = true; if (apTitleBackup) document.title = apTitleBackup;
+}
+async function openAIProfile() {
+  if (AUTH_USER === null) { goLogin(); return; }                // sin cuenta: se pide iniciar sesión y se vuelve aquí
+  if (AUTH_USER === undefined) return;                          // aún no se sabe: afterAuth volverá a llamar
+  const app = $('app'), view = $('profileView');
+  if (!app.classList.contains('is-profile')) apTitleBackup = document.title;
+  app.classList.add('is-profile'); view.hidden = false; document.title = 'Mi perfil — TOOLBOX AI';
+  if (!view.firstChild) view.innerHTML = '<div class="ap"><div class="ap-skel"><i></i><i></i><i></i></div></div>';
+  const d = await fetchProfile();
+  if (location.hash !== '#perfil') return;
+  if (d && d.login) { goLogin(); return; }
+  if (!d) { view.innerHTML = ''; const box = el('div', 'ap'); box.append(el('p', 'ap-sub', 'No se pudo cargar tu perfil. Comprueba tu conexión e inténtalo de nuevo.')); const b = el('button', 'ap-btn ghost', 'Reintentar'); b.type = 'button'; b.onclick = openAIProfile; box.append(b); view.append(box); return; }
+  AIP.data = d; buildAIProfile(d);
+  const t = $('apTitle'); if (t) t.focus({ preventScroll: true });
+}
+
+/* ---- construcción de la página ---- */
+const fmtN = n => (n || 0).toLocaleString('es-ES');
+function apSection(title, sub) { const s = el('section'); s.append(el('h2', null, title)); if (sub) s.append(el('p', 'ap-sub', sub)); return s; }
+function segControl(items, value, onPick) {
+  const seg = el('div', 'mm-seg');
+  items.forEach(([id, label]) => { const b = el('button', value === id ? 'on' : '', label); b.type = 'button'; b.addEventListener('click', () => { seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); onPick(id); }); seg.append(b); });
+  return seg;
+}
+function buildAIProfile(d) {
+  const a = d.account, view = $('profileView'); view.textContent = '';
+  const state = { about: d.prefs.about || '', style: d.prefs.style || '', model: d.prefs.model || null, razonamiento: d.prefs.razonamiento, consumo: d.prefs.consumo, fallback: d.prefs.fallback !== false };
+  const wrap = el('div', 'ap');
+  const back = el('button', 'ap-back'); back.type = 'button'; back.innerHTML = ico('back', 16) + '<span>Volver al chat</span>'; back.onclick = leaveProfile; wrap.append(back);
+  const grid = el('div', 'ap-grid'), side = el('aside', 'ap-side'), main = el('div', 'ap-main');
+
+  /* identidad */
+  const av = el('div', 'ap-avatar'); av.append(identiconSvg(a.handle || a.email)); side.append(av);
+  const h1 = el('h1', 'ap-name', a.name || 'Tu cuenta'); h1.id = 'apTitle'; h1.tabIndex = -1; side.append(h1);
+  side.append(el('p', 'ap-handle', a.handle ? '@' + a.handle : a.email));
+  if (a.handle) side.append(el('p', 'ap-meta', a.email));
+  const since = a.created_at ? new Date((a.created_at > 1e12 ? a.created_at : a.created_at * 1000)).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) : '';
+  if (since) side.append(el('p', 'ap-meta', 'Miembro desde ' + since));
+  if (a.email_verified) { const b = el('span', 'ap-badge'); b.innerHTML = ico('check', 14) + '<span>Email verificado</span>'; side.append(b); }
+  else { const l = el('a', 'ap-verify', 'Verifica tu email'); l.href = '/login.html?verify=1&next=' + encodeURIComponent('/TOOLBOXAI#perfil'); side.append(l); }
+
+  const spaces = el('ul', 'ap-spaces');
+  const here = el('li', 'here'); here.append(el('strong', null, 'TOOLBOX AI'), el('small', null, 'Estás aquí. Sin límite de mensajes y con todos los modelos.')); spaces.append(here);
+  const com = el('li'); const ca = el('a'); ca.href = a.handle ? '/u/' + a.handle : '/community.html';
+  const n = a.tools_count || 0;
+  ca.append(el('strong', null, 'Community Tools'), el('small', null, 'Tu perfil público' + (n ? ' con ' + n + (n === 1 ? ' herramienta publicada' : ' herramientas publicadas') : '. Aquí publicas tus herramientas.'))); com.append(ca); spaces.append(com);
+  side.append(spaces);
+  side.append(el('p', 'ap-note', 'Es la misma cuenta en los dos espacios: el nombre, el usuario y la bio son iguales y se editan desde tu perfil de Community Tools.'));
+  const out = el('button', 'ap-btn ghost ap-out'); out.type = 'button'; out.innerHTML = ico('logout', 17) + '<span>Cerrar sesión</span>';
+  out.onclick = async () => { out.disabled = true; try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (e) {} AIP.data = null; AUTH_USER = null; history.replaceState(null, '', location.pathname + location.search); location.reload(); };
+  side.append(out);
+
+  /* instrucciones para la IA */
+  const s1 = apSection('Instrucciones para la IA', 'Lo que escribas aquí se aplica en todos los modelos y en todos tus dispositivos.');
+  const mkArea = (label, key, ph) => {
+    const f = el('label', 'ap-field'); f.append(el('span', 'ap-lab', label));
+    const t = el('textarea'); t.maxLength = 600; t.rows = 4; t.placeholder = ph; t.value = state[key];
+    const c = el('span', 'ap-count', t.value.length + ' / 600');
+    t.addEventListener('input', () => { state[key] = t.value; c.textContent = t.value.length + ' / 600'; markDirty(); });
+    f.append(t, c); return f;
+  };
+  s1.append(mkArea('Qué debería saber de ti', 'about', 'Por ejemplo: estudio ingeniería, programo en Python y prefiero ejemplos prácticos.'));
+  s1.append(mkArea('Cómo quieres que responda', 'style', 'Por ejemplo: respuestas cortas, sin emojis, y explica los pasos uno a uno.'));
+
+  /* preferencias de modelo */
+  const s2 = apSection('Modelo y respuestas', 'Es el modelo que usa la IA por defecto. También puedes cambiarlo en cualquier momento desde el selector junto al botón de enviar.');
+  const fm = el('label', 'ap-field'); fm.append(el('span', 'ap-lab', 'Modelo predeterminado'));
+  const sel = el('select', 'ap-select'); sel.append(new Option('Automático: el mejor modelo disponible', ''));
+  PROVS.forEach(p => { const g = document.createElement('optgroup'); g.label = p.label; p.models.forEach(m => g.append(new Option(m.label, p.id + '|' + m.id))); sel.append(g); });
+  sel.value = state.model ? state.model.provider + '|' + state.model.model : '';
+  if (state.model && sel.value === '') state.model = null;
+  sel.addEventListener('change', () => { const [pv, md] = sel.value.split('|'); state.model = sel.value ? { provider: pv, model: md } : null; markDirty(); });
+  fm.append(sel); s2.append(fm);
+  const fr = el('div', 'ap-field'); fr.append(el('span', 'ap-lab', 'Razonamiento'));
+  fr.append(segControl([['rapido', 'Rápido'], ['equilibrado', 'Equilibrado'], ['profundo', 'Profundo']], state.razonamiento, v => { state.razonamiento = v; markDirty(); }));
+  fr.append(el('span', 'ap-hint', 'Profundo piensa más antes de responder: tarda más, pero acierta más en tareas difíciles.')); s2.append(fr);
+  const fc = el('div', 'ap-field'); fc.append(el('span', 'ap-lab', 'Consumo de tokens'));
+  fc.append(segControl([['ahorro', 'Ahorro'], ['normal', 'Normal'], ['completo', 'Completo']], state.consumo, v => { state.consumo = v; markDirty(); }));
+  fc.append(el('span', 'ap-hint', 'Ahorro da respuestas cortas y gasta menos de tu cupo. Completo permite respuestas largas para proyectos grandes.')); s2.append(fc);
+  const tg = el('button', 'mm-toggle ap-toggle'); tg.type = 'button';
+  const tt = el('span', 'mm-name'); tt.append(el('span', null, 'Respaldo automático'), el('small', null, 'Si el modelo elegido falla o su proveedor llega al límite, usa otro en su lugar.'));
+  const sw = el('span', 'mm-switch' + (state.fallback ? ' on' : '')); tg.append(tt, sw);
+  tg.addEventListener('click', () => { state.fallback = !state.fallback; sw.classList.toggle('on', state.fallback); markDirty(); }); s2.append(tg);
+
+  /* guardar */
+  const act = el('div', 'ap-actions'); const save = el('button', 'ap-btn', 'Guardar cambios'); save.type = 'button'; save.disabled = true;
+  const msg = el('span', 'ap-saved'); msg.setAttribute('role', 'status'); act.append(save, msg); s2.append(act);
+  function markDirty() { AIP.dirty = true; save.disabled = false; msg.textContent = ''; msg.className = 'ap-saved'; }
+  save.onclick = async () => {
+    save.disabled = true; msg.className = 'ap-saved'; msg.textContent = 'Guardando…';
+    try {
+      const p = await putPrefs({ about: state.about, style: state.style, model: state.model, razonamiento: state.razonamiento, consumo: state.consumo, fallback: state.fallback });
+      applyPrefs(p); AIP.dirty = false; msg.className = 'ap-saved ok'; msg.innerHTML = ico('check', 16) + '<span>Cambios guardados</span>';
+    } catch (e) { save.disabled = false; msg.className = 'ap-saved bad'; msg.textContent = e.message; }
+  };
+
+  /* uso de hoy */
+  const s3 = apSection('Tu uso de hoy', 'Mensajes que has enviado a cada proveedor en las últimas 24 horas.');
+  const list = el('div', 'ap-use');
+  d.usage.providers.forEach(p => {
+    const row = el('div', 'ap-row'); row.append(provLogo(p.id, 22));
+    const mid = el('div', 'ap-rowmid'); mid.append(el('span', 'ap-rowname', p.label));
+    const bar = el('div', 'ap-bar'); const fill = el('i'); bar.append(fill); mid.append(bar);
+    const blocked = p.blocked_until && p.blocked_until * 1000 > Date.now();
+    const when = blocked ? new Date(p.blocked_until * 1000).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '';
+    row.append(mid, el('span', 'ap-rowval' + (blocked ? ' warn' : ''), blocked ? 'Bloqueado hasta las ' + when : fmtN(p.used_day) + ' de ' + fmtN(p.limit_day)));
+    list.append(row);
+    const pct = Math.min(100, Math.round(100 * p.used_day / Math.max(1, p.limit_day)));
+    requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = Math.max(pct, p.used_day ? 2 : 0) + '%'; }));
+    if (pct >= 85) fill.classList.add('hot');
+  });
+  const im = d.usage.images;
+  if (im && im.enabled) {
+    const row = el('div', 'ap-row'); const ic = el('span', 'plogo ap-imgico'); ic.innerHTML = ico('image', 18); row.append(ic);
+    const mid = el('div', 'ap-rowmid'); mid.append(el('span', 'ap-rowname', 'Imágenes'));
+    const bar = el('div', 'ap-bar'); const fill = el('i'); bar.append(fill); mid.append(bar);
+    row.append(mid, el('span', 'ap-rowval', fmtN(im.used) + ' de ' + fmtN(im.limit))); list.append(row);
+    requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = Math.max(Math.round(100 * im.used / Math.max(1, im.limit)), im.used ? 2 : 0) + '%'; }));
+  }
+  s3.append(list, el('p', 'ap-note', 'El límite de cada proveedor puede ser menor que el tuyo: entonces TOOLBOX AI pasa a otro modelo, si el respaldo está activado. Los cupos se reinician cada día.'));
+
+  /* actividad de este dispositivo */
+  const s4 = apSection('Tu actividad en este dispositivo', 'Tus conversaciones se guardan en este navegador, no en tu cuenta.');
+  const sent = conversations.reduce((t, c) => t + c.messages.filter(m => m.role === 'user').length, 0);
+  const replies = conversations.reduce((t, c) => t + c.messages.filter(m => m.role === 'assistant' && !m.error).length, 0);
+  const withFiles = conversations.reduce((t, c) => t + c.messages.filter(m => m.role === 'assistant' && m.files && m.files.length).length, 0);
+  const dl = el('dl', 'ap-stats');
+  [['Conversaciones', conversations.length], ['Mensajes enviados', sent], ['Respuestas recibidas', replies], ['Respuestas con archivos o imágenes', withFiles]].forEach(([k, v]) => { const r = el('div'); r.append(el('dt', null, k), el('dd', null, fmtN(v))); dl.append(r); });
+  s4.append(dl);
+  const via = {}; conversations.forEach(c => c.messages.forEach(m => { if (m.via) { const k = m.via.provider + '|' + m.via.model; via[k] = (via[k] || 0) + 1; } }));
+  const top = Object.entries(via).sort((x, y) => y[1] - x[1]).slice(0, 3);
+  if (top.length) {
+    s4.append(el('h3', 'ap-h3', 'Modelos que más usas'));
+    const tl = el('dl', 'ap-stats');
+    top.forEach(([k, v]) => { const [pv, md] = k.split('|'); const p = PROVS.find(x => x.id === pv), m = p && p.models.find(x => x.id === md); const r = el('div'); r.append(el('dt', null, (p ? p.label + ' · ' : '') + (m ? m.label : md)), el('dd', null, fmtN(v) + (v === 1 ? ' respuesta' : ' respuestas'))); tl.append(r); });
+    s4.append(tl);
+  }
+  const wipe = el('button', 'ap-btn ghost danger'); wipe.type = 'button'; wipe.innerHTML = ico('trash', 17) + '<span>Borrar mis conversaciones de este dispositivo</span>';
+  wipe.onclick = () => $('clearAll').click();
+  const wnote = el('p', 'ap-note', 'Solo se quitan de este navegador. Tu cuenta y tus instrucciones no se tocan.');
+  s4.append(wipe, wnote);
+
+  main.append(s1, s2, s3, s4); grid.append(side, main); wrap.append(grid); view.append(wrap);
+}
 
 
 /* =========================================================
