@@ -986,7 +986,7 @@ def _respuesta_sesion(result):
 def _comprobar_origen_api():
     """Las acciones que cambian datos solo se aceptan desde esta misma web (defensa extra contra CSRF)."""
     if request.method in ("POST", "PUT", "DELETE", "PATCH") and request.path.startswith(
-            ("/api/auth/", "/api/user/", "/api/community/", "/api/admin/", "/api/ai/")):
+            ("/api/auth/", "/api/user/", "/api/community/", "/api/admin/", "/api/ai/", "/api/chats")):
         origin = request.headers.get("Origin")
         if origin and urlparse(origin).netloc != request.host:
             return jsonify({"ok": False, "error": "Origen no permitido"}), 403
@@ -1242,7 +1242,8 @@ def admin_user_delete(user_id):
             community_storage.delete_tool(tool["id"])
             community_storage.clear_reports(tool["id"])
     auth_storage.delete_user(user_id)
-    _log(admin, "cuenta eliminada (con sus herramientas)", email)
+    chats_borrar_usuario(user_id)             # y sus conversaciones de TOOLBOX AI
+    _log(admin, "cuenta eliminada (con sus herramientas y conversaciones)", email)
     return jsonify({"ok": True})
 
 
@@ -2718,6 +2719,258 @@ def ai_profile_put():
         return jsonify({"ok": False, "error": "No se pudo guardar. Inténtalo de nuevo."}), 500
     prefs.pop("updated", None)
     return jsonify({"ok": True, "prefs": prefs})
+
+
+# ============================================================
+# CONVERSACIONES EN LA CUENTA (TOOLBOX AI)
+# Con sesión iniciada, las conversaciones viven en tu base de datos (la misma de las cuentas) y se ven desde cualquier
+# dispositivo. Cada conversación es un documento y cada cuenta tiene un índice ligero con el título y la fecha.
+# Sin sesión no se guarda nada en el servidor: esas conversaciones se quedan en el navegador.
+# ============================================================
+from docstore import make_store
+
+CHATS_DIR = os.environ.get("CHATS_DATA_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "chats"))
+chat_store = make_store("chats", CHATS_DIR)
+MAX_CHATS_CUENTA = int(os.environ.get("MAX_CHATS_CUENTA", "200"))        # conversaciones guardadas por cuenta
+MAX_BYTES_CHAT = int(os.environ.get("MAX_BYTES_CHAT", "1500000"))        # tamaño máximo de una conversación
+MAX_MSGS_CHAT = int(os.environ.get("MAX_MSGS_CHAT", "600"))              # mensajes máximos por conversación
+_ID_CHAT = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+
+
+def _uid_seguro(uid):
+    return re.sub(r"[^A-Za-z0-9_-]", "", str(uid))[:64]
+
+
+def _k_idx(uid):
+    return "idx_" + uid
+
+
+def _k_chat(uid, cid):
+    return f"c_{uid}_{cid}"
+
+
+def _chat_borrar_doc(nombre):
+    """docstore no tiene «borrar»: se quita la fila de tb_docs (o el archivo, si no hay base de datos)."""
+    core = getattr(chat_store, "core", None)
+    if core is not None:
+        core.run("DELETE FROM tb_docs WHERE name = ?", (chat_store._key(nombre),))
+    else:
+        try:
+            chat_store._path(nombre).unlink()
+        except OSError:
+            pass
+
+
+def _chat_limpio(c, cid):
+    """Valida lo que manda el navegador. Devuelve (conversación limpia, nº de bytes). Lanza ValueError si no vale."""
+    if not isinstance(c, dict):
+        raise ValueError("Conversación no válida.")
+    ahora = int(time.time() * 1000)
+    msgs = []
+    for m in (c.get("messages") if isinstance(c.get("messages"), list) else [])[-MAX_MSGS_CHAT:]:
+        if not isinstance(m, dict) or m.get("role") not in ("user", "assistant") or not isinstance(m.get("content"), str):
+            continue
+        m = dict(m)
+        m["content"] = m["content"][:100000]
+        if isinstance(m.get("files"), list):
+            lista = []
+            for f in m["files"][:10]:
+                if isinstance(f, dict):
+                    f = dict(f)
+                    if isinstance(f.get("text"), str):
+                        f["text"] = f["text"][:40000]
+                    if isinstance(f.get("inject"), str):
+                        f["inject"] = f["inject"][:14000]
+                    lista.append(f)
+            m["files"] = lista
+        msgs.append(m)
+
+    def entero(v, defecto):
+        try:
+            return int(v) or defecto
+        except (TypeError, ValueError):
+            return defecto
+
+    out = {
+        "id": cid,
+        "title": (str(c.get("title") or "Nueva conversación").strip() or "Nueva conversación")[:120],
+        "pinned": bool(c.get("pinned")), "titleLocked": bool(c.get("titleLocked")), "titleAuto": bool(c.get("titleAuto")),
+        "created": entero(c.get("created"), ahora), "updated": entero(c.get("updated"), ahora),
+        "messages": msgs,
+    }
+    mem = c.get("mem")
+    if isinstance(mem, dict) and isinstance(mem.get("text"), str):
+        out["mem"] = {"text": mem["text"][:4000], "upTo": max(0, entero(mem.get("upTo"), 0))}
+    raw = json.dumps(out, ensure_ascii=False)
+    if len(raw.encode("utf-8")) > MAX_BYTES_CHAT:            # primero se quitan los textos de los archivos adjuntos
+        for m in out["messages"]:
+            for f in m.get("files") or []:
+                f.pop("text", None)
+        raw = json.dumps(out, ensure_ascii=False)
+        if len(raw.encode("utf-8")) > MAX_BYTES_CHAT:
+            raise ValueError("La conversación es demasiado grande para guardarla en tu cuenta. Empieza una nueva.")
+    return out, len(raw.encode("utf-8"))
+
+
+def _chat_meta(out, rev):
+    primero = next((m["content"] for m in out["messages"] if m["role"] == "user"), "")
+    return {"id": out["id"], "title": out["title"], "pinned": out["pinned"], "created": out["created"],
+            "updated": out["updated"], "count": len(out["messages"]), "rev": rev, "snip": " ".join(primero.split())[:200]}
+
+
+def _chats_uid():
+    u = _usuario_actual()
+    if u is None:
+        return None, (jsonify({"ok": False, "login": True, "error": "Inicia sesión para usar tus conversaciones."}), 401)
+    return _uid_seguro(u["id"]), None
+
+
+def _no_store(resp):
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.route("/api/chats", methods=["GET"])
+def chats_list():
+    uid, err = _chats_uid()
+    if err:
+        return err
+    idx = chat_store.load(_k_idx(uid), {"chats": []})
+    lista = sorted(idx.get("chats") or [], key=lambda e: e.get("updated", 0), reverse=True)
+    return _no_store(jsonify({"ok": True, "chats": lista, "max": MAX_CHATS_CUENTA}))
+
+
+@app.route("/api/chats/<cid>", methods=["GET"])
+def chats_get(cid):
+    uid, err = _chats_uid()
+    if err:
+        return err
+    if not _ID_CHAT.match(cid):
+        return jsonify({"ok": False, "error": "Conversación no válida."}), 400
+    idx = chat_store.load(_k_idx(uid), {"chats": []})
+    entrada = next((e for e in idx.get("chats") or [] if e.get("id") == cid), None)
+    if not entrada:
+        return jsonify({"ok": False, "error": "Esa conversación no existe."}), 404
+    doc = chat_store.load(_k_chat(uid, cid), None)
+    if not isinstance(doc, dict):
+        return jsonify({"ok": False, "error": "Esa conversación no existe."}), 404
+    return _no_store(jsonify({"ok": True, "chat": doc, "rev": entrada.get("rev", 0)}))
+
+
+@app.route("/api/chats/<cid>", methods=["PUT"])
+def chats_put(cid):
+    uid, err = _chats_uid()
+    if err:
+        return err
+    if not _ID_CHAT.match(cid):
+        return jsonify({"ok": False, "error": "Conversación no válida."}), 400
+    body = request.get_json(silent=True) or {}
+    try:
+        limpio, _n = _chat_limpio(body.get("chat"), cid)
+    except ValueError as e:
+        return jsonify({"ok": False, "error": str(e)}), 413
+    try:
+        base = int(body.get("base_rev") or 0)
+    except (TypeError, ValueError):
+        base = 0
+    with chat_store.lock():
+        idx = chat_store.load(_k_idx(uid), {"chats": []})
+        lista = idx.setdefault("chats", [])
+        entrada = next((e for e in lista if e.get("id") == cid), None)
+        if entrada is None and len(lista) >= MAX_CHATS_CUENTA:
+            return jsonify({"ok": False, "error": f"Has llegado al máximo de {MAX_CHATS_CUENTA} conversaciones guardadas. Borra alguna para crear más."}), 409
+        if entrada is not None and int(entrada.get("rev", 0)) > base:        # otro dispositivo guardó después de que cargaras
+            return jsonify({"ok": False, "conflict": True, "rev": entrada.get("rev", 0),
+                            "chat": chat_store.load(_k_chat(uid, cid), None)}), 409
+        rev = max(int(time.time() * 1000), int(entrada.get("rev", 0)) + 1 if entrada else 0)
+        chat_store.dump(_k_chat(uid, cid), limpio)
+        meta = _chat_meta(limpio, rev)
+        if entrada is not None:
+            lista[lista.index(entrada)] = meta
+        else:
+            lista.append(meta)
+        chat_store.dump(_k_idx(uid), idx)
+    return jsonify({"ok": True, "rev": rev})
+
+
+@app.route("/api/chats/<cid>", methods=["DELETE"])
+def chats_delete(cid):
+    uid, err = _chats_uid()
+    if err:
+        return err
+    if not _ID_CHAT.match(cid):
+        return jsonify({"ok": False, "error": "Conversación no válida."}), 400
+    with chat_store.lock():
+        idx = chat_store.load(_k_idx(uid), {"chats": []})
+        idx["chats"] = [e for e in idx.get("chats") or [] if e.get("id") != cid]
+        chat_store.dump(_k_idx(uid), idx)
+        _chat_borrar_doc(_k_chat(uid, cid))
+    return jsonify({"ok": True})
+
+
+@app.route("/api/chats", methods=["DELETE"])
+def chats_clear():
+    """Borra todas las conversaciones de la cuenta."""
+    uid, err = _chats_uid()
+    if err:
+        return err
+    with chat_store.lock():
+        idx = chat_store.load(_k_idx(uid), {"chats": []})
+        for e in idx.get("chats") or []:
+            _chat_borrar_doc(_k_chat(uid, e.get("id", "")))
+        chat_store.dump(_k_idx(uid), {"chats": []})
+    return jsonify({"ok": True})
+
+
+@app.route("/api/chats/import", methods=["POST"])
+def chats_import():
+    """Sube a la cuenta las conversaciones que había en este navegador (al iniciar sesión por primera vez)."""
+    uid, err = _chats_uid()
+    if err:
+        return err
+    entrantes = (request.get_json(silent=True) or {}).get("chats")
+    if not isinstance(entrantes, list):
+        return jsonify({"ok": False, "error": "Datos no válidos."}), 400
+    importadas, saltadas, ids = 0, 0, []
+    for c in entrantes[:MAX_CHATS_CUENTA]:
+        cid = str((c or {}).get("id") or "") if isinstance(c, dict) else ""
+        if not _ID_CHAT.match(cid):
+            saltadas += 1
+            continue
+        try:
+            limpio, _n = _chat_limpio(c, cid)
+        except ValueError:
+            saltadas += 1
+            continue
+        if not limpio["messages"]:
+            saltadas += 1
+            continue
+        with chat_store.lock():                       # un bloqueo corto por conversación, para no frenar al resto de la web
+            idx = chat_store.load(_k_idx(uid), {"chats": []})
+            lista = idx.setdefault("chats", [])
+            if any(e.get("id") == cid for e in lista) or len(lista) >= MAX_CHATS_CUENTA:
+                saltadas += 1
+                continue
+            rev = int(time.time() * 1000)
+            chat_store.dump(_k_chat(uid, cid), limpio)
+            lista.append(_chat_meta(limpio, rev))
+            chat_store.dump(_k_idx(uid), idx)
+        importadas += 1
+        ids.append(cid)
+    return jsonify({"ok": True, "imported": importadas, "skipped": saltadas, "ids": ids})
+
+
+def chats_borrar_usuario(user_id):
+    """Al eliminar una cuenta se borran también sus conversaciones."""
+    uid = _uid_seguro(user_id)
+    try:
+        with chat_store.lock():
+            idx = chat_store.load(_k_idx(uid), {"chats": []})
+            for e in idx.get("chats") or []:
+                _chat_borrar_doc(_k_chat(uid, e.get("id", "")))
+            _chat_borrar_doc(_k_idx(uid))
+    except Exception:
+        print(traceback.format_exc())
 
 
 @app.route("/api/ai/memory", methods=["POST"])
