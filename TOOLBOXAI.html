@@ -629,6 +629,13 @@ details.act-step>summary::after{margin-left:6px;color:var(--muted)}
 @keyframes apSkel{to{background-position:-200% 0}}
 @media(max-width:860px){.ap-grid{grid-template-columns:1fr}.ap-side{position:static}.ap-main{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){.ap-bar i,.ap-skel i{transition:none;animation:none}}
+
+/* ---------- conversaciones en la cuenta ---------- */
+body.cloud-loading .conv-list{visibility:hidden;position:relative}
+body.cloud-loading .conv-list::before{content:"Cargando tus conversaciones…";visibility:visible;position:absolute;left:10px;top:18px;color:var(--muted);font-size:14px;animation:pulse 1.4s ease-in-out infinite}
+body.cloud-loading .messages,body.cloud-loading .composer-wrap{opacity:0;pointer-events:none}
+.messages,.composer-wrap{transition:opacity .2s}
+body.chat-loading .messages{opacity:.45}
 </style>
 </head>
 <body>
@@ -1152,13 +1159,17 @@ const drafts = {};
 
 function normalizeConv(c) {
   const created = Number(c.created) || Number(c.id) || Date.now();
-  return {
+  const o = {
     id: String(c.id || created),
     title: String(c.title || 'Nueva conversación'),
     messages: (Array.isArray(c.messages) ? c.messages : []).filter(m => m && typeof m.content === 'string' && (m.role === 'user' || m.role === 'assistant')),
     pinned: !!c.pinned, titleLocked: !!c.titleLocked, titleAuto: !!c.titleAuto,
     created, updated: Number(c.updated) || created
   };
+  if (c.mem && typeof c.mem.text === 'string') o.mem = { text: c.mem.text, upTo: Number(c.mem.upTo) || 0 };   // la memoria de la conversación
+  if (c.lazy) { o.lazy = true; o.count = Number(c.count) || 0; o.snip = String(c.snip || ''); }               // conversación de la cuenta aún sin abrir
+  if (c.rev) o.rev = Number(c.rev);
+  return o;
 }
 function loadConversations() {
   try {
@@ -1167,6 +1178,7 @@ function loadConversations() {
   } catch (e) { return []; }
 }
 function save() {
+  if (CLOUD.on) { cloudSaveSoon(); return; }            // con sesión: todo va a la cuenta, nada se guarda en este navegador
   try { localStorage.setItem(CFG.storageKey, JSON.stringify(conversations)); }
   catch (e) { toast('No se pudo guardar (almacenamiento lleno)'); }
 }
@@ -1441,7 +1453,7 @@ function renderSidebar() {
   const list = $('convList'); const q = norm($('convSearch').value.trim());
   list.innerHTML = '';
   $('searchClear').hidden = !q;
-  const items = conversations.filter(c => !q || norm(c.title).includes(q) || c.messages.some(m => norm(m.content).includes(q)))
+  const items = conversations.filter(c => !q || norm(c.title).includes(q) || c.messages.some(m => norm(m.content).includes(q)) || (c.snip && norm(c.snip).includes(q)))
     .sort((a, b) => (b.pinned - a.pinned) || (b.updated - a.updated));
   if (!items.length) { list.appendChild(el('div', 'empty-list', q ? 'Sin resultados para “' + $('convSearch').value.trim() + '”' : 'Aún no tienes conversaciones')); return; }
   const order = ['Fijadas', 'Hoy', 'Ayer', 'Últimos 7 días', 'Anteriores'];
@@ -1859,6 +1871,11 @@ function createConversation(focus) {
   return c;
 }
 function selectConv(id) {
+  const c = getConv(id);
+  if (c && c.lazy) { cloudOpen(c); return; }              // se descarga de la cuenta la primera vez que se abre
+  selectConvNow(id);
+}
+function selectConvNow(id) {
   const prev = current(); if (prev) drafts[prev.id] = $('aiInput').value;
   finishReveal();
   currentId = id; renaming = null;
@@ -2009,8 +2026,9 @@ async function copyText(text, btn) {
 function togglePin(id) { const c = getConv(id); if (!c) return; c.pinned = !c.pinned; save(); renderSidebar(); renderHeader(); toast(c.pinned ? 'Conversación fijada' : 'Conversación desfijada'); }
 async function deleteConv(id) {
   const c = getConv(id); if (!c) return;
-  const ok = await confirmBox('¿Eliminar conversación?', '“' + c.title + '” se eliminará de este dispositivo. Podrás deshacerlo unos segundos.', 'Eliminar');
+  const ok = await confirmBox('¿Eliminar conversación?', '“' + c.title + '” se eliminará de ' + (CLOUD.on ? 'tu cuenta' : 'este dispositivo') + '. Podrás deshacerlo unos segundos.', 'Eliminar');
   if (!ok) return;
+  if (c.lazy && !(await cloudLoad(c))) { toast('No se pudo cargar la conversación. Comprueba tu conexión.'); return; }
   const index = conversations.indexOf(c);
   conversations.splice(index, 1); lastDeleted = { c, index };
   if (currentId === id) { currentId = conversations.length ? [...conversations].sort((a, b) => b.updated - a.updated)[0].id : null; if (!currentId) { createConversation(false); } else selectConv(currentId); }
@@ -2019,7 +2037,7 @@ async function deleteConv(id) {
 }
 async function clearAll() {
   if (!conversations.length) return;
-  const ok = await confirmBox('¿Borrar todas las conversaciones?', 'Se eliminarán las ' + conversations.length + ' conversaciones guardadas en este dispositivo. Esta acción no se puede deshacer.', 'Borrar todo');
+  const ok = await confirmBox('¿Borrar todas las conversaciones?', 'Se eliminarán las ' + conversations.length + ' conversaciones guardadas ' + (CLOUD.on ? 'en tu cuenta (en todos tus dispositivos)' : 'en este dispositivo') + '. Esta acción no se puede deshacer.', 'Borrar todo');
   if (!ok) return;
   conversations = []; currentId = null; save(); createConversation(false); toast('Todo borrado');
 }
@@ -2842,7 +2860,9 @@ async function fetchProfile() {
   } catch (e) { return null; }
 }
 async function afterAuth() {                                    // lo llama loadAuth cuando ya se sabe si hay sesión
-  if (AUTH_USER) { const d = await fetchProfile(); if (d && d.ok) { AIP.data = d; applyPrefs(d.prefs); } }
+  if (AUTH_USER) { const d = await fetchProfile(); if (d && d.ok) { AIP.data = d; applyPrefs(d.prefs); } await cloudBoot(); }
+  else { try { localStorage.removeItem('toolboxCloudHint'); } catch (e) {} document.body.classList.remove('cloud-loading'); }
+  setCloudLabels();
   profileRoute();
 }
 
@@ -2906,7 +2926,7 @@ function buildAIProfile(d) {
   side.append(spaces);
   side.append(el('p', 'ap-note', 'Es la misma cuenta en los dos espacios: el nombre, el usuario y la bio son iguales y se editan desde tu perfil de Community Tools.'));
   const out = el('button', 'ap-btn ghost ap-out'); out.type = 'button'; out.innerHTML = ico('logout', 17) + '<span>Cerrar sesión</span>';
-  out.onclick = async () => { out.disabled = true; try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (e) {} AIP.data = null; AUTH_USER = null; history.replaceState(null, '', location.pathname + location.search); location.reload(); };
+  out.onclick = async () => { out.disabled = true; try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (e) {} AIP.data = null; AUTH_USER = null; try { localStorage.removeItem('toolboxCloudHint'); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); location.reload(); };
   side.append(out);
 
   /* instrucciones para la IA */
@@ -2979,28 +2999,202 @@ function buildAIProfile(d) {
   s3.append(list, el('p', 'ap-note', 'El límite de cada proveedor puede ser menor que el tuyo: entonces TOOLBOX AI pasa a otro modelo, si el respaldo está activado. Los cupos se reinician cada día.'));
 
   /* actividad de este dispositivo */
-  const s4 = apSection('Tu actividad en este dispositivo', 'Tus conversaciones se guardan en este navegador, no en tu cuenta.');
+  const s4 = apSection(CLOUD.on ? 'Tus conversaciones' : 'Tu actividad en este dispositivo', CLOUD.on ? 'Están guardadas en tu cuenta: las ves desde cualquier dispositivo en el que inicies sesión.' : 'Tus conversaciones se guardan en este navegador, no en tu cuenta.');
   const sent = conversations.reduce((t, c) => t + c.messages.filter(m => m.role === 'user').length, 0);
   const replies = conversations.reduce((t, c) => t + c.messages.filter(m => m.role === 'assistant' && !m.error).length, 0);
   const withFiles = conversations.reduce((t, c) => t + c.messages.filter(m => m.role === 'assistant' && m.files && m.files.length).length, 0);
   const dl = el('dl', 'ap-stats');
-  [['Conversaciones', conversations.length], ['Mensajes enviados', sent], ['Respuestas recibidas', replies], ['Respuestas con archivos o imágenes', withFiles]].forEach(([k, v]) => { const r = el('div'); r.append(el('dt', null, k), el('dd', null, fmtN(v))); dl.append(r); });
+  const total = conversations.reduce((t, c) => t + (c.lazy ? (c.count || 0) : c.messages.length), 0);
+  (CLOUD.on ? [['Conversaciones guardadas', conversations.filter(c => c.lazy || c.messages.length).length], ['Mensajes en total', total], ['Conversaciones fijadas', conversations.filter(c => c.pinned).length]]
+            : [['Conversaciones', conversations.length], ['Mensajes enviados', sent], ['Respuestas recibidas', replies], ['Respuestas con archivos o imágenes', withFiles]]).forEach(([k, v]) => { const r = el('div'); r.append(el('dt', null, k), el('dd', null, fmtN(v))); dl.append(r); });
   s4.append(dl);
   const via = {}; conversations.forEach(c => c.messages.forEach(m => { if (m.via) { const k = m.via.provider + '|' + m.via.model; via[k] = (via[k] || 0) + 1; } }));
   const top = Object.entries(via).sort((x, y) => y[1] - x[1]).slice(0, 3);
-  if (top.length) {
+  if (top.length && !CLOUD.on) {
     s4.append(el('h3', 'ap-h3', 'Modelos que más usas'));
     const tl = el('dl', 'ap-stats');
     top.forEach(([k, v]) => { const [pv, md] = k.split('|'); const p = PROVS.find(x => x.id === pv), m = p && p.models.find(x => x.id === md); const r = el('div'); r.append(el('dt', null, (p ? p.label + ' · ' : '') + (m ? m.label : md)), el('dd', null, fmtN(v) + (v === 1 ? ' respuesta' : ' respuestas'))); tl.append(r); });
     s4.append(tl);
   }
-  const wipe = el('button', 'ap-btn ghost danger'); wipe.type = 'button'; wipe.innerHTML = ico('trash', 17) + '<span>Borrar mis conversaciones de este dispositivo</span>';
+  const wipe = el('button', 'ap-btn ghost danger'); wipe.type = 'button'; wipe.innerHTML = ico('trash', 17) + '<span>' + (CLOUD.on ? 'Borrar todas mis conversaciones' : 'Borrar mis conversaciones de este dispositivo') + '</span>';
   wipe.onclick = () => $('clearAll').click();
-  const wnote = el('p', 'ap-note', 'Solo se quitan de este navegador. Tu cuenta y tus instrucciones no se tocan.');
+  const wnote = el('p', 'ap-note', (CLOUD.on ? 'Se borran de tu cuenta, en todos tus dispositivos. Tu cuenta y tus instrucciones no se tocan.' : 'Solo se quitan de este navegador. Tu cuenta y tus instrucciones no se tocan.'));
   s4.append(wipe, wnote);
 
   main.append(s1, s2, s3, s4); grid.append(side, main); wrap.append(grid); view.append(wrap);
 }
+
+/* =========================================================
+   CONVERSACIONES EN LA CUENTA
+   Con sesión iniciada las conversaciones se guardan en tu cuenta (Supabase) y se ven en cualquier dispositivo;
+   en este navegador no se guarda nada de ellas. Sin sesión se siguen guardando en el navegador.
+========================================================= */
+const CLOUD = { on: false, snap: {}, meta: {}, known: new Set(), t: 0, busy: false, again: false, offlineWarned: false, timer: 0 };
+try { if (localStorage.getItem('toolboxCloudHint') === '1') document.body.classList.add('cloud-loading'); } catch (e) {}
+setTimeout(() => document.body.classList.remove('cloud-loading'), 4000);      // por si el servidor tarda: nunca se queda oculto
+
+async function cj(path, opt) {
+  const r = await fetch('/api/chats' + path, Object.assign({ credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' } }, opt || {}));
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  return { status: r.status, d };
+}
+function serializeConv(c) {
+  return { id: c.id, title: c.title, pinned: c.pinned, titleLocked: c.titleLocked, titleAuto: c.titleAuto, created: c.created, updated: c.updated, mem: c.mem, messages: c.messages };
+}
+const snapOf = c => JSON.stringify(serializeConv(c));
+const cloudDirty = c => !c.lazy && c.messages.length > 0 && CLOUD.snap[c.id] !== snapOf(c);
+
+function mergeMessages(a, b) {                                   // une dos versiones de una conversación sin perder ningún mensaje
+  const key = m => m.role + '|' + (m.ts || 0) + '|' + String(m.content).slice(0, 60);
+  const all = new Map(); b.forEach(m => all.set(key(m), m)); a.forEach(m => all.set(key(m), m));
+  return [...all.values()].map((m, i) => [m, i]).sort((x, y) => ((x[0].ts || 0) - (y[0].ts || 0)) || (x[1] - y[1])).map(x => x[0]);
+}
+async function cloudLoad(c, keepMeta) {                           // descarga una conversación completa
+  try {
+    const { status, d } = await cj('/' + encodeURIComponent(c.id));
+    if (status !== 200 || !d.ok) return false;
+    const full = normalizeConv(d.chat), local = keepMeta ? { title: c.title, pinned: c.pinned, titleLocked: c.titleLocked, titleAuto: c.titleAuto } : null;
+    Object.keys(c).forEach(k => { if (k !== 'id') delete c[k]; });
+    Object.assign(c, full, local || {}); c.rev = d.rev; delete c.lazy;
+    CLOUD.snap[c.id] = JSON.stringify(serializeConv(full));      // lo que hay en el servidor; si has cambiado el título o lo has fijado, se vuelve a subir
+    return true;
+  } catch (e) { return false; }
+}
+async function cloudOpen(c) {
+  const prev = current(); if (prev) drafts[prev.id] = $('aiInput').value;
+  document.body.classList.add('chat-loading');
+  const ok = await cloudLoad(c);
+  document.body.classList.remove('chat-loading');
+  if (ok) selectConvNow(c.id); else toast('No se pudo abrir la conversación. Comprueba tu conexión.');
+}
+
+/* ---- guardar: solo lo que ha cambiado, poco después de cambiarlo ---- */
+function cloudSaveSoon() { clearTimeout(CLOUD.t); CLOUD.t = setTimeout(cloudFlush, 650); }
+async function cloudFlush() {
+  if (!CLOUD.on) return;
+  if (CLOUD.busy) { CLOUD.again = true; return; }
+  CLOUD.busy = true; CLOUD.again = false;
+  let netFail = false, rerender = false;
+  try {
+    /* conversaciones borradas */
+    const ids = new Set(conversations.map(c => c.id));
+    const gone = [...CLOUD.known].filter(id => !ids.has(id));
+    if (gone.length > 3 && !conversations.some(c => c.messages.length || c.lazy)) {
+      const r = await cj('', { method: 'DELETE' });
+      if (r.status === 200 && r.d.ok) { CLOUD.known.clear(); CLOUD.snap = {}; CLOUD.meta = {}; } else netFail = true;
+    } else for (const id of gone) {
+      const r = await cj('/' + encodeURIComponent(id), { method: 'DELETE' });
+      if (r.status === 200 && r.d.ok) { CLOUD.known.delete(id); delete CLOUD.snap[id]; delete CLOUD.meta[id]; } else { netFail = true; break; }
+    }
+    /* renombrar o fijar una conversación sin abrir: primero se descarga completa */
+    for (const c of conversations) {
+      const m = CLOUD.meta[c.id];
+      if (c.lazy && m && (c.title !== m.title || c.pinned !== m.pinned)) await cloudLoad(c, true);
+    }
+    /* conversaciones nuevas o cambiadas */
+    for (const c of [...conversations]) {
+      if (c.lazy || !c.messages.length || c.noSync) continue;
+      for (let tries = 0; tries < 3; tries++) {
+        const snap = snapOf(c);
+        if (CLOUD.snap[c.id] === snap) break;
+        const r = await cj('/' + encodeURIComponent(c.id), { method: 'PUT', body: JSON.stringify({ chat: serializeConv(c), base_rev: c.rev || 0 }) });
+        if (r.status === 200 && r.d.ok) { c.rev = r.d.rev; CLOUD.snap[c.id] = snap; CLOUD.known.add(c.id); CLOUD.meta[c.id] = { title: c.title, pinned: c.pinned }; break; }
+        if (r.status === 409 && r.d.conflict && r.d.chat) {          // otro dispositivo guardó antes: se unen los mensajes
+          const srv = normalizeConv(r.d.chat);
+          c.messages = mergeMessages(c.messages, srv.messages); c.rev = r.d.rev; c.updated = Math.max(c.updated, srv.updated);
+          if (c.id === currentId) rerender = true; continue;
+        }
+        if (r.status === 401) { toast('Tu sesión ha caducado. Inicia sesión de nuevo para seguir guardando tus conversaciones.'); CLOUD.on = false; break; }
+        if (r.status === 409 || r.status === 413 || r.status === 400) { c.noSync = true; toast(r.d.error || 'No se pudo guardar esta conversación en tu cuenta.'); break; }
+        netFail = true; break;
+      }
+      if (netFail || !CLOUD.on) break;
+    }
+  } catch (e) { netFail = true; }
+  CLOUD.busy = false;
+  if (netFail) {
+    if (!CLOUD.offlineWarned) { CLOUD.offlineWarned = true; toast('No se pudo sincronizar con tu cuenta. Se reintentará solo.'); }
+    clearTimeout(CLOUD.t); CLOUD.t = setTimeout(cloudFlush, 8000);
+  } else CLOUD.offlineWarned = false;
+  if (rerender && !R(currentId).busy) { renderThread({ keepScroll: true }); }
+  renderSidebar();
+  if (CLOUD.again && !netFail) cloudSaveSoon();
+}
+
+/* ---- entrar en modo cuenta (al iniciar sesión) ---- */
+function setCloudLabels() {
+  const s = $('statusText') && $('statusText').nextElementSibling; if (s) s.textContent = CLOUD.on ? 'TOOLBOX AI · chats en tu cuenta' : (AUTH_USER === null ? 'TOOLBOX AI · inicia sesión para guardar en tu cuenta' : 'TOOLBOX AI · chats en este dispositivo');
+}
+async function cloudBoot() {
+  if (CLOUD.on) return;
+  try {
+    const local = loadConversations().filter(c => c.messages.length);
+    /* 1. lo que hubiera en este navegador pasa a la cuenta */
+    if (local.length) {
+      const imp = await cj('/import', { method: 'POST', body: JSON.stringify({ chats: local.map(serializeConv) }) });
+      if (imp.status === 404 || imp.status === 405) return;        // el servidor aún no guarda conversaciones: todo sigue como antes
+      if (imp.status !== 200 || !imp.d.ok) { toast('No se pudieron pasar a tu cuenta las conversaciones de este dispositivo. Siguen aquí.'); return; }
+      if (imp.d.imported > 0) toast('He pasado ' + imp.d.imported + (imp.d.imported === 1 ? ' conversación' : ' conversaciones') + ' de este dispositivo a tu cuenta.');
+    }
+    /* 2. se carga el índice de la cuenta */
+    const lst = await cj('');
+    if (lst.status === 404 || lst.status === 405) return;
+    if (lst.status !== 200 || !lst.d.ok) { toast('No se pudieron cargar tus conversaciones. Siguen disponibles las de este dispositivo.'); return; }
+    try { localStorage.removeItem(CFG.storageKey); } catch (e) {}      // ya están en la cuenta: no se guarda nada aquí
+    const mem = new Map(conversations.map(c => [c.id, c]));
+    CLOUD.snap = {}; CLOUD.meta = {}; CLOUD.known = new Set();
+    const next = lst.d.chats.map(e => {
+      CLOUD.known.add(e.id); CLOUD.meta[e.id] = { title: e.title, pinned: e.pinned };
+      const open = mem.get(e.id);
+      if (open && open.messages.length) { open.rev = e.rev; delete open.lazy; CLOUD.snap[e.id] = snapOf(open); return open; }
+      return normalizeConv({ id: e.id, title: e.title, pinned: e.pinned, created: e.created, updated: e.updated, rev: e.rev, lazy: true, count: e.count, snip: e.snip });
+    });
+    const cur = current();
+    CLOUD.on = true;
+    conversations = next;
+    try { localStorage.setItem('toolboxCloudHint', '1'); } catch (e) {}
+    if (cur && cur.messages.length && getConv(cur.id)) { renderSidebar(); renderHeader(); }
+    else if (!conversations.length) createConversation(false);
+    else { currentId = null; selectConv([...conversations].sort((a, b) => (b.updated - a.updated))[0].id); }
+    renderSidebar();
+  } catch (e) { /* si algo falla, se sigue en modo local sin perder nada */ }
+  finally { setCloudLabels(); document.body.classList.remove('cloud-loading'); }
+}
+
+/* ---- ver en este dispositivo lo que se hizo en otro ---- */
+async function cloudRefresh() {
+  if (!CLOUD.on || CLOUD.busy || document.hidden) return;
+  const r = await cj('').catch(() => null); if (!r || r.status !== 200 || !r.d.ok) return;
+  const byId = new Map(r.d.chats.map(e => [e.id, e]));
+  let changedCurrent = false, list = false;
+  for (const e of r.d.chats) {
+    const c = getConv(e.id);
+    if (!c) { conversations.push(normalizeConv({ id: e.id, title: e.title, pinned: e.pinned, created: e.created, updated: e.updated, rev: e.rev, lazy: true, count: e.count, snip: e.snip })); CLOUD.known.add(e.id); CLOUD.meta[e.id] = { title: e.title, pinned: e.pinned }; list = true; continue; }
+    if ((c.rev || 0) === e.rev || cloudDirty(c) || (c.id === currentId && R(c.id).busy)) continue;
+    CLOUD.meta[e.id] = { title: e.title, pinned: e.pinned };
+    if (c.lazy) { Object.assign(c, { title: e.title, pinned: e.pinned, updated: e.updated, rev: e.rev, count: e.count, snip: e.snip }); list = true; }
+    else if (await cloudLoad(c)) { list = true; if (c.id === currentId) changedCurrent = true; }
+  }
+  for (const c of [...conversations]) {                              // borradas desde otro dispositivo
+    if (byId.has(c.id) || !CLOUD.known.has(c.id) || cloudDirty(c)) continue;
+    if (c.id === currentId && R(c.id).busy) continue;
+    conversations.splice(conversations.indexOf(c), 1); CLOUD.known.delete(c.id); delete CLOUD.snap[c.id]; delete CLOUD.meta[c.id]; list = true;
+    if (c.id === currentId) { currentId = null; if (!conversations.length) createConversation(false); else selectConv([...conversations].sort((a, b) => b.updated - a.updated)[0].id); }
+  }
+  if (list) renderSidebar();
+  if (changedCurrent && !R(currentId).busy) { renderThread({ keepScroll: true }); renderHeader(); }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) cloudFlushNow(); else cloudRefresh(); });
+addEventListener('focus', () => cloudRefresh());
+setInterval(cloudRefresh, 60000);
+function cloudFlushNow() {                                           // al cerrar o ocultar la pestaña, lo pendiente se envía enseguida
+  if (!CLOUD.on) return; clearTimeout(CLOUD.t);
+  conversations.filter(c => cloudDirty(c) && !c.noSync).forEach(c => {
+    const body = JSON.stringify({ chat: serializeConv(c), base_rev: c.rev || 0 });
+    if (body.length < 60000) fetch('/api/chats/' + encodeURIComponent(c.id), { method: 'PUT', keepalive: true, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body }).catch(() => {});
+  });
+}
+addEventListener('pagehide', cloudFlushNow);
 
 
 /* =========================================================
