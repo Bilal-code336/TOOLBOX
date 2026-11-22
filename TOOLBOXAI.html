@@ -636,6 +636,9 @@ body.cloud-loading .conv-list::before{content:"Cargando tus conversaciones…";v
 body.cloud-loading .messages,body.cloud-loading .composer-wrap{opacity:0;pointer-events:none}
 .messages,.composer-wrap{transition:opacity .2s}
 body.chat-loading .messages{opacity:.45}
+
+.file-icon.thumb{padding:0;overflow:hidden}
+.file-icon.thumb img{display:block;width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -700,6 +703,7 @@ body.chat-loading .messages{opacity:.45}
           <hr>
           <button data-menu="summary" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10M7 9h10M7 14h6"/><path d="M5 20h14"/></svg> Generar resumen de conversación</button>
           <hr>
+          <button data-menu="link" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg> Copiar enlace de la conversación</button>
           <button data-menu="copy" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v8"/></svg> Copiar conversación</button>
           <button data-menu="md" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg> Exportar en Markdown (.md)</button>
           <button data-menu="txt" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg> Exportar en texto (.txt)</button>
@@ -723,7 +727,7 @@ body.chat-loading .messages{opacity:.45}
         <textarea id="aiInput" rows="1" maxlength="12000" placeholder="Pregunta lo que quieras…" aria-label="Mensaje"></textarea>
         <span class="style-hint" id="styleHint"></span>
         <div class="composer-bar">
-          <input type="file" id="fileInput" hidden multiple accept=".txt,.pdf,.doc,.docx,.xlsx,.pptx,.webp,.png,.jpg,.jpeg,.gif,.md,.csv,.tsv,.json,.js,.ts,.py,.html,.htm,.css,.xml,.yaml,.yml,.log,.sql,.ini,.cfg,.sh,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.rb,.tex,.toml">
+          <input type="file" id="fileInput" hidden multiple accept=".txt,.pdf,.doc,.docx,.xlsx,.xls,.pptx,.rtf,.odt,.ods,.odp,.epub,.ipynb,.zip,.eml,.png,.jpg,.jpeg,.gif,.webp,.mp3,.wav,.m4a,.ogg,.flac,.md,.csv,.tsv,.json,.js,.ts,.py,.html,.htm,.css,.xml,.yaml,.yml,.log,.sql,.ini,.cfg,.sh,.java,.c,.cpp,.h,.cs,.go,.rs,.php,.rb,.tex,.toml,.jsx,.tsx,.vue,.svelte,.scss,.less,.kt,.swift,.dart,.lua,.r,.scala,.pl,.ps1,.bat,.cmd,.gradle,.properties,.tf,.proto,.graphql,.diff,.patch,.srt,.vtt,.rst,.adoc,.org,.bib,.nfo,.conf,.mjs,.cjs,.jsonl,.ndjson">
           <button class="cbtn" id="attachBtn" type="button" title="Adjuntar archivo" aria-label="Adjuntar archivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           <div class="chips" id="chips" role="group" aria-label="Formato de la respuesta"></div>
           <div class="bar-right">
@@ -1865,7 +1869,8 @@ function createConversation(focus) {
   const cur = current();
   if (cur && !cur.messages.length) { selectConv(cur.id); if (focus !== false) $('aiInput').focus(); return cur; }
   const now = Date.now();
-  const c = normalizeConv({ id: String(now), title: 'Nueva conversación', messages: [], created: now, updated: now });
+  const id = now.toString(36) + Math.random().toString(36).slice(2, 7);       // el código del enlace: /TOOLBOXAI/chat/<código>
+  const c = normalizeConv({ id, title: 'Nueva conversación', messages: [], created: now, updated: now });
   conversations.unshift(c); save(); selectConv(c.id);
   if (focus !== false) $('aiInput').focus();
   return c;
@@ -1882,6 +1887,7 @@ function selectConvNow(id) {
   $('aiInput').value = drafts[id] || ''; resizeInput(); updateCounter();
   stick = true;
   renderSidebar(); renderHeader(); renderThread(); closeSidebar();
+  syncUrl(false);
 }
 async function send(textOverride) {
   const input = $('aiInput');
@@ -1923,6 +1929,7 @@ async function send(textOverride) {
   c.messages.push({ role: 'user', content: text, ts: Date.now(), style: pendingStyle || undefined, files: fileInfos.length ? fileInfos.map(f => ({ name: f.name, size: f.size, chars: f.chars, text: f.text, inject: f.inject })) : undefined });
   if (c.messages.filter(m => m.role === 'user').length === 1 && !c.titleLocked) { c.title = smartTitle(text); c.titleAuto = false; }
   guestCountMessage();
+  syncUrl(true);
   touch(c); input.value = ''; delete drafts[c.id]; resizeInput(); updateCounter();
   pendingStyle = null; renderChips(); stick = true;
   save(); renderSidebar(); renderThread({ animateLast: true });
@@ -2066,6 +2073,7 @@ function menuAction(act) {
       touch(c); save(); renderThread({ animateLast: true }); toast('✓ Resumen generado');
     }).catch(e => toast('Error al generar resumen: ' + e.message));
   }
+  else if (act === 'link') { if (!c.messages.length) return toast('Escribe algo primero para tener un enlace'); copyText(location.origin + chatPath(c.id)); toast(CLOUD.on ? 'Enlace copiado. Solo se abre con tu cuenta ✓' : 'Enlace copiado. Solo funciona en este navegador ✓'); }
   else if (act === 'copy') { if (!c.messages.length) return toast('La conversación está vacía'); copyText(convToMarkdown(c)); toast('Conversación copiada ✓'); }
   else if (act === 'md') { if (!c.messages.length) return toast('La conversación está vacía'); download(slug(c.title) + '.md', convToMarkdown(c), 'text/markdown'); }
   else if (act === 'txt') { if (!c.messages.length) return toast('La conversación está vacía'); download(slug(c.title) + '.txt', convToText(c), 'text/plain'); }
@@ -2282,8 +2290,10 @@ Object.assign(ICO, {
   play: '<path d="M7 5v14l12-7Z"/>'
 });
 
-const TEXT_EXT = ['txt', 'md', 'csv', 'tsv', 'json', 'js', 'ts', 'py', 'html', 'htm', 'css', 'xml', 'yaml', 'yml', 'log', 'sql', 'ini', 'cfg', 'sh', 'java', 'c', 'cpp', 'h', 'cs', 'go', 'rs', 'php', 'rb', 'tex', 'toml'];
-const ATTACH_EXT = ['pdf', 'doc', 'docx', 'xlsx', 'pptx', 'png', 'jpg', 'jpeg', 'gif', 'webp'].concat(TEXT_EXT);
+const TEXT_EXT = ['txt', 'md', 'csv', 'tsv', 'json', 'js', 'ts', 'py', 'html', 'htm', 'css', 'xml', 'yaml', 'yml', 'log', 'sql', 'ini', 'cfg', 'sh', 'java', 'c', 'cpp', 'h', 'cs', 'go', 'rs', 'php', 'rb', 'tex', 'toml',
+  'jsx', 'tsx', 'vue', 'svelte', 'scss', 'less', 'kt', 'swift', 'dart', 'lua', 'r', 'scala', 'pl', 'ps1', 'bat', 'cmd', 'gradle', 'properties', 'tf', 'proto', 'graphql', 'diff', 'patch', 'srt', 'vtt', 'rst', 'adoc', 'org', 'bib', 'nfo', 'conf', 'mjs', 'cjs', 'jsonl', 'ndjson'];
+const AUDIO_EXT = ['mp3', 'wav', 'm4a', 'ogg', 'flac'], VISION_EXT = ['png', 'jpg', 'jpeg', 'gif', 'webp'];
+const ATTACH_EXT = ['pdf', 'doc', 'docx', 'xlsx', 'xls', 'pptx', 'rtf', 'odt', 'ods', 'odp', 'epub', 'ipynb', 'zip', 'eml'].concat(VISION_EXT, AUDIO_EXT, TEXT_EXT);
 const INLINE_MAX = 8000;     // hasta aquí el archivo se envía entero a la IA
 const STORE_MAX = 80000;     // texto que se guarda del archivo (para Python al recargar)
 const PYRUN = /```\s*(?:python-run|pyrun)/i;
@@ -2431,6 +2441,9 @@ function addFiles(list) {
   [...list].forEach(file => {
     if (file.size > 16 * 1024 * 1024) { toast('«' + file.name + '» es demasiado grande (máx. 16 MB)'); return; }
     if (!allowed_file(file.name)) { toast('Tipo de archivo no permitido: ' + file.name); return; }
+    const ex = file.name.split('.').pop().toLowerCase();
+    if (AUDIO_EXT.includes(ex) && file.size > 8 * 1024 * 1024) { toast('«' + file.name + '»: el audio puede pesar como máximo 8 MB'); return; }
+    if ((AUDIO_EXT.includes(ex) || VISION_EXT.includes(ex)) && isGuest()) toast('Inicia sesión para que la IA pueda leer imágenes y audio.');
     if (attachedFiles.length >= 5) { toast('Máximo 5 archivos por mensaje'); return; }
     if (attachedFiles.some(f => f.name === file.name && f.size === file.size)) return;
     attachedFiles.push(file); n++;
@@ -2444,6 +2457,7 @@ function renderAttached() {
   attachedFiles.forEach((f, i) => {
     const chip = el('div', 'attached-chip animate-in');
     const ic = el('div', 'file-icon'); ic.innerHTML = ico('doc', 16); chip.appendChild(ic);
+    if (/^image\//.test(f.type)) { const im = new Image(); im.alt = ''; im.src = URL.createObjectURL(f); ic.textContent = ''; ic.classList.add('thumb'); ic.appendChild(im); }
     const info = el('div', 'file-info'); info.appendChild(el('div', 'file-name', f.name)); info.appendChild(el('div', 'file-size', formatFileSize(f.size))); chip.appendChild(info);
     const rm = el('button', 'file-remove'); rm.type = 'button'; rm.setAttribute('aria-label', 'Quitar archivo'); rm.innerHTML = ico('plus', 15).replace('<svg ', '<svg style="transform:rotate(45deg)" ');
     rm.addEventListener('click', () => { attachedFiles.splice(i, 1); renderAttached(); $('fileInput').value = ''; });
@@ -2863,6 +2877,7 @@ async function afterAuth() {                                    // lo llama load
   if (AUTH_USER) { const d = await fetchProfile(); if (d && d.ok) { AIP.data = d; applyPrefs(d.prefs); } await cloudBoot(); }
   else { try { localStorage.removeItem('toolboxCloudHint'); } catch (e) {} document.body.classList.remove('cloud-loading'); }
   setCloudLabels();
+  routeToWanted();
   profileRoute();
 }
 
@@ -3195,6 +3210,58 @@ function cloudFlushNow() {                                           // al cerra
   });
 }
 addEventListener('pagehide', cloudFlushNow);
+
+/* =========================================================
+   ENLACE DE CADA CONVERSACIÓN: /TOOLBOXAI/chat/<código>
+   El servidor entrega siempre el mismo TOOLBOXAI.html; esta parte lee la dirección y abre la conversación.
+   El enlace es privado: con sesión solo lo abre tu cuenta; sin sesión, solo funciona en este navegador.
+========================================================= */
+const CHAT_RE = /^\/TOOLBOXAI\/chat\/([A-Za-z0-9_-]{1,40})\/?$/;
+const URLS = { wanted: (location.pathname.match(CHAT_RE) || [])[1] || null, ready: false, noPush: false, replaceNext: false };
+const BASE_TITLE = document.title, ROBOTS_META = document.querySelector('meta[name="robots"]');
+const ROBOTS_DEFAULT = ROBOTS_META ? ROBOTS_META.content : '';
+setTimeout(() => { URLS.ready = true; }, 4000);                    // por si la sesión tarda en comprobarse
+const chatPath = id => '/TOOLBOXAI/chat/' + encodeURIComponent(id);
+
+function syncTitle() {
+  if ($('app').classList.contains('is-profile')) return;
+  const c = current();
+  document.title = c && c.messages.length && c.title && c.title !== 'Nueva conversación' ? c.title + ' — TOOLBOX AI' : BASE_TITLE;
+  const priv = !!(c && c.messages.length);
+  if (ROBOTS_META) ROBOTS_META.content = priv ? 'noindex, nofollow' : ROBOTS_DEFAULT;      // una conversación nunca se indexa
+}
+function syncUrl(replace) {
+  if (!URLS.ready || location.hash === '#perfil') return;
+  const c = current();
+  const want = c && (c.messages.length || c.lazy) ? chatPath(c.id) : '/TOOLBOXAI';
+  if (URLS.noPush) { URLS.noPush = false; syncTitle(); return; }                           // viene del botón Atrás/Adelante: la dirección ya es la correcta
+  if (location.pathname !== want) history[(replace || URLS.replaceNext) ? 'replaceState' : 'pushState']({ c: c ? c.id : null }, '', want + location.search);
+  URLS.replaceNext = false; syncTitle();
+}
+const _renderHeaderBase = renderHeader;
+renderHeader = function () { _renderHeaderBase.apply(this, arguments); syncTitle(); };
+
+function routeToWanted() {                                          // se llama cuando ya se sabe si hay sesión
+  const id = URLS.wanted; URLS.wanted = null; URLS.ready = true;
+  if (!id || location.hash === '#perfil') { syncUrl(true); return; }
+  const c = getConv(id);
+  if (c) { URLS.replaceNext = true; selectConv(id); return; }
+  syncUrl(true);
+  if (AUTH_USER === null) {                                         // sin sesión y sin esa conversación aquí: seguramente es de una cuenta
+    toast('Inicia sesión para abrir esta conversación.');
+    setTimeout(() => { if (AUTH_USER === null) goLogin(); }, 1100);
+  } else toast('Esa conversación no existe o es de otra cuenta.');
+}
+addEventListener('popstate', () => {                                // botones Atrás y Adelante del navegador
+  if (location.hash === '#perfil') return;
+  const m = location.pathname.match(CHAT_RE), id = m && m[1];
+  if (id && getConv(id)) { URLS.noPush = true; selectConv(id); }
+  else if (!id) {
+    const cur = current();
+    if (!cur || cur.messages.length) { URLS.noPush = true; createConversation(false); }
+    else syncTitle();
+  }
+});
 
 
 /* =========================================================
