@@ -36,9 +36,14 @@ os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
 # Tipos de archivo que se pueden adjuntar al chat
 EXT_TEXTO = {'txt', 'md', 'csv', 'tsv', 'json', 'xml', 'yaml', 'yml', 'log', 'html', 'htm', 'css', 'js', 'ts',
-             'py', 'sql', 'ini', 'cfg', 'sh', 'java', 'c', 'cpp', 'h', 'cs', 'go', 'rs', 'php', 'rb', 'tex', 'toml'}
+             'py', 'sql', 'ini', 'cfg', 'sh', 'java', 'c', 'cpp', 'h', 'cs', 'go', 'rs', 'php', 'rb', 'tex', 'toml',
+             'jsx', 'tsx', 'vue', 'svelte', 'scss', 'less', 'kt', 'swift', 'dart', 'lua', 'r', 'scala', 'pl', 'ps1',
+             'bat', 'cmd', 'gradle', 'properties', 'tf', 'proto', 'graphql', 'diff', 'patch', 'srt', 'vtt', 'rst',
+             'adoc', 'org', 'bib', 'nfo', 'conf', 'mjs', 'cjs', 'jsonl', 'ndjson'}
 EXT_IMAGEN = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
-ALLOWED_EXTENSIONS = EXT_TEXTO | EXT_IMAGEN | {'pdf', 'doc', 'docx', 'xlsx', 'pptx'}
+EXT_AUDIO = {'mp3', 'wav', 'm4a', 'ogg', 'flac'}
+ALLOWED_EXTENSIONS = (EXT_TEXTO | EXT_IMAGEN | EXT_AUDIO |
+                      {'pdf', 'doc', 'docx', 'xlsx', 'xls', 'pptx', 'rtf', 'odt', 'ods', 'odp', 'epub', 'ipynb', 'zip', 'eml'})
 LIMITE_TEXTO = 60000  # caracteres que se devuelven al navegador por archivo
 
 # Community tools imports
@@ -521,6 +526,16 @@ app.add_url_rule("/es/", "redirigir_es_barra", _redirigir("/"))
 @app.route("/TOOLBOXAI")
 def toolbox_ai():
     return send_from_directory(".", "TOOLBOXAI.html")
+
+
+@app.route("/TOOLBOXAI/chat")
+@app.route("/TOOLBOXAI/chat/<cid>")
+def toolbox_ai_chat(cid=None):
+    """Cada conversación tiene su enlace (/TOOLBOXAI/chat/<código>): el servidor entrega la misma página y ella abre la conversación."""
+    resp = send_from_directory(".", "TOOLBOXAI.html")
+    resp.headers["X-Robots-Tag"] = "noindex, nofollow"      # las conversaciones son privadas: nunca se indexan
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
 
 
 @app.route("/TOOLBOXAI.html")
@@ -3353,7 +3368,282 @@ def _leer_pptx(ruta):
     return "\n".join(partes), ''
 
 
-def extraer_texto_archivo(filepath):
+import html as _html
+import zipfile as _zipfile
+
+# ============================================================
+# MÁS TIPOS DE ARCHIVO PARA LEER: ipynb, zip, eml, rtf, odt/ods/odp, epub, xls, imágenes (con un modelo que ve) y audio (transcrito)
+# Cada lector devuelve (texto, aviso). Todos son opcionales: si falta una librería, avisa en vez de fallar.
+# ============================================================
+
+
+def _decodificar(datos):
+    if datos[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return datos.decode("utf-16", "replace")
+    for cod in ("utf-8-sig", "cp1252"):
+        try:
+            return datos.decode(cod)
+        except UnicodeDecodeError:
+            continue
+    return datos.decode("latin-1", "replace")
+
+
+def _quitar_etiquetas(xml):
+    texto = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", xml, flags=re.S | re.I)
+    texto = re.sub(r"</(?:p|div|h[1-6]|li|tr|section|article|blockquote)>|<br\s*/?>", "\n", texto, flags=re.I)
+    texto = re.sub(r"<[^>]+>", "", texto)
+    return _html.unescape(texto)
+
+
+def _leer_ipynb(ruta):
+    try:
+        with open(ruta, "r", encoding="utf-8") as f:
+            nb = json.load(f)
+    except Exception:
+        return "", "No se pudo leer el cuaderno de Jupyter (JSON no válido)."
+    partes = []
+    for i, celda in enumerate(nb.get("cells") or [], 1):
+        src = celda.get("source")
+        src = "".join(src) if isinstance(src, list) else str(src or "")
+        if not src.strip():
+            continue
+        if celda.get("cell_type") == "markdown":
+            partes.append(src)
+        else:
+            partes.append(f"```python\n{src}\n```")
+            for out in celda.get("outputs") or []:
+                t = out.get("text") or (out.get("data") or {}).get("text/plain")
+                if t:
+                    t = "".join(t) if isinstance(t, list) else str(t)
+                    partes.append("Salida:\n" + t[:2000])
+    return "\n\n".join(partes), ""
+
+
+def _leer_zip(ruta):
+    try:
+        z = _zipfile.ZipFile(ruta)
+    except Exception:
+        return "", "No se pudo abrir el ZIP (puede estar dañado)."
+    with z:
+        infos = [i for i in z.infolist() if not i.is_dir()]
+        if sum(i.file_size for i in infos) > 200 * 1024 * 1024:
+            return "", "El ZIP es demasiado grande al descomprimirlo."
+        partes = [f"Archivo ZIP con {len(infos)} archivos:"] + [f"- {i.filename} ({i.file_size} bytes)" for i in infos[:200]]
+        total, leidos = 0, 0
+        for i in infos:
+            nombre = i.filename
+            ext = nombre.rsplit(".", 1)[-1].lower() if "." in nombre else ""
+            if ".." in nombre or nombre.startswith("/") or ext not in EXT_TEXTO or i.file_size > 500000:
+                continue
+            if leidos >= 40 or total > 2000000:
+                break
+            try:
+                datos = z.read(i)[:500000]
+            except Exception:
+                continue
+            partes.append(f"\n===== {nombre} =====\n" + _decodificar(datos))
+            total += len(datos)
+            leidos += 1
+    return "\n".join(partes), ""
+
+
+def _leer_eml(ruta):
+    from email import policy
+    from email.parser import BytesParser
+    try:
+        with open(ruta, "rb") as f:
+            msg = BytesParser(policy=policy.default).parse(f)
+    except Exception:
+        return "", "No se pudo leer el correo."
+    partes = [f"{k}: {msg[k]}" for k in ("From", "To", "Cc", "Date", "Subject") if msg[k]]
+    cuerpo = msg.get_body(preferencelist=("plain", "html"))
+    if cuerpo is not None:
+        try:
+            t = cuerpo.get_content()
+            partes.append("\n" + (_quitar_etiquetas(t) if cuerpo.get_content_type() == "text/html" else t))
+        except Exception:
+            pass
+    adjuntos = [a.get_filename() for a in msg.iter_attachments() if a.get_filename()]
+    if adjuntos:
+        partes.append("\nAdjuntos: " + ", ".join(adjuntos))
+    return "\n".join(partes), ""
+
+
+def _quitar_grupo_rtf(t, nombre):
+    """Quita los grupos {\\fonttbl …} (con llaves anidadas) que no son texto."""
+    while True:
+        i = t.find("{\\" + nombre)
+        if i < 0:
+            return t
+        nivel, j = 0, i
+        while j < len(t):
+            nivel += 1 if t[j] == "{" else (-1 if t[j] == "}" else 0)
+            j += 1
+            if nivel == 0:
+                break
+        t = t[:i] + t[j:]
+
+
+def _leer_rtf(ruta):
+    with open(ruta, "rb") as f:
+        t = f.read(8 * 1024 * 1024).decode("latin-1", "replace")
+    for nombre in ("fonttbl", "colortbl", "stylesheet", "info", "pict"):
+        t = _quitar_grupo_rtf(t, nombre)
+    t = re.sub(r"\{\\\*[^{}]*\}", "", t)                                   # grupos ocultos
+    t = re.sub(r"\\'([0-9a-fA-F]{2})", lambda m: bytes([int(m.group(1), 16)]).decode("cp1252", "replace"), t)
+    t = re.sub(r"\\(par|line|tab)\b ?", lambda m: "\t" if m.group(1) == "tab" else "\n", t)
+    t = re.sub(r"\\[a-zA-Z]+-?\d* ?", "", t)
+    t = re.sub(r"[{}]", "", t)
+    return t.replace("\\\\", "\\").strip(), ""
+
+
+def _leer_odf(ruta):
+    try:
+        with _zipfile.ZipFile(ruta) as z:
+            xml = z.read("content.xml").decode("utf-8", "replace")
+    except Exception:
+        return "", "No se pudo leer el documento de OpenDocument."
+    xml = re.sub(r"</(text:p|text:h|table:table-row)>", "\n", xml)
+    xml = re.sub(r"</table:table-cell>", " | ", xml)
+    texto = re.sub(r"[ \t]+\n", "\n", _quitar_etiquetas(xml))
+    return re.sub(r"\n{3,}", "\n\n", texto).strip(), ""
+
+
+def _leer_epub(ruta):
+    try:
+        z = _zipfile.ZipFile(ruta)
+    except Exception:
+        return "", "No se pudo abrir el libro electrónico."
+    partes, total = [], 0
+    with z:
+        for nombre in sorted(n for n in z.namelist() if n.lower().endswith((".xhtml", ".html", ".htm"))):
+            if total > 1500000 or len(partes) >= 80:
+                break
+            try:
+                t = _quitar_etiquetas(z.read(nombre).decode("utf-8", "replace"))
+            except Exception:
+                continue
+            t = re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]+", " ", t)).strip()
+            if t:
+                partes.append(t)
+                total += len(t)
+    return "\n\n".join(partes), ""
+
+
+def _leer_xls(ruta):
+    try:
+        import xlrd
+    except ImportError:
+        return "", "El servidor no puede leer .xls antiguos todavía (falta instalar «xlrd»). Guárdalo como .xlsx."
+    try:
+        libro = xlrd.open_workbook(ruta)
+    except Exception:
+        return "", "No se pudo abrir el Excel antiguo."
+    partes = []
+    for hoja in libro.sheets()[:10]:
+        partes.append(f"## Hoja: {hoja.name}")
+        for r in range(min(hoja.nrows, 2000)):
+            celdas = [str(c).strip() for c in hoja.row_values(r)]
+            while celdas and not celdas[-1]:
+                celdas.pop()
+            if celdas:
+                partes.append(" | ".join(celdas))
+    return "\n".join(partes), ""
+
+
+# ---- imágenes: las lee un modelo que ve (descripción + texto que aparezca) ----
+VISION_MODELOS = [x.strip() for x in os.environ.get(
+    "MODELOS_VISION",
+    "groq|meta-llama/llama-4-scout-17b-16e-instruct,cloudflare|@cf/google/gemma-4-26b-a4b-it,"
+    "nvidia|google/gemma-4-31b-it,cloudflare|@cf/qwen/qwen3.8-27b").split(",") if "|" in x]
+PROMPT_VISION = ("Describe esta imagen con detalle y transcribe TODO el texto que aparezca en ella (OCR), respetando los saltos de línea. "
+                 "Si es un gráfico, tabla o captura, resume sus datos y estructura. Responde en español con dos secciones: "
+                 "«Descripción» y «Texto en la imagen» (escribe «ninguno» si no hay texto).")
+
+
+def _imagen_a_data_url(ruta, ext):
+    import base64
+    try:
+        from PIL import Image
+        im = Image.open(ruta)
+        im.thumbnail((1600, 1600))
+        if im.mode not in ("RGB", "L"):
+            im = im.convert("RGB")
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=85)
+        return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    except ImportError:
+        if os.path.getsize(ruta) > 3_500_000:
+            return None
+        with open(ruta, "rb") as f:
+            mime = {"jpg": "jpeg", "jpeg": "jpeg", "png": "png", "gif": "gif", "webp": "webp"}.get(ext, "png")
+            return f"data:image/{mime};base64," + base64.b64encode(f.read()).decode()
+    except Exception:
+        return None
+
+
+def _leer_imagen(ruta, ext, permitir_ia):
+    if not permitir_ia:
+        return "", "Inicia sesión para que la IA pueda leer imágenes."
+    url = _imagen_a_data_url(ruta, ext)
+    if not url:
+        return "", "No se pudo preparar la imagen (puede ser demasiado grande o estar dañada)."
+    mensajes = [{"role": "user", "content": [{"type": "text", "text": PROMPT_VISION}, {"type": "image_url", "image_url": {"url": url}}]}]
+    ultimo = ""
+    for par in VISION_MODELOS:
+        nombre, modelo = par.split("|", 1)
+        prov = next((p for p in PROVEEDORES_IA if p["nombre"] == nombre), None)
+        if not prov:
+            continue
+        prov = dict(prov, modelo=modelo)
+        if _bloqueo_proveedor(nombre) or _libre_desde(prov) > time.time():
+            continue
+        try:
+            r = _enviar_proveedor(prov, mensajes, None, False, 45, {"consumo": "normal"})
+            _lanzar_si_error(r)
+            texto = r.json()["choices"][0]["message"].get("content")
+            if isinstance(texto, list):
+                texto = _partes_contenido(texto)[0]
+            texto = re.sub(r"<(think|thinking)>.*?</\1>\s*", "", str(texto or ""), flags=re.S).strip()
+            if texto:
+                return "[La IA ha mirado la imagen y esto es lo que ve]\n" + texto, ""
+        except ErrorNVIDIA as e:
+            ultimo = str(e.detalle or "")[:120]
+            if e.status == 429:
+                _marcar_ocupado(prov, _espera_429(e, prov), todo=True)
+            elif e.status in (400, 404, 422):
+                _marcar_ocupado(prov, 3600)           # ese modelo no acepta imágenes o no existe
+        except Exception:
+            print(traceback.format_exc())
+    return "", "Ningún modelo pudo leer la imagen ahora mismo" + (f" ({ultimo})" if ultimo else "") + ". Inténtalo más tarde."
+
+
+# ---- audio: se transcribe con Whisper de Cloudflare ----
+def _leer_audio(ruta, permitir_ia):
+    import base64
+    if not permitir_ia:
+        return "", "Inicia sesión para que la IA pueda transcribir audio."
+    if not (IMG_CUENTA and IMG_TOKEN):
+        return "", "La transcripción de audio no está configurada (faltan las claves de Cloudflare)."
+    if os.path.getsize(ruta) > 8 * 1024 * 1024:
+        return "", "El audio es demasiado grande para transcribirlo (máximo 8 MB)."
+    with open(ruta, "rb") as f:
+        b64 = base64.b64encode(f.read()).decode()
+    try:
+        r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{IMG_CUENTA}/ai/run/@cf/openai/whisper-large-v3-turbo",
+                          headers={"Authorization": f"Bearer {IMG_TOKEN}"}, json={"audio": b64}, timeout=120)
+    except requests.RequestException:
+        return "", "No se pudo conectar para transcribir el audio."
+    if r.status_code >= 400:
+        return "", "No se pudo transcribir el audio ahora mismo."
+    try:
+        texto = (r.json().get("result") or {}).get("text") or ""
+    except ValueError:
+        texto = ""
+    return (("[Transcripción del audio]\n" + texto.strip()) if texto.strip() else ""), ("" if texto.strip() else "No se oyó ninguna voz en el audio.")
+
+
+def extraer_texto_archivo(filepath, permitir_ia=False):
     """Devuelve (texto, aviso) según el tipo de archivo."""
     extension = filepath.rsplit('.', 1)[1].lower()
     try:
@@ -3367,14 +3657,31 @@ def extraer_texto_archivo(filepath):
             return '', 'Los .doc antiguos no se pueden leer. Guárdalo como .docx o PDF y vuelve a subirlo.'
         if extension == 'xlsx':
             return _leer_xlsx(filepath)
+        if extension == 'xls':
+            return _leer_xls(filepath)
         if extension == 'pptx':
             return _leer_pptx(filepath)
+        if extension == 'ipynb':
+            return _leer_ipynb(filepath)
+        if extension == 'zip':
+            return _leer_zip(filepath)
+        if extension == 'eml':
+            return _leer_eml(filepath)
+        if extension == 'rtf':
+            return _leer_rtf(filepath)
+        if extension in ('odt', 'ods', 'odp'):
+            return _leer_odf(filepath)
+        if extension == 'epub':
+            return _leer_epub(filepath)
         if extension in EXT_IMAGEN:
-            return '', 'Es una imagen: TOOLBOX AI todavía no puede ver imágenes, solo leer texto.'
+            return _leer_imagen(filepath, extension, permitir_ia)
+        if extension in EXT_AUDIO:
+            return _leer_audio(filepath, permitir_ia)
     except Exception:
         print(traceback.format_exc())
         return '', 'No se pudo leer el archivo.'
     return '', 'Tipo de archivo no soportado.'
+
 
 
 # ============================================================
@@ -3906,7 +4213,7 @@ def upload_file():
 
     try:
         archivo.save(ruta)
-        texto, aviso = extraer_texto_archivo(ruta)
+        texto, aviso = extraer_texto_archivo(ruta, permitir_ia=_usuario_actual() is not None)
     except Exception:
         print(traceback.format_exc())
         return jsonify({"ok": False, "error": "No se pudo procesar el archivo."}), 500
@@ -3920,7 +4227,7 @@ def upload_file():
     return jsonify({
         "ok": True,
         "filename": nombre,
-        "kind": "imagen" if extension in EXT_IMAGEN else extension,
+        "kind": "imagen" if extension in EXT_IMAGEN else ("audio" if extension in EXT_AUDIO else extension),
         "text": texto[:LIMITE_TEXTO],
         "length": len(texto),
         "truncated": len(texto) > LIMITE_TEXTO,
