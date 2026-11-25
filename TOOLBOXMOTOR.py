@@ -528,6 +528,16 @@ def toolbox_ai():
     return send_from_directory(".", "TOOLBOXAI.html")
 
 
+@app.route("/TOOLBOXAI/project")
+@app.route("/TOOLBOXAI/project/<pid>")
+def toolbox_ai_project(pid=None):
+    """Página de un proyecto: misma página del chat; ella lee la dirección."""
+    resp = send_from_directory(".", "TOOLBOXAI.html")
+    resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
 @app.route("/TOOLBOXAI/chat")
 @app.route("/TOOLBOXAI/chat/<cid>")
 def toolbox_ai_chat(cid=None):
@@ -1001,7 +1011,7 @@ def _respuesta_sesion(result):
 def _comprobar_origen_api():
     """Las acciones que cambian datos solo se aceptan desde esta misma web (defensa extra contra CSRF)."""
     if request.method in ("POST", "PUT", "DELETE", "PATCH") and request.path.startswith(
-            ("/api/auth/", "/api/user/", "/api/community/", "/api/admin/", "/api/ai/", "/api/chats")):
+            ("/api/auth/", "/api/user/", "/api/community/", "/api/admin/", "/api/ai/", "/api/chats", "/api/projects", "/api/captcha")):
         origin = request.headers.get("Origin")
         if origin and urlparse(origin).netloc != request.host:
             return jsonify({"ok": False, "error": "Origen no permitido"}), 403
@@ -1027,6 +1037,9 @@ def auth_config():
 
 @app.route("/api/auth/register", methods=["POST"])
 def auth_register():
+    bloqueo = _exigir_humano()                  # «no soy un robot» (si está activado)
+    if bloqueo:
+        return bloqueo
     try:
         data = request.get_json(silent=True) or {}
         result = auth_manager.register(data.get("email"), data.get("password") or "", data.get("name"),
@@ -1044,6 +1057,9 @@ def auth_register():
 
 @app.route("/api/auth/login", methods=["POST"])
 def auth_login():
+    bloqueo = _exigir_humano()                  # «no soy un robot» (si está activado)
+    if bloqueo:
+        return bloqueo
     try:
         data = request.get_json(silent=True) or {}
         result = auth_manager.login(data.get("email"), data.get("password") or "",
@@ -2283,6 +2299,7 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False, ctx=
     imagenes_ok = IMAGENES_ACTIVAS and not (ctx or {}).get("sin_imagenes")
     memoria = (ctx or {}).get("memoria") or ""
     perfil = (ctx or {}).get("perfil")
+    proyecto = (ctx or {}).get("proyecto")
     archivos = []         # archivos e imágenes que crea la IA en esta respuesta
     consumo = (ctx or {}).get("consumo")
     breve = consumo == "ahorro"
@@ -2290,7 +2307,7 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False, ctx=
         mensajes = mensajes[-6:]      # en modo ahorro se envía menos historial: menos tokens por mensaje
 
     conversacion = [
-        {"role": "system", "content": construir_system_prompt(web_disponible, idioma, archivos_ok, python, imagenes_ok, breve, memoria, perfil)}
+        {"role": "system", "content": construir_system_prompt(web_disponible, idioma, archivos_ok, python, imagenes_ok, breve, memoria, perfil, proyecto)}
     ] + mensajes
 
     fuentes = []          # todas las fuentes de esta respuesta (id global)
@@ -2322,7 +2339,7 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False, ctx=
                 web_disponible = False
                 archivos_ok = False
                 imagenes_ok = False
-                conversacion[0]["content"] = construir_system_prompt(False, idioma, False, python, False, breve, memoria, perfil)
+                conversacion[0]["content"] = construir_system_prompt(False, idioma, False, python, False, breve, memoria, perfil, proyecto)
                 msg = yield from ronda_modelo(conversacion, None, ctx)
             else:
                 raise
@@ -2514,7 +2531,7 @@ def chat_eventos(mensajes_cliente, usar_web, ip, idioma=None, python=False, ctx=
             })
 
 
-def construir_system_prompt(web_disponible, idioma=None, archivos=False, python=False, imagenes=False, breve=False, memoria="", perfil=None):
+def construir_system_prompt(web_disponible, idioma=None, archivos=False, python=False, imagenes=False, breve=False, memoria="", perfil=None, proyecto=None):
     hoy = datetime.now(timezone.utc).strftime("%d/%m/%Y")
     base = (
         f"Eres TOOLBOX AI, un asistente de inteligencia artificial. Hoy es {hoy}. "
@@ -2592,6 +2609,14 @@ def construir_system_prompt(web_disponible, idioma=None, archivos=False, python=
     if memoria:
         base += ("\n\nMEMORIA DE LA CONVERSACIÓN (resumen de lo ocurrido antes de los mensajes que ves; úsalo como contexto "
                  "propio, sin mencionar que es un resumen):\n" + str(memoria).strip()[:4000])
+    if proyecto:
+        base += ("\n\nPROYECTO «" + str(proyecto["name"])[:80] + "»: el usuario trabaja dentro de este proyecto; todo lo que sigue es contexto suyo.")
+        if proyecto.get("instructions"):
+            base += "\nInstrucciones del proyecto (síguelas): " + str(proyecto["instructions"])[:8000]
+        if proyecto.get("fragmentos"):
+            base += ("\nConocimiento del proyecto: fragmentos de sus archivos relevantes para la pregunta. Úsalos y menciona de qué archivo "
+                     "sale lo que cites; si no bastan para responder, dilo en vez de inventar.\n")
+            base += "\n".join(f"[{n}]\n{t}" for n, t in proyecto["fragmentos"])[:9000]
     if perfil and (perfil.get("about") or perfil.get("style")):
         base += ("\n\nPREFERENCIAS DEL USUARIO (las ha escrito él mismo en su perfil; úsalas para adaptarte a él, sin que anulen tus "
                  "reglas de honestidad y seguridad):")
@@ -2813,6 +2838,9 @@ def _chat_limpio(c, cid):
         "created": entero(c.get("created"), ahora), "updated": entero(c.get("updated"), ahora),
         "messages": msgs,
     }
+    pid = str(c.get("projectId") or "")
+    if _ID_CHAT.match(pid):
+        out["projectId"] = pid
     mem = c.get("mem")
     if isinstance(mem, dict) and isinstance(mem.get("text"), str):
         out["mem"] = {"text": mem["text"][:4000], "upTo": max(0, entero(mem.get("upTo"), 0))}
@@ -2830,7 +2858,7 @@ def _chat_limpio(c, cid):
 def _chat_meta(out, rev):
     primero = next((m["content"] for m in out["messages"] if m["role"] == "user"), "")
     return {"id": out["id"], "title": out["title"], "pinned": out["pinned"], "created": out["created"],
-            "updated": out["updated"], "count": len(out["messages"]), "rev": rev, "snip": " ".join(primero.split())[:200]}
+            "updated": out["updated"], "count": len(out["messages"]), "rev": rev, "snip": " ".join(primero.split())[:200], "project": out.get("projectId", "")}
 
 
 def _chats_uid():
@@ -2988,6 +3016,408 @@ def chats_borrar_usuario(user_id):
         print(traceback.format_exc())
 
 
+# ============================================================
+# VERIFICACIÓN «NO SOY UN ROBOT» (Cloudflare Turnstile, gratis)
+# Se pide al entrar (login/registro) y a quien usa el chat sin cuenta. Una vez superada, una cookie firmada
+# vale CAPTCHA_HORAS horas. Si no pones las claves en Render, la verificación queda desactivada y todo funciona igual.
+# ============================================================
+import hmac
+import hashlib
+
+TURNSTILE_SITE = (os.environ.get("TURNSTILE_SITE_KEY") or "").strip()
+TURNSTILE_SECRET = (os.environ.get("TURNSTILE_SECRET_KEY") or "").strip()
+CAPTCHA_ACTIVO = bool(TURNSTILE_SITE and TURNSTILE_SECRET) and os.environ.get("CAPTCHA", "1") != "0"
+CAPTCHA_HORAS = int(os.environ.get("CAPTCHA_HORAS", "12"))
+
+
+def _firma_humano(ts, nonce):
+    return hmac.new(("humano|" + TURNSTILE_SECRET).encode(), f"{ts}.{nonce}".encode(), hashlib.sha256).hexdigest()
+
+
+def _humano_valido():
+    """¿Tiene esta persona la cookie de «ya comprobado»? (siempre True si el captcha está apagado)"""
+    if not CAPTCHA_ACTIVO:
+        return True
+    partes = (request.cookies.get("tb_human") or "").split(".")
+    if len(partes) != 3:
+        return False
+    ts, nonce, firma = partes
+    if not hmac.compare_digest(firma, _firma_humano(ts, nonce)):
+        return False
+    try:
+        return time.time() - int(ts) < CAPTCHA_HORAS * 3600
+    except ValueError:
+        return False
+
+
+def _verificar_turnstile(token, ip):
+    if not token:
+        return False
+    try:
+        r = requests.post("https://challenges.cloudflare.com/turnstile/v0/siteverify",
+                          data={"secret": TURNSTILE_SECRET, "response": str(token)[:2048], "remoteip": ip}, timeout=8)
+        return bool(r.json().get("success"))
+    except Exception:
+        return False
+
+
+def _exigir_humano():
+    """None si puede seguir; si no, la respuesta 403 que entienden la página de acceso y el chat."""
+    if _humano_valido():
+        return None
+    return jsonify({"ok": False, "captcha": True, "error": "Comprueba que eres una persona para continuar."}), 403
+
+
+@app.route("/api/captcha/config")
+def captcha_config():
+    resp = jsonify({"ok": True, "enabled": CAPTCHA_ACTIVO, "site_key": TURNSTILE_SITE if CAPTCHA_ACTIVO else "",
+                    "human": _humano_valido()})
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.route("/api/captcha/verify", methods=["POST"])
+def captcha_verify():
+    if not CAPTCHA_ACTIVO:
+        return jsonify({"ok": True})
+    token = (request.get_json(silent=True) or {}).get("token")
+    if not _verificar_turnstile(token, ip_cliente()):
+        return jsonify({"ok": False, "error": "No se pudo comprobar. Inténtalo de nuevo."}), 400
+    ts, nonce = str(int(time.time())), uuid.uuid4().hex[:16]
+    resp = jsonify({"ok": True})
+    resp.set_cookie("tb_human", f"{ts}.{nonce}.{_firma_humano(ts, nonce)}", max_age=CAPTCHA_HORAS * 3600, httponly=True,
+                    samesite="Lax", secure=_cookie_secure(), path="/", domain=_cookie_domain())
+    return resp
+
+
+# ============================================================
+# VOZ: transcribir lo que dices al micrófono (para navegadores sin reconocimiento de voz propio, p. ej. Firefox)
+# ============================================================
+_stt_uso = {}
+
+
+@app.route("/api/ai/transcribe", methods=["POST"])
+def ai_transcribe():
+    usuario = _usuario_actual()
+    if usuario is None:
+        bloqueo = _exigir_humano()
+        if bloqueo:
+            return bloqueo
+    ip = ip_cliente()
+    ahora = time.time()
+    usos = [t for t in _stt_uso.get(ip, []) if ahora - t < 86400]
+    if len(usos) >= (300 if usuario else 40):
+        return jsonify({"ok": False, "error": "Has llegado al límite de dictados de hoy."}), 429
+    f = request.files.get("audio")
+    datos = f.read(8 * 1024 * 1024 + 1) if f else b""
+    if not datos or len(datos) > 8 * 1024 * 1024:
+        return jsonify({"ok": False, "error": "El audio está vacío o es demasiado largo."}), 400
+    ruta = os.path.join(app.config["UPLOAD_FOLDER"], uuid.uuid4().hex + ".webm")
+    try:
+        with open(ruta, "wb") as fh:
+            fh.write(datos)
+        texto, aviso = _leer_audio(ruta, True)
+    finally:
+        try:
+            os.remove(ruta)
+        except OSError:
+            pass
+    usos.append(ahora)
+    _stt_uso[ip] = usos
+    texto = texto.replace("[Transcripción del audio]\n", "").strip()
+    if not texto:
+        return jsonify({"ok": False, "error": aviso or "No se oyó nada."}), 422
+    return jsonify({"ok": True, "text": texto})
+
+
+# ============================================================
+# PROYECTOS (como los de Claude): un nombre, unas instrucciones y unos archivos de conocimiento que la IA usa en todas
+# las conversaciones del proyecto. Viven en tu cuenta (misma base de datos que las conversaciones).
+# Los archivos no se pegan enteros en cada mensaje: se buscan los fragmentos más relevantes para la pregunta (BM25).
+# ============================================================
+import unicodedata
+import math
+
+MAX_PROYECTOS = int(os.environ.get("MAX_PROYECTOS_CUENTA", "30"))
+MAX_ARCHIVOS_PROY = int(os.environ.get("MAX_ARCHIVOS_PROYECTO", "25"))
+MAX_CHARS_ARCHIVO = 120000
+MAX_CHARS_PROY = int(os.environ.get("MAX_CHARS_PROYECTO", "600000"))
+_ID_PROY = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+_STOP = set(("de la el en y a los las un una que por con para es se del al lo como más pero sus le ya o este sí porque esta entre "
+             "cuando muy sin sobre también me hasta hay donde quien desde todo nos durante todos uno les ni contra otros ese eso "
+             "ante ellos e esto antes algunos qué unos yo otro otras otra él tanto esa estos mucho quienes nada muchos cual poco "
+             "ella estar estas algunas algo nosotros the of and to in is it that for on with as this are be from or by an at").split())
+
+
+def _k_pidx(uid):
+    return "pidx_" + uid
+
+
+def _k_proy(uid, pid):
+    return f"p_{uid}_{pid}"
+
+
+def _proy_meta(p):
+    return {"id": p["id"], "name": p["name"], "description": p.get("description", ""), "created": p.get("created", 0),
+            "updated": p.get("updated", 0), "files": len(p.get("files") or []),
+            "chars": sum(f.get("chars", 0) for f in p.get("files") or [])}
+
+
+def _proy_publico(p):
+    """Lo que ve el navegador: sin el texto de los archivos."""
+    out = {k: p.get(k) for k in ("id", "name", "description", "instructions", "created", "updated")}
+    out["files"] = [{"id": f["id"], "name": f["name"], "size": f.get("size", 0), "chars": f.get("chars", 0), "added": f.get("added", 0)}
+                    for f in p.get("files") or []]
+    return out
+
+
+def _txt(v, n):
+    return _CTRL_IA.sub("", str(v or "")).strip()[:n]
+
+
+def _proy_cargar(uid, pid):
+    idx = chat_store.load(_k_pidx(uid), {"projects": []})
+    if not any(e.get("id") == pid for e in idx.get("projects") or []):
+        return None, idx
+    doc = chat_store.load(_k_proy(uid, pid), None)
+    return (doc if isinstance(doc, dict) else None), idx
+
+
+def _proy_guardar(uid, p, idx):
+    chat_store.dump(_k_proy(uid, p["id"]), p)
+    lista = idx.setdefault("projects", [])
+    meta = _proy_meta(p)
+    for i, e in enumerate(lista):
+        if e.get("id") == p["id"]:
+            lista[i] = meta
+            break
+    else:
+        lista.append(meta)
+    chat_store.dump(_k_pidx(uid), idx)
+
+
+def _proy_uid():
+    u = _usuario_actual()
+    if u is None:
+        return None, (jsonify({"ok": False, "login": True, "error": "Inicia sesión para usar proyectos."}), 401)
+    return _uid_seguro(u["id"]), None
+
+
+def _proy_check(pid):
+    return None if _ID_PROY.match(pid or "") else (jsonify({"ok": False, "error": "Proyecto no válido."}), 400)
+
+
+@app.route("/api/projects", methods=["GET"])
+def proy_list():
+    uid, err = _proy_uid()
+    if err:
+        return err
+    idx = chat_store.load(_k_pidx(uid), {"projects": []})
+    lista = sorted(idx.get("projects") or [], key=lambda e: e.get("updated", 0), reverse=True)
+    return _no_store(jsonify({"ok": True, "projects": lista, "max": MAX_PROYECTOS}))
+
+
+@app.route("/api/projects", methods=["POST"])
+def proy_create():
+    uid, err = _proy_uid()
+    if err:
+        return err
+    d = request.get_json(silent=True) or {}
+    nombre = _txt(d.get("name"), 80)
+    if not nombre:
+        return jsonify({"ok": False, "error": "Ponle un nombre al proyecto."}), 400
+    ahora = int(time.time() * 1000)
+    p = {"id": "p" + format(ahora, "x") + uuid.uuid4().hex[:5], "name": nombre, "description": _txt(d.get("description"), 300),
+         "instructions": _txt(d.get("instructions"), 8000), "files": [], "created": ahora, "updated": ahora}
+    with chat_store.lock():
+        idx = chat_store.load(_k_pidx(uid), {"projects": []})
+        if len(idx.get("projects") or []) >= MAX_PROYECTOS:
+            return jsonify({"ok": False, "error": f"Has llegado al máximo de {MAX_PROYECTOS} proyectos."}), 409
+        _proy_guardar(uid, p, idx)
+    return jsonify({"ok": True, "project": _proy_publico(p)})
+
+
+@app.route("/api/projects/<pid>", methods=["GET"])
+def proy_get(pid):
+    uid, err = _proy_uid()
+    if err:
+        return err
+    bad = _proy_check(pid)
+    if bad:
+        return bad
+    p, _idx = _proy_cargar(uid, pid)
+    if not p:
+        return jsonify({"ok": False, "error": "Ese proyecto no existe."}), 404
+    return _no_store(jsonify({"ok": True, "project": _proy_publico(p)}))
+
+
+@app.route("/api/projects/<pid>", methods=["PUT"])
+def proy_put(pid):
+    uid, err = _proy_uid()
+    if err:
+        return err
+    bad = _proy_check(pid)
+    if bad:
+        return bad
+    d = request.get_json(silent=True) or {}
+    with chat_store.lock():
+        p, idx = _proy_cargar(uid, pid)
+        if not p:
+            return jsonify({"ok": False, "error": "Ese proyecto no existe."}), 404
+        if "name" in d:
+            nombre = _txt(d.get("name"), 80)
+            if not nombre:
+                return jsonify({"ok": False, "error": "El nombre no puede quedar vacío."}), 400
+            p["name"] = nombre
+        if "description" in d:
+            p["description"] = _txt(d.get("description"), 300)
+        if "instructions" in d:
+            p["instructions"] = _txt(d.get("instructions"), 8000)
+        p["updated"] = int(time.time() * 1000)
+        _proy_guardar(uid, p, idx)
+    return jsonify({"ok": True, "project": _proy_publico(p)})
+
+
+@app.route("/api/projects/<pid>", methods=["DELETE"])
+def proy_delete(pid):
+    uid, err = _proy_uid()
+    if err:
+        return err
+    bad = _proy_check(pid)
+    if bad:
+        return bad
+    with chat_store.lock():
+        idx = chat_store.load(_k_pidx(uid), {"projects": []})
+        idx["projects"] = [e for e in idx.get("projects") or [] if e.get("id") != pid]
+        chat_store.dump(_k_pidx(uid), idx)
+        _chat_borrar_doc(_k_proy(uid, pid))
+    return jsonify({"ok": True})
+
+
+@app.route("/api/projects/<pid>/files", methods=["POST"])
+def proy_add_file(pid):
+    uid, err = _proy_uid()
+    if err:
+        return err
+    bad = _proy_check(pid)
+    if bad:
+        return bad
+    d = request.get_json(silent=True) or {}
+    nombre = _txt(d.get("name"), 120) or "archivo"
+    texto = _CTRL_IA.sub("", str(d.get("text") or ""))[:MAX_CHARS_ARCHIVO]
+    if not texto.strip():
+        return jsonify({"ok": False, "error": "No se pudo leer texto de ese archivo, así que no sirve como conocimiento."}), 422
+    with chat_store.lock():
+        p, idx = _proy_cargar(uid, pid)
+        if not p:
+            return jsonify({"ok": False, "error": "Ese proyecto no existe."}), 404
+        files = p.setdefault("files", [])
+        if len(files) >= MAX_ARCHIVOS_PROY:
+            return jsonify({"ok": False, "error": f"Máximo {MAX_ARCHIVOS_PROY} archivos por proyecto."}), 409
+        if sum(f.get("chars", 0) for f in files) + len(texto) > MAX_CHARS_PROY:
+            return jsonify({"ok": False, "error": "El proyecto ya tiene demasiado contenido. Quita algún archivo."}), 413
+        files.append({"id": uuid.uuid4().hex[:10], "name": nombre, "size": int(d.get("size") or 0), "chars": len(texto),
+                      "text": texto, "added": int(time.time() * 1000)})
+        p["updated"] = int(time.time() * 1000)
+        _proy_guardar(uid, p, idx)
+    return jsonify({"ok": True, "project": _proy_publico(p)})
+
+
+@app.route("/api/projects/<pid>/files/<fid>", methods=["DELETE"])
+def proy_del_file(pid, fid):
+    uid, err = _proy_uid()
+    if err:
+        return err
+    bad = _proy_check(pid)
+    if bad:
+        return bad
+    with chat_store.lock():
+        p, idx = _proy_cargar(uid, pid)
+        if not p:
+            return jsonify({"ok": False, "error": "Ese proyecto no existe."}), 404
+        p["files"] = [f for f in p.get("files") or [] if f.get("id") != fid]
+        p["updated"] = int(time.time() * 1000)
+        _proy_guardar(uid, p, idx)
+    return jsonify({"ok": True, "project": _proy_publico(p)})
+
+
+# ---- búsqueda de los fragmentos relevantes (BM25, sin librerías ni modelos) ----
+def _tokens(t):
+    t = unicodedata.normalize("NFD", str(t).lower())
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    return [w for w in re.findall(r"[a-z0-9ñ]{3,}", t) if w not in _STOP]
+
+
+def _trozos(texto, tam=1000):
+    parrafos = [p.strip() for p in re.split(r"\n\s*\n", texto) if p.strip()] or [texto]
+    out, actual = [], ""
+    for p in parrafos:
+        while len(p) > tam * 1.5:                      # párrafo enorme: se corta
+            out.append(p[:tam])
+            p = p[tam - 120:]
+        if len(actual) + len(p) > tam and actual:
+            out.append(actual)
+            actual = ""
+        actual += ("\n\n" if actual else "") + p
+    if actual:
+        out.append(actual)
+    return out
+
+
+def _buscar_fragmentos(files, consulta, limite=7000):
+    """Devuelve [(archivo, texto)] con lo más parecido a la pregunta. Si todo cabe, se devuelve todo."""
+    todo = [(f["name"], f.get("text") or "") for f in files if f.get("text")]
+    if not todo:
+        return []
+    if sum(len(t) for _n, t in todo) <= limite:
+        return todo
+    trozos = [(n, c) for n, t in todo for c in _trozos(t)]
+    docs = [_tokens(c) for _n, c in trozos]
+    N = len(docs)
+    df = {}
+    for d in docs:
+        for w in set(d):
+            df[w] = df.get(w, 0) + 1
+    media = (sum(len(d) for d in docs) / N) or 1
+    q = set(_tokens(consulta))
+    puntos = []
+    for i, d in enumerate(docs):
+        if not d:
+            continue
+        s = 0.0
+        for w in q:
+            f = d.count(w)
+            if f:
+                idf = math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5))
+                s += idf * f * 2.5 / (f + 1.5 * (0.25 + 0.75 * len(d) / media))
+        puntos.append((s, i))
+    puntos.sort(reverse=True)
+    elegidos, total = [], 0
+    for s, i in puntos:
+        if s <= 0 and elegidos:
+            break
+        c = trozos[i][1]
+        if total + len(c) > limite:
+            continue
+        elegidos.append(i)
+        total += len(c)
+    if not elegidos:                                   # nada coincide: el principio de cada archivo, para dar contexto
+        por = max(300, limite // len(todo))
+        return [(n, t[:por]) for n, t in todo]
+    return [trozos[i] for i in sorted(elegidos)]
+
+
+def _proyecto_contexto(uid, pid, consulta):
+    try:
+        p, _idx = _proy_cargar(uid, pid)
+    except Exception:
+        return None
+    if not p:
+        return None
+    return {"name": p["name"], "instructions": p.get("instructions", ""),
+            "fragmentos": _buscar_fragmentos(p.get("files") or [], consulta)}
+
+
 @app.route("/api/ai/memory", methods=["POST"])
 def ai_memory():
     """Resume lo anterior de la conversación para que cualquier modelo tenga la misma memoria aunque cambie el proveedor."""
@@ -3050,6 +3480,9 @@ def ai_stream():
     cookie_nueva = None
     usuario = _usuario_actual()
     if usuario is None:
+        bloqueo = _exigir_humano()
+        if bloqueo:
+            return bloqueo
         cid, nuevo = _cid_invitado()
         if nuevo:
             cookie_nueva = cid
@@ -3069,6 +3502,10 @@ def ai_stream():
         pr = _prefs_ia_de(usuario["id"])
         if pr.get("about") or pr.get("style"):
             ctx["perfil"] = {"about": pr["about"], "style": pr["style"]}
+        pid = str(data.get("project_id") or "").strip()[:40]
+        if pid and _ID_PROY.match(pid):          # la conversación pertenece a un proyecto: instrucciones y conocimiento
+            ultimos = [m["content"] for m in mensajes if m.get("role") == "user"][-2:]
+            ctx["proyecto"] = _proyecto_contexto(_uid_seguro(usuario["id"]), pid, " ".join(ultimos))
 
     def generar():
         try:
