@@ -639,6 +639,112 @@ body.chat-loading .messages{opacity:.45}
 
 .file-icon.thumb{padding:0;overflow:hidden}
 .file-icon.thumb img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* ---------- voz ---------- */
+#micBtn.on{background:var(--accent);color:#fff;animation:micPulse 1.4s ease-in-out infinite}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent)}50%{box-shadow:0 0 0 9px transparent}}
+.act.speaking{color:var(--accent)}
+.voice-mode{--lvl:0;position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;background:var(--bg);animation:fadeIn .25s}
+.voice-mode[hidden]{display:none}
+.vm-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between}
+.vm-panel{position:absolute;top:62px;left:14px;display:grid;gap:12px;width:min(320px,calc(100vw - 28px));padding:16px;border:1px solid var(--border2);border-radius:16px;background:var(--card);box-shadow:var(--shadow);z-index:2}
+.vm-panel[hidden]{display:none}
+.vm-panel label{display:grid;gap:6px;font-size:13.5px;color:var(--muted)}
+.vm-panel select,.vm-panel input[type=range]{width:100%}
+.vm-panel select{height:40px;padding:0 10px;border:1px solid var(--border2);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:14px}
+.vm-orb{position:relative;display:grid;place-items:center;width:210px;height:210px;border:0;border-radius:50%;background:none;color:var(--text);cursor:pointer}
+.vm-orb svg{position:relative;z-index:2;width:84px;height:84px}
+.vm-orb i{position:absolute;inset:34px;border-radius:50%;border:1.5px solid var(--accent);opacity:.55;transition:transform .12s linear,opacity .35s}
+.vm-orb i:nth-child(2){inset:14px;opacity:.32}
+.vm-orb i:nth-child(3){inset:-6px;opacity:.18}
+[data-state="listening"] .vm-orb i{transform:scale(calc(1 + var(--lvl)*.32));animation:vmBreath 2.4s ease-in-out infinite}
+[data-state="listening"] .vm-orb i:nth-child(2){animation-delay:.3s}[data-state="listening"] .vm-orb i:nth-child(3){animation-delay:.6s}
+[data-state="thinking"] .vm-orb svg{animation:tShrink 1.4s ease-in-out infinite}
+[data-state="thinking"] .vm-orb i{opacity:.12}
+[data-state="speaking"] .vm-orb i{animation:vmSpeak 1.1s ease-in-out infinite alternate}
+[data-state="speaking"] .vm-orb i:nth-child(2){animation-delay:.18s}[data-state="speaking"] .vm-orb i:nth-child(3){animation-delay:.36s}
+[data-state="idle"] .vm-orb i{opacity:.14}
+@keyframes vmBreath{0%,100%{opacity:.25}50%{opacity:.6}}
+@keyframes vmSpeak{from{transform:scale(.97);opacity:.3}to{transform:scale(1.13);opacity:.7}}
+.vm-state{margin:0;color:var(--text2);font-size:18px}
+.vm-text{margin:0;max-width:min(680px,92vw);min-height:3.2em;text-align:center;font-size:22px;line-height:1.4;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.vm-orb i,.vm-orb svg{animation:none!important}}
+/* ---------- verificación y diálogos ---------- */
+.cap-box{display:flex;justify-content:center;min-height:70px;margin:16px 0 4px}
+.cap-msg{min-height:1.2em;margin:10px 0 0;color:var(--red);font-size:13.5px}
+.dlg-wide{width:min(520px,100%)}
+.dlg-field{display:block;margin:14px 0 0}
+.dlg-field span{display:block;margin:0 0 6px;font-size:14px;font-weight:500}
+.dlg-field input,.dlg-field textarea{display:block;width:100%;padding:11px 13px;border:1px solid var(--border2);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;font-size:15px;line-height:1.5;outline:none;transition:border-color .15s,box-shadow .15s}
+.dlg-field textarea{resize:vertical}
+.dlg-field input:focus,.dlg-field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.pv-pick{display:grid;gap:6px;max-height:320px;margin:16px 0 0;overflow:auto}
+.pv-pick-i{padding:11px 14px;border:1px solid var(--border);border-radius:12px;text-align:left;font-size:15px;transition:border-color .15s,background .15s}
+.pv-pick-i:hover{background:var(--hover)}.pv-pick-i.on{border-color:var(--accent);background:var(--accent-soft)}
+/* ---------- proyectos: barra lateral ---------- */
+.proj-sec{margin:10px 0 2px}
+.proj-head{display:flex;align-items:center;justify-content:space-between;padding:0 2px 0 10px}
+.proj-toggle{display:flex;align-items:center;gap:6px;padding:6px 0;color:var(--muted);font-size:14px;font-weight:500}
+.proj-toggle:hover{color:var(--text)}
+.proj-toggle svg{width:16px;height:16px;transition:transform .2s}
+.proj-toggle.closed svg{transform:rotate(-90deg)}
+.proj-add{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;color:var(--muted);transition:background .15s,color .15s}
+.proj-add:hover{background:var(--hover);color:var(--text)}
+.proj-list{display:grid;gap:1px}
+.proj-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:15px;text-align:left;transition:background .15s}
+.proj-item svg{flex:none;width:17px;height:17px;color:var(--muted)}
+.proj-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj-item:hover{background:var(--hover)}.proj-item.active{background:var(--hover2)}
+.proj-item.more{color:var(--muted);font-size:14px;padding-left:37px}
+.proj-empty{margin:0;padding:6px 10px;color:var(--muted);font-size:14px}
+/* ---------- proyectos: páginas ---------- */
+.projview{flex:1;min-height:0;overflow-y:auto;padding:4px clamp(16px,4vw,48px) 72px;overscroll-behavior:contain}
+.app.is-project .messages,.app.is-project .composer-wrap,.app.is-project .fab,.app.is-project .thread,.app.is-project .welcome,.app.is-project .cards{display:none!important}
+.app.is-project.is-empty .main{justify-content:flex-start;padding-bottom:0}
+.app.is-project.is-empty .head{position:relative}
+.app.is-project .head-pill{visibility:hidden}
+.pv{max-width:1100px;margin:0 auto}
+.pv-bar{margin:0 0 12px}
+.pv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 30px}
+.pv-title{margin:0;font-size:clamp(28px,3.4vw,40px);font-weight:650;line-height:1.1;letter-spacing:-.025em;outline:none;overflow-wrap:anywhere}
+.pv-sub{margin:8px 0 0;max-width:62ch;color:var(--muted)}
+.pv-acts{display:flex;gap:8px;flex-wrap:wrap}
+.pv-cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(24px,4vw,52px);align-items:start}
+.pv-ask{padding:14px 14px 10px 18px;border:1px solid var(--border);border-radius:22px;background:var(--card);transition:border-color .2s,box-shadow .25s}
+.pv-ask:focus-within{border-color:color-mix(in srgb,var(--accent) 50%,var(--border));box-shadow:0 0 0 4px var(--accent-soft)}
+.pv-ask textarea{display:block;width:100%;padding:2px 0 6px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:16.5px;line-height:1.5;resize:none}
+.pv-ask textarea::placeholder{color:var(--muted)}
+.pv-ask-row{display:flex;justify-content:flex-end}
+.pv-h{margin:32px 0 6px;font-size:15px;font-weight:600;color:var(--text2)}
+.pv-none{margin:6px 0 0;color:var(--muted);font-size:14.5px;line-height:1.55}
+.pv-chats{display:grid}
+.pv-chat{display:grid;gap:3px;padding:14px 6px;border-top:1px solid var(--border);text-align:left;transition:background .15s}
+.pv-chat:hover{background:var(--hover)}
+.pv-chat strong{font-weight:600;font-size:15.5px}
+.pv-chat span{color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-chat small{color:var(--muted);font-size:12.5px}
+.pv-card2{margin:0 0 16px;padding:16px;border:1px solid var(--border);border-radius:18px;background:var(--card)}
+.pv-card2-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
+.pv-card2-h h2{margin:0;font-size:16px;font-weight:600}
+.pv-link{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;color:var(--accent);font-size:14px;font-weight:500}
+.pv-link:hover{background:var(--accent-soft)}.pv-link svg{width:15px;height:15px}
+.pv-ins{margin:6px 0 0;color:var(--text2);font-size:14.5px;line-height:1.55;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}
+.pv-files{list-style:none;margin:6px 0 0;padding:0}
+.pv-files li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;padding:9px 0;border-top:1px solid var(--border)}
+.pv-files li:first-child{border-top:0}
+.pv-fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}
+.pv-files small{grid-column:1;color:var(--muted);font-size:12.5px}
+.pv-x{grid-row:1/3;grid-column:2;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;color:var(--muted)}
+.pv-x:hover{background:var(--hover2);color:var(--red)}
+.pv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.pv-card{display:flex;flex-direction:column;gap:6px;min-height:130px;padding:18px;border:1px solid var(--border);border-radius:18px;background:var(--card);text-align:left;transition:border-color .15s,transform .2s var(--ease)}
+.pv-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.pv-card strong{font-size:17px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
+.pv-desc{color:var(--muted);font-size:14px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pv-card small{margin-top:auto;color:var(--muted);font-size:12.5px}
+.pv-empty{padding:32px 0}
+.pv-empty h2{margin:0 0 8px;font-size:22px;letter-spacing:-.02em}.pv-empty p{margin:0;max-width:56ch;color:var(--muted);line-height:1.6}
+@media(max-width:900px){.pv-cols{grid-template-columns:1fr}.pv-side{order:-1}}
 </style>
 </head>
 <body>
@@ -666,6 +772,8 @@ body.chat-loading .messages{opacity:.45}
       <input id="convSearch" placeholder="Buscar (Ctrl K)" autocomplete="off" aria-label="Buscar conversaciones">
       <button id="searchClear" hidden aria-label="Limpiar búsqueda">✕</button>
     </div>
+
+    <div class="proj-sec" id="projSec"></div>
 
     <nav class="conv-list" id="convList"></nav>
 
@@ -704,6 +812,7 @@ body.chat-loading .messages{opacity:.45}
           <button data-menu="summary" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10M7 9h10M7 14h6"/><path d="M5 20h14"/></svg> Generar resumen de conversación</button>
           <hr>
           <button data-menu="link" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg> Copiar enlace de la conversación</button>
+          <button data-menu="project" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5H10l2 2.5h6.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-9.5Z"/></svg> Mover a un proyecto</button>
           <button data-menu="copy" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v8"/></svg> Copiar conversación</button>
           <button data-menu="md" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg> Exportar en Markdown (.md)</button>
           <button data-menu="txt" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg> Exportar en texto (.txt)</button>
@@ -714,6 +823,7 @@ body.chat-loading .messages{opacity:.45}
     </header>
 
     <section class="aiprofile" id="profileView" hidden aria-labelledby="apTitle"></section>
+    <section class="projview" id="projectView" hidden></section>
 
     <section class="messages" id="messages" aria-live="polite">
       <div class="thread" id="thread"></div>
@@ -731,6 +841,7 @@ body.chat-loading .messages{opacity:.45}
           <button class="cbtn" id="attachBtn" type="button" title="Adjuntar archivo" aria-label="Adjuntar archivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           <div class="chips" id="chips" role="group" aria-label="Formato de la respuesta"></div>
           <div class="bar-right">
+            <button class="cbtn" id="micBtn" type="button" title="Dictar con la voz" aria-label="Dictar con la voz" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
             <button class="model-btn" id="modelBtn" type="button" aria-haspopup="true" aria-expanded="false" hidden><span id="modelLogo" class="model-logo"></span><span id="modelLabel">Auto</span></button>
             <span id="counter">0</span>
             <button class="cbtn" id="summaryBtn" type="button" title="Resumir conversación" aria-label="Resumir conversación"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg></button>
@@ -745,6 +856,21 @@ body.chat-loading .messages{opacity:.45}
   </main>
 </div>
 
+<div class="voice-mode" id="voiceMode" hidden role="dialog" aria-modal="true" aria-label="Modo de voz" data-state="idle">
+  <div class="vm-top">
+    <button class="icon-btn" id="vmSettings" type="button" aria-label="Ajustes de voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></button>
+    <button class="icon-btn" id="vmClose" type="button" aria-label="Cerrar el modo de voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="vm-panel" id="vmPanel" hidden>
+    <label>Idioma<select id="vmLang"><option value="es-ES">Español (España)</option><option value="es-MX">Español (México)</option><option value="es-AR">Español (Argentina)</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="pt-BR">Português (Brasil)</option><option value="fr-FR">Français</option><option value="de-DE">Deutsch</option><option value="it-IT">Italiano</option></select></label>
+    <label>Voz<select id="vmVoice"></select></label>
+    <label>Velocidad<input type="range" id="vmRate" min="0.7" max="1.4" step="0.05" value="1"></label>
+    <button class="btn" id="vmTest" type="button">Probar la voz</button>
+  </div>
+  <button class="vm-orb" id="vmOrb" type="button" aria-label="Hablar"><i></i><i></i><i></i><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3.5v25M5.2 9.75l21.6 12.5M26.8 9.75 5.2 22.25"/><path d="M16 9.5 11 6M16 9.5 21 6M16 22.5 11 26M16 22.5 21 26" opacity=".55"/></svg></button>
+  <p class="vm-state" id="vmState" aria-live="polite"></p>
+  <p class="vm-text" id="vmText"></p>
+</div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <!-- Drag & Drop Overlay -->
@@ -1173,6 +1299,7 @@ function normalizeConv(c) {
   if (c.mem && typeof c.mem.text === 'string') o.mem = { text: c.mem.text, upTo: Number(c.mem.upTo) || 0 };   // la memoria de la conversación
   if (c.lazy) { o.lazy = true; o.count = Number(c.count) || 0; o.snip = String(c.snip || ''); }               // conversación de la cuenta aún sin abrir
   if (c.rev) o.rev = Number(c.rev);
+  if (c.projectId) o.projectId = String(c.projectId);
   return o;
 }
 function loadConversations() {
@@ -1586,6 +1713,7 @@ function buildRow(conv, m, i, ctx) {
     meta.appendChild(mkAct('retry-error', 'Reintentar', 'retry'));
   } else {
     meta.appendChild(mkAct('copy', 'Copiar', 'copy'));
+    if (TTS_OK) meta.appendChild(mkAct('speak', 'Escuchar', 'volume'));
     if (ctx.isLast) meta.appendChild(mkAct('regen', 'Regenerar', 'regen'));
   }
   col.appendChild(meta);
@@ -1887,6 +2015,7 @@ function selectConvNow(id) {
   $('aiInput').value = drafts[id] || ''; resizeInput(); updateCounter();
   stick = true;
   renderSidebar(); renderHeader(); renderThread(); closeSidebar();
+  closeProjectView();
   syncUrl(false);
 }
 async function send(textOverride) {
@@ -1896,7 +2025,8 @@ async function send(textOverride) {
   if (files.length && !text) text = files.length === 1 ? 'He adjuntado el archivo «' + files[0].name + '». Por favor, analízalo.' : 'He adjuntado ' + files.length + ' archivos. Por favor, analízalos.';
   if (!text && !files.length) return;
   if (readingFiles) return;
-  if (guestBlocked()) { showGuestLimit(); return; }      // sin cuenta: máximo de mensajes
+  if (guestBlocked()) { showGuestLimit(); return; }
+  if (isGuest() && CAP.need && !(await ensureHuman())) return;      // sin cuenta: máximo de mensajes
 
   let c = current() || createConversation(false);
   const r = R(c.id);
@@ -1938,7 +2068,7 @@ async function send(textOverride) {
 async function requestReply(c) {
   const r = R(c.id);
   r.busy = true; r.controller = new AbortController();
-  MEMTEXT = (c.mem && c.mem.upTo <= c.messages.length) ? c.mem.text : '';
+  MEMTEXT = (c.mem && c.mem.upTo <= c.messages.length) ? c.mem.text : ''; CURPROJECT = c.projectId || '';
   const L = r.live = newLive();
   L.steps = pendingSteps.splice(0).concat([newStep('think', 'Analizando la pregunta')]);
   if (c.id === currentId) startTypingRow(); updateSend();
@@ -1994,7 +2124,7 @@ async function requestReply(c) {
     r.busy = false; r.controller = null;
     if (e && e.name === 'AbortError') { PY.kill(); toast('Respuesta detenida'); if (c.id === currentId) renderThread({ keepScroll: true }); }
     else {
-      c.messages.push({ role: 'assistant', content: '' + (e && e.message ? e.message : 'Ha ocurrido un error.'), ts: Date.now(), error: true }); save();
+      c.messages.push({ role: 'assistant', content: '' + (/eres una persona/i.test(String(e && e.message)) ? (CAP.need = CAP.enabled, e.message) : (e && e.message ? e.message : 'Ha ocurrido un error.')), ts: Date.now(), error: true }); save();
       if (c.id === currentId) renderThread();
     }
   } finally { r.live = null; stopTypingRow(c.id); updateSend(); renderHeader(); }
@@ -2073,6 +2203,7 @@ function menuAction(act) {
       touch(c); save(); renderThread({ animateLast: true }); toast('✓ Resumen generado');
     }).catch(e => toast('Error al generar resumen: ' + e.message));
   }
+  else if (act === 'project') { moveToProject(); }
   else if (act === 'link') { if (!c.messages.length) return toast('Escribe algo primero para tener un enlace'); copyText(location.origin + chatPath(c.id)); toast(CLOUD.on ? 'Enlace copiado. Solo se abre con tu cuenta ✓' : 'Enlace copiado. Solo funciona en este navegador ✓'); }
   else if (act === 'copy') { if (!c.messages.length) return toast('La conversación está vacía'); copyText(convToMarkdown(c)); toast('Conversación copiada ✓'); }
   else if (act === 'md') { if (!c.messages.length) return toast('La conversación está vacía'); download(slug(c.title) + '.md', convToMarkdown(c), 'text/markdown'); }
@@ -2187,6 +2318,7 @@ function bind() {
     const act0 = e.target.closest('[data-act]');
     if (act0 && act0.dataset.act === 'dlcode') { saveBlob(new Blob([act0.closest('.md-code').querySelector('code').textContent], { type: 'text/plain;charset=utf-8' }), act0.dataset.name || 'codigo.txt'); return; }
     if (act0 && act0.dataset.act === 'runcode') { runCodeBlock(act0); return; }
+    if (act0 && act0.dataset.act === 'speak') { speakMessage(act0); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const c = current(); if (!c) return;
     if (b.dataset.act === 'copycode') { const code = b.closest('.md-code').querySelector('code').textContent; copyText(code, b); return; }
@@ -2633,6 +2765,7 @@ function saveModelPrefs() { try { localStorage.setItem('toolboxModel', JSON.stri
 function modelParams() {
   const o = { razonamiento: thinkLevel, consumo: consumoLevel, fallback: fallbackOn };
   if (MEMTEXT) o.memory = MEMTEXT;
+  if (CURPROJECT) o.project_id = CURPROJECT;
   if (modelSel && modelSel.provider) { o.provider = modelSel.provider; o.model = modelSel.model; }
   return o;
 }
@@ -2874,7 +3007,7 @@ async function fetchProfile() {
   } catch (e) { return null; }
 }
 async function afterAuth() {                                    // lo llama loadAuth cuando ya se sabe si hay sesión
-  if (AUTH_USER) { const d = await fetchProfile(); if (d && d.ok) { AIP.data = d; applyPrefs(d.prefs); } await cloudBoot(); }
+  if (AUTH_USER) { const d = await fetchProfile(); if (d && d.ok) { AIP.data = d; applyPrefs(d.prefs); } await cloudBoot(); await loadProjects(); }
   else { try { localStorage.removeItem('toolboxCloudHint'); } catch (e) {} document.body.classList.remove('cloud-loading'); }
   setCloudLabels();
   routeToWanted();
@@ -3054,7 +3187,7 @@ async function cj(path, opt) {
   return { status: r.status, d };
 }
 function serializeConv(c) {
-  return { id: c.id, title: c.title, pinned: c.pinned, titleLocked: c.titleLocked, titleAuto: c.titleAuto, created: c.created, updated: c.updated, mem: c.mem, messages: c.messages };
+  return { id: c.id, title: c.title, pinned: c.pinned, titleLocked: c.titleLocked, titleAuto: c.titleAuto, created: c.created, updated: c.updated, mem: c.mem, projectId: c.projectId, messages: c.messages };
 }
 const snapOf = c => JSON.stringify(serializeConv(c));
 const cloudDirty = c => !c.lazy && c.messages.length > 0 && CLOUD.snap[c.id] !== snapOf(c);
@@ -3162,7 +3295,7 @@ async function cloudBoot() {
       CLOUD.known.add(e.id); CLOUD.meta[e.id] = { title: e.title, pinned: e.pinned };
       const open = mem.get(e.id);
       if (open && open.messages.length) { open.rev = e.rev; delete open.lazy; CLOUD.snap[e.id] = snapOf(open); return open; }
-      return normalizeConv({ id: e.id, title: e.title, pinned: e.pinned, created: e.created, updated: e.updated, rev: e.rev, lazy: true, count: e.count, snip: e.snip });
+      return normalizeConv({ id: e.id, title: e.title, pinned: e.pinned, created: e.created, updated: e.updated, rev: e.rev, lazy: true, count: e.count, snip: e.snip, projectId: e.project || '' });
     });
     const cur = current();
     CLOUD.on = true;
@@ -3184,7 +3317,7 @@ async function cloudRefresh() {
   let changedCurrent = false, list = false;
   for (const e of r.d.chats) {
     const c = getConv(e.id);
-    if (!c) { conversations.push(normalizeConv({ id: e.id, title: e.title, pinned: e.pinned, created: e.created, updated: e.updated, rev: e.rev, lazy: true, count: e.count, snip: e.snip })); CLOUD.known.add(e.id); CLOUD.meta[e.id] = { title: e.title, pinned: e.pinned }; list = true; continue; }
+    if (!c) { conversations.push(normalizeConv({ id: e.id, title: e.title, pinned: e.pinned, created: e.created, updated: e.updated, rev: e.rev, lazy: true, count: e.count, snip: e.snip, projectId: e.project || '' })); CLOUD.known.add(e.id); CLOUD.meta[e.id] = { title: e.title, pinned: e.pinned }; list = true; continue; }
     if ((c.rev || 0) === e.rev || cloudDirty(c) || (c.id === currentId && R(c.id).busy)) continue;
     CLOUD.meta[e.id] = { title: e.title, pinned: e.pinned };
     if (c.lazy) { Object.assign(c, { title: e.title, pinned: e.pinned, updated: e.updated, rev: e.rev, count: e.count, snip: e.snip }); list = true; }
@@ -3231,7 +3364,7 @@ function syncTitle() {
   if (ROBOTS_META) ROBOTS_META.content = priv ? 'noindex, nofollow' : ROBOTS_DEFAULT;      // una conversación nunca se indexa
 }
 function syncUrl(replace) {
-  if (!URLS.ready || location.hash === '#perfil') return;
+  if (!URLS.ready || location.hash === '#perfil' || $('app').classList.contains('is-project')) return;
   const c = current();
   const want = c && (c.messages.length || c.lazy) ? chatPath(c.id) : '/TOOLBOXAI';
   if (URLS.noPush) { URLS.noPush = false; syncTitle(); return; }                           // viene del botón Atrás/Adelante: la dirección ya es la correcta
@@ -3243,6 +3376,7 @@ renderHeader = function () { _renderHeaderBase.apply(this, arguments); syncTitle
 
 function routeToWanted() {                                          // se llama cuando ya se sabe si hay sesión
   const id = URLS.wanted; URLS.wanted = null; URLS.ready = true;
+  if (routeProjects()) return;
   if (!id || location.hash === '#perfil') { syncUrl(true); return; }
   const c = getConv(id);
   if (c) { URLS.replaceNext = true; selectConv(id); return; }
@@ -3253,7 +3387,7 @@ function routeToWanted() {                                          // se llama 
   } else toast('Esa conversación no existe o es de otra cuenta.');
 }
 addEventListener('popstate', () => {                                // botones Atrás y Adelante del navegador
-  if (location.hash === '#perfil') return;
+  if (location.hash === '#perfil' || isProjectPath()) return;
   const m = location.pathname.match(CHAT_RE), id = m && m[1];
   if (id && getConv(id)) { URLS.noPush = true; selectConv(id); }
   else if (!id) {
@@ -3262,6 +3396,535 @@ addEventListener('popstate', () => {                                // botones A
     else syncTitle();
   }
 });
+
+
+/* =========================================================
+   VOZ · CAPTCHA · PROYECTOS
+========================================================= */
+Object.assign(ICO, {
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  wave: '<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>',
+  volume: '<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
+  cog: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
+  xmark: '<path d="M6 6l12 12M18 6 6 18"/>',
+  chev: '<path d="m7 10 5 5 5-5"/>',
+  folderp: '<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5H10l2 2.5h6.5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-9.5Z"/>'
+});
+const LS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const LSset = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+/* ============================ VOZ ============================ */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const TTS_OK = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+const REC_OK = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+const VOICE = {
+  mode: false, loopId: 0, state: 'idle', stalls: 0, spoken: 0, denied: false, forceRec: false,
+  recog: null, mediaRec: null, stream: null, actx: null, level: 0, raf: 0, wake: null, dropRec: false,
+  lang: LS('toolboxVoiceLang') || (/^(es|en|pt|fr|de|it)/.test(navigator.language || '') ? navigator.language : 'es-ES'),
+  voiceURI: LS('toolboxVoiceURI') || '', rate: parseFloat(LS('toolboxVoiceRate') || '1') || 1
+};
+const MIC_OK = !!(SR || REC_OK);
+
+async function openMic() {                                   // solo para medir el volumen (y para grabar si el navegador no tiene reconocimiento propio)
+  if (VOICE.stream) return VOICE.stream;
+  VOICE.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  try {
+    VOICE.actx = new (window.AudioContext || window.webkitAudioContext)();
+    const an = VOICE.actx.createAnalyser(); an.fftSize = 512; VOICE.actx.createMediaStreamSource(VOICE.stream).connect(an);
+    const buf = new Uint8Array(an.fftSize);
+    const tick = () => {
+      an.getByteTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; s += v * v; }
+      VOICE.level = Math.min(1, Math.sqrt(s / buf.length) * 4);
+      $('voiceMode').style.setProperty('--lvl', VOICE.level.toFixed(3));
+      VOICE.raf = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) {}
+  return VOICE.stream;
+}
+function closeMic() {
+  cancelAnimationFrame(VOICE.raf);
+  if (VOICE.stream) VOICE.stream.getTracks().forEach(t => t.stop());
+  if (VOICE.actx) { try { VOICE.actx.close(); } catch (e) {} }
+  VOICE.stream = null; VOICE.actx = null; VOICE.level = 0;
+}
+function stopListening() { try { if (VOICE.recog) VOICE.recog.stop(); } catch (e) {} try { if (VOICE.mediaRec && VOICE.mediaRec.state !== 'inactive') VOICE.mediaRec.stop(); } catch (e) {} }
+function abortListening() { VOICE.dropRec = true; try { if (VOICE.recog) VOICE.recog.abort(); } catch (e) {} stopListening(); }
+
+function listenWeb(opts) {
+  return new Promise(resolve => {
+    const r = new SR(); r.lang = VOICE.lang; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    let finalText = '', done = false; VOICE.recog = r;
+    const finish = v => { if (done) return; done = true; VOICE.recog = null; resolve(v); };
+    r.onresult = ev => {
+      let interim = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) { const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) finalText += t; else interim += t; }
+      if (opts.interim) opts.interim((finalText + interim).trim());
+    };
+    r.onerror = ev => {
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { VOICE.denied = true; toast('Permite el micrófono en el navegador para usar la voz.'); finish(''); }
+      else if (ev.error === 'network') { VOICE.forceRec = REC_OK; finish(REC_OK ? '__fallback__' : ''); }
+      else finish(finalText.trim());
+    };
+    r.onend = () => finish(finalText.trim());
+    try { r.start(); } catch (e) { finish(''); }
+  });
+}
+async function listenRec(opts) {
+  let stream; try { stream = await openMic(); } catch (e) { VOICE.denied = true; toast('Permite el micrófono en el navegador para usar la voz.'); return ''; }
+  const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined), chunks = [];
+  VOICE.mediaRec = rec; VOICE.dropRec = false;
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  let spoke = false, last = performance.now(); const t0 = last;
+  const timer = setInterval(() => {
+    const now = performance.now();
+    if (VOICE.level > 0.07) { spoke = true; last = now; if (opts.interim) opts.interim('…'); }
+    if ((spoke && now - last > 1400) || now - t0 > (opts.maxMs || 30000) || (!spoke && now - t0 > 9000)) { try { rec.stop(); } catch (e) {} }
+  }, 120);
+  return new Promise(resolve => {
+    rec.onstop = async () => {
+      clearInterval(timer); VOICE.mediaRec = null;
+      if (VOICE.dropRec || !chunks.length || !spoke) return resolve('');
+      const fd = new FormData(); fd.append('audio', new Blob(chunks, { type: rec.mimeType || 'audio/webm' }), 'voz.webm');
+      try {
+        const r = await fetch('/api/ai/transcribe', { method: 'POST', credentials: 'same-origin', body: fd }); const d = await r.json();
+        if (r.status === 403 && d.captcha) { CAP.need = CAP.enabled; return resolve((await ensureHuman()) ? await listenRec(opts) : ''); }
+        if (d.ok) return resolve(d.text || '');
+        toast(d.error || 'No se pudo transcribir lo que dijiste.');
+      } catch (e) { toast('No se pudo transcribir lo que dijiste.'); }
+      resolve('');
+    };
+    rec.start(250);
+  });
+}
+async function listenOnce(opts) {
+  opts = opts || {};
+  if (SR && !VOICE.forceRec) { const t = await listenWeb(opts); if (t !== '__fallback__') return t; }
+  return listenRec(opts);
+}
+
+/* ---- la IA habla ---- */
+const TTSQ = { q: [], busy: false, gen: 0, waiters: [] };
+function speakable(md) {
+  return String(md || '').replace(/```[\s\S]*?(```|$)/g, ' bloque de código. ').replace(/`([^`]*)`/g, '$1').replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\[\d{1,2}(?:\s*,\s*\d{1,2})*\]/g, '').replace(/https?:\/\/\S+/g, 'enlace')
+    .replace(/^\s*[-*•]\s+/gm, '').replace(/^\s*\d+[.)]\s+/gm, '').replace(/^\s*>\s?/gm, '').replace(/^#{1,6}\s+/gm, '').replace(/\|/g, ' ')
+    .replace(/[*_~=+]{1,}/g, '').replace(/\n+/g, '. ').replace(/\.\s*\./g, '.').replace(/\s+/g, ' ').trim();
+}
+function splitSentences(t) {
+  const out = [];
+  (t.match(/[^.!?…]+[.!?…]+["»)\]]*\s*|[^.!?…]+$/g) || []).forEach(p => {
+    p = p.trim();
+    while (p.length > 220) { let cut = p.lastIndexOf(',', 200); if (cut < 60) cut = p.lastIndexOf(' ', 200); if (cut < 60) cut = 200; out.push(p.slice(0, cut + 1).trim()); p = p.slice(cut + 1).trim(); }
+    if (p) out.push(p);
+  });
+  return out;
+}
+function guessLang(t) {
+  const s = ' ' + t.toLowerCase().slice(0, 600) + ' ';
+  const es = (s.match(/ (el|la|los|las|de|que|y|en|un|una|es|para|con|por|no|se) /g) || []).length + (/[ñáéíóú¿¡]/.test(s) ? 3 : 0);
+  const en = (s.match(/ (the|and|is|are|to|of|in|that|it|for|with|you|this|be) /g) || []).length;
+  return en > es + 1 ? 'en-US' : VOICE.lang;
+}
+function pickVoice(lang) {
+  if (!TTS_OK) return null;
+  const vs = speechSynthesis.getVoices(); if (!vs.length) return null;
+  const base = lang.slice(0, 2).toLowerCase();
+  const mine = vs.find(v => v.voiceURI === VOICE.voiceURI && v.lang.toLowerCase().startsWith(base)); if (mine) return mine;
+  const score = v => (/natural|neural|online/i.test(v.name) ? 3 : 0) + (/google/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1) + (v.lang.toLowerCase() === lang.toLowerCase() ? 1 : 0);
+  return vs.filter(v => v.lang.toLowerCase().startsWith(base)).sort((a, b) => score(b) - score(a))[0] || null;
+}
+function ttsDrain() {
+  if (TTSQ.busy) return;
+  const s = TTSQ.q.shift();
+  if (!s) { TTSQ.waiters.splice(0).forEach(r => r()); if (VOICE.mode && VOICE.state === 'speaking') setVState('thinking'); return; }
+  TTSQ.busy = true; if (VOICE.mode) setVState('speaking');
+  const g = TTSQ.gen, u = new SpeechSynthesisUtterance(s.text);
+  u.lang = s.lang; u.rate = VOICE.rate; const v = pickVoice(s.lang); if (v) u.voice = v;
+  const next = () => { if (g !== TTSQ.gen) return; TTSQ.busy = false; ttsDrain(); };
+  u.onend = next; u.onerror = next;
+  try { speechSynthesis.speak(u); } catch (e) { next(); }
+}
+function ttsEnqueue(text) { const lang = guessLang(text); splitSentences(text).forEach(t => TTSQ.q.push({ text: t, lang })); ttsDrain(); }
+function ttsStop() {
+  TTSQ.gen++; TTSQ.q = []; TTSQ.busy = false;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  TTSQ.waiters.splice(0).forEach(r => r());
+  document.querySelectorAll('.act.speaking').forEach(b => b.classList.remove('speaking'));
+}
+const ttsIdle = () => (TTSQ.busy || TTSQ.q.length) ? new Promise(r => TTSQ.waiters.push(r)) : Promise.resolve();
+
+/* ---- botón «Escuchar» de cada respuesta ---- */
+function speakMessage(btn) {
+  const row = btn.closest('.ai-row'), c = current(); if (!row || !c) return;
+  const m = c.messages[+row.dataset.idx]; if (!m) return;
+  if (btn.classList.contains('speaking')) { ttsStop(); return; }
+  ttsStop(); btn.classList.add('speaking');
+  const plain = speakable(m.content); if (!plain) return;
+  ttsEnqueue(plain); ttsIdle().then(() => btn.classList.remove('speaking'));
+}
+
+/* ---- dictar en la caja de texto ---- */
+let dictating = false;
+async function toggleDictation() {
+  if (dictating) { stopListening(); return; }
+  if (VOICE.mode) return;
+  dictating = true; const btn = $('micBtn'); btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); ttsStop();
+  const input = $('aiInput'), base = input.value.trim();
+  const put = t => { input.value = (base ? base + ' ' : '') + t; resizeInput(); updateCounter(); };
+  const text = await listenOnce({ interim: put, maxMs: 60000 });
+  dictating = false; btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false');
+  if (!VOICE.mode) closeMic();
+  if (text && text !== '…') { put(text); updateSend(); input.focus(); }
+  else if (!text) { input.value = base; resizeInput(); updateCounter(); }
+}
+
+/* ---- modo de voz (como una llamada) ---- */
+const VS_TEXT = { listening: 'Te escucho…', thinking: 'Pensando…', speaking: 'Hablando…', idle: 'Toca el círculo para hablar' };
+function setVState(st) {
+  VOICE.state = st; const vm = $('voiceMode'); vm.dataset.state = st;
+  $('vmState').textContent = VS_TEXT[st] || '';
+  $('vmOrb').setAttribute('aria-label', st === 'speaking' ? 'Interrumpir y hablar' : st === 'listening' ? 'Terminar de hablar' : 'Hablar');
+}
+function openVoiceMode() {
+  if (VOICE.mode) return;
+  if (!MIC_OK || !TTS_OK) { toast('Tu navegador no permite usar la voz. Prueba con Chrome, Edge o Safari.'); return; }
+  VOICE.mode = true; VOICE.denied = false; VOICE.stalls = 0; const my = ++VOICE.loopId;
+  $('voiceMode').hidden = false; document.body.classList.add('voice-on'); $('vmPanel').hidden = true; $('vmText').textContent = '';
+  try { speechSynthesis.getVoices(); } catch (e) {}
+  if (!SR || VOICE.forceRec) openMic().catch(() => {});
+  voiceLoop(my);
+}
+function closeVoiceMode() {
+  if (!VOICE.mode) return;
+  VOICE.mode = false; VOICE.loopId++; abortListening(); ttsStop(); closeMic();
+  if (VOICE.wake) { VOICE.wake(); VOICE.wake = null; }
+  $('voiceMode').hidden = true; document.body.classList.remove('voice-on');
+}
+async function voiceLoop(my) {
+  const alive = () => VOICE.mode && VOICE.loopId === my;
+  while (alive()) {
+    setVState('listening'); $('vmText').textContent = '';
+    const text = await listenOnce({ interim: t => { if (alive()) $('vmText').textContent = t; } });
+    if (!alive()) break;
+    if (VOICE.denied) { closeVoiceMode(); break; }
+    if (!text || text === '…') {
+      if (++VOICE.stalls >= 3) { setVState('idle'); VOICE.stalls = 0; await new Promise(r => { VOICE.wake = r; }); VOICE.wake = null; }
+      continue;
+    }
+    VOICE.stalls = 0; $('vmText').textContent = text; setVState('thinking');
+    await voiceAsk(text, alive);
+  }
+}
+function feedSpeech(cid, before, final) {
+  let plain = '';
+  const r = R(cid), c = getConv(cid);
+  if (final) { const m = c && c.messages.length > before + 1 ? c.messages[c.messages.length - 1] : null; if (m && m.role === 'assistant' && !m.error) plain = speakable(m.content); }
+  else if (r && r.live && r.live.text) { let t = r.live.text; const cut = t.search(PYRUN); if (cut >= 0) t = t.slice(0, cut); plain = speakable(t); }
+  const sents = splitSentences(plain), upto = final ? sents.length : Math.max(0, sents.length - 1);
+  while (VOICE.spoken < upto) { ttsEnqueue(sents[VOICE.spoken++]); }
+}
+async function voiceAsk(text, alive) {
+  const c = current() || createConversation(false), cid = c.id, before = c.messages.length;
+  VOICE.spoken = 0; ttsStop();
+  const poll = setInterval(() => { if (alive()) feedSpeech(cid, before, false); }, 280);
+  try { await send(text); } catch (e) {}
+  clearInterval(poll);
+  if (!alive()) return;
+  feedSpeech(cid, before, true);
+  const last = getConv(cid) && getConv(cid).messages[getConv(cid).messages.length - 1];
+  if (last && last.error) { toast(last.content || 'No se pudo responder.'); if (/sesión|mensajes sin cuenta/i.test(last.content || '')) { closeVoiceMode(); return; } }
+  await ttsIdle();
+}
+$('vmClose').addEventListener('click', closeVoiceMode);
+$('vmOrb').addEventListener('click', () => {
+  if (VOICE.state === 'speaking') { ttsStop(); return; }               // interrumpir
+  if (VOICE.state === 'listening') { stopListening(); return; }        // ya he terminado de hablar
+  if (VOICE.wake) { VOICE.wake(); }
+});
+$('vmSettings').addEventListener('click', () => { const p = $('vmPanel'); p.hidden = !p.hidden; if (!p.hidden) fillVoicePanel(); });
+function fillVoicePanel() {
+  const sel = $('vmVoice'), langSel = $('vmLang'), rate = $('vmRate'); langSel.value = VOICE.lang; rate.value = VOICE.rate;
+  const base = VOICE.lang.slice(0, 2).toLowerCase(); sel.textContent = '';
+  const vs = (TTS_OK ? speechSynthesis.getVoices() : []).filter(v => v.lang.toLowerCase().startsWith(base));
+  sel.append(new Option('Automática (la mejor disponible)', ''));
+  vs.forEach(v => sel.append(new Option(v.name + ' (' + v.lang + ')', v.voiceURI)));
+  sel.value = vs.some(v => v.voiceURI === VOICE.voiceURI) ? VOICE.voiceURI : '';
+}
+$('vmVoice').addEventListener('change', e => { VOICE.voiceURI = e.target.value; LSset('toolboxVoiceURI', VOICE.voiceURI); });
+$('vmLang').addEventListener('change', e => { VOICE.lang = e.target.value; LSset('toolboxVoiceLang', VOICE.lang); VOICE.voiceURI = ''; LSset('toolboxVoiceURI', ''); fillVoicePanel(); });
+$('vmRate').addEventListener('input', e => { VOICE.rate = parseFloat(e.target.value) || 1; LSset('toolboxVoiceRate', String(VOICE.rate)); });
+$('vmTest').addEventListener('click', () => { ttsStop(); ttsEnqueue(VOICE.lang.startsWith('en') ? 'Hi! This is how I sound.' : 'Hola, así es como sueno.'); });
+if (TTS_OK) speechSynthesis.onvoiceschanged = () => { if (!$('vmPanel').hidden) fillVoicePanel(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && VOICE.mode) closeVoiceMode(); });
+
+/* botón del micrófono y botón de enviar convertido en «voz» cuando no hay nada escrito */
+$('micBtn').hidden = !MIC_OK;
+$('micBtn').addEventListener('click', toggleDictation);
+function refreshSendIcon() {
+  const b = $('sendBtn'); if (!b) return;
+  const r = R(currentId), empty = !$('aiInput').value.trim() && !attachedFiles.length;
+  const voice = MIC_OK && TTS_OK && empty && !(r && r.busy) && !readingFiles;
+  b.classList.toggle('voice', voice);
+  if (voice) { b.innerHTML = ico('wave', 18); b.title = 'Modo de voz'; b.setAttribute('aria-label', 'Iniciar modo de voz'); }
+  else if (!b.classList.contains('stop') && !b.querySelector('svg path[d*="M12 19V5"]')) { b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>'; b.title = 'Enviar (Enter)'; b.setAttribute('aria-label', 'Enviar mensaje'); }
+}
+const _updateSendBase = updateSend;
+updateSend = function () { _updateSendBase.apply(this, arguments); refreshSendIcon(); };
+$('aiInput').addEventListener('input', refreshSendIcon);
+$('sendBtn').addEventListener('click', e => { if ($('sendBtn').classList.contains('voice')) { e.stopImmediatePropagation(); e.preventDefault(); openVoiceMode(); } }, true);
+setInterval(refreshSendIcon, 700);
+
+/* ============================ CAPTCHA (Cloudflare Turnstile) ============================ */
+const CAP = { enabled: false, site: '', need: false, scriptP: null };
+async function capInit() {
+  try { const r = await fetch('/api/captcha/config', { cache: 'no-store', credentials: 'same-origin' }); const d = await r.json(); if (d && d.ok) { CAP.enabled = !!d.enabled; CAP.site = d.site_key || ''; CAP.need = CAP.enabled && !d.human; } } catch (e) {}
+}
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve();
+  if (!CAP.scriptP) CAP.scriptP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  return CAP.scriptP;
+}
+function ensureHuman() {                                          // muestra la comprobación y devuelve true cuando se supera
+  if (!CAP.need) return Promise.resolve(true);
+  return new Promise(resolve => {
+    const ov = el('div', 'modal'), dlg = el('div', 'dialog');
+    dlg.append(el('h3', null, 'Comprobamos que eres una persona'), el('p', null, 'Es un paso rápido para evitar que los robots abusen de la IA.'));
+    const box = el('div', 'cap-box'); dlg.append(box);
+    const msg = el('p', 'cap-msg'); dlg.append(msg);
+    const act = el('div', 'dialog-actions'), cancel = el('button', 'btn', 'Cancelar'); cancel.type = 'button'; act.append(cancel); dlg.append(act); ov.append(dlg); document.body.append(ov);
+    const end = ok => { ov.remove(); resolve(ok); };
+    cancel.onclick = () => end(false);
+    loadTurnstile().then(() => {
+      window.turnstile.render(box, {
+        sitekey: CAP.site, theme: document.body.classList.contains('light') ? 'light' : 'dark',
+        callback: async token => {
+          msg.textContent = 'Comprobando…';
+          try { const r = await fetch('/api/captcha/verify', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) }); const d = await r.json(); if (d && d.ok) { CAP.need = false; end(true); return; } msg.textContent = (d && d.error) || 'No se pudo comprobar. Inténtalo de nuevo.'; } catch (e) { msg.textContent = 'No hay conexión. Inténtalo de nuevo.'; }
+        },
+        'error-callback': () => { msg.textContent = 'No se pudo cargar la comprobación. Recarga la página.'; }
+      });
+    }).catch(() => { msg.textContent = 'No se pudo cargar la comprobación. Recarga la página.'; });
+  });
+}
+capInit();
+
+/* ============================ PROYECTOS ============================ */
+const PROJ_RE = /^\/TOOLBOXAI\/project\/([A-Za-z0-9_-]{1,40})\/?$/;
+const PROJ_INDEX_RE = /^\/TOOLBOXAI\/project\/?$/;
+const PRJ = { list: [], loaded: false, cache: {}, current: null, wanted: (location.pathname.match(PROJ_RE) || [])[1] || null, wantedIndex: PROJ_INDEX_RE.test(location.pathname), collapsed: LS('toolboxProjCollapsed') === '1' };
+let CURPROJECT = '';
+const isProjectPath = () => PROJ_RE.test(location.pathname) || PROJ_INDEX_RE.test(location.pathname);
+const projPath = id => '/TOOLBOXAI/project/' + encodeURIComponent(id);
+async function pj(path, opt) {
+  const r = await fetch('/api/projects' + path, Object.assign({ credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' } }, opt || {}));
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  return { status: r.status, d };
+}
+async function loadProjects() {
+  if (!AUTH_USER) { PRJ.list = []; PRJ.loaded = true; renderProjects(); return; }
+  const r = await pj('').catch(() => null);
+  if (r && r.status === 200 && r.d.ok) PRJ.list = r.d.projects;
+  PRJ.loaded = true; renderProjects();
+}
+const relDate = ms => { const d = (ms - Date.now()) / 1000, f = new Intl.RelativeTimeFormat('es', { numeric: 'auto' }); for (const [u, s] of [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]]) if (Math.abs(d) >= s) return f.format(Math.round(d / s), u); return 'ahora mismo'; };
+
+/* ---- barra lateral ---- */
+function renderProjects() {
+  const sec = $('projSec'); if (!sec) return; sec.textContent = '';
+  const head = el('div', 'proj-head');
+  const tg = el('button', 'proj-toggle'); tg.type = 'button'; tg.setAttribute('aria-expanded', String(!PRJ.collapsed));
+  tg.innerHTML = '<span>Proyectos</span>' + ico('chev', 16); tg.classList.toggle('closed', PRJ.collapsed);
+  tg.onclick = () => { PRJ.collapsed = !PRJ.collapsed; LSset('toolboxProjCollapsed', PRJ.collapsed ? '1' : '0'); renderProjects(); };
+  const add = el('button', 'proj-add'); add.type = 'button'; add.title = 'Nuevo proyecto'; add.setAttribute('aria-label', 'Nuevo proyecto'); add.innerHTML = ico('plus', 16);
+  add.onclick = () => (AUTH_USER ? newProjectDialog() : goLogin());
+  head.append(tg, add); sec.append(head);
+  if (PRJ.collapsed) return;
+  const list = el('div', 'proj-list');
+  if (!AUTH_USER) list.append(el('p', 'proj-empty', AUTH_USER === null ? 'Inicia sesión para crear proyectos.' : 'Cargando…'));
+  else if (!PRJ.loaded) list.append(el('p', 'proj-empty', 'Cargando…'));
+  else if (!PRJ.list.length) list.append(el('p', 'proj-empty', 'Sin proyectos'));
+  else {
+    PRJ.list.slice(0, 6).forEach(p => {
+      const b = el('button', 'proj-item' + (PRJ.current === p.id && $('app').classList.contains('is-project') ? ' active' : '')); b.type = 'button';
+      b.innerHTML = ico('folderp', 17); b.append(el('span', null, p.name)); b.onclick = () => openProject(p.id, true); list.append(b);
+    });
+    if (PRJ.list.length > 6) { const m = el('button', 'proj-item more'); m.type = 'button'; m.append(el('span', null, 'Ver todos (' + PRJ.list.length + ')')); m.onclick = () => openProjectsIndex(true); list.append(m); }
+  }
+  sec.append(list);
+}
+const _setCloudLabelsBase = setCloudLabels;
+setCloudLabels = function () { _setCloudLabelsBase(); renderProjects(); };
+
+/* ---- diálogos ---- */
+function openDialog(o) {
+  return new Promise(resolve => {
+    const ov = el('div', 'modal'), dlg = el('div', 'dialog dlg-wide'), form = el('form'); form.noValidate = true;
+    form.append(el('h3', null, o.title)); if (o.text) form.append(el('p', null, o.text));
+    const inputs = {};
+    (o.fields || []).forEach(f => {
+      const lab = el('label', 'dlg-field'); lab.append(el('span', null, f.label));
+      const inp = f.type === 'textarea' ? el('textarea') : el('input'); if (f.type !== 'textarea') inp.type = 'text';
+      inp.value = f.value || ''; inp.placeholder = f.placeholder || ''; if (f.max) inp.maxLength = f.max; if (f.rows) inp.rows = f.rows;
+      inputs[f.key] = inp; lab.append(inp); form.append(lab);
+    });
+    const err = el('p', 'cap-msg'); form.append(err);
+    const act = el('div', 'dialog-actions'), cancel = el('button', 'btn', o.cancel || 'Cancelar'), ok = el('button', 'btn primary' + (o.danger ? ' danger' : ''), o.ok || 'Guardar');
+    cancel.type = 'button'; ok.type = 'submit'; act.append(cancel, ok); form.append(act); dlg.append(form); ov.append(dlg); document.body.append(ov);
+    const first = Object.values(inputs)[0]; if (first) setTimeout(() => first.focus(), 30); else ok.focus();
+    const end = v => { ov.remove(); resolve(v); };
+    cancel.onclick = () => end(null); ov.addEventListener('mousedown', e => { if (e.target === ov) end(null); });
+    form.addEventListener('submit', async e => {
+      e.preventDefault(); const vals = {}; Object.keys(inputs).forEach(k => { vals[k] = inputs[k].value.trim(); });
+      if (o.validate) { const m = o.validate(vals); if (m) { err.textContent = m; return; } }
+      if (o.submit) { ok.disabled = true; const m = await o.submit(vals); ok.disabled = false; if (m) { err.textContent = m; return; } }
+      end(vals);
+    });
+  });
+}
+function newProjectDialog() {
+  return openDialog({
+    title: 'Nuevo proyecto', text: 'Un proyecto reúne conversaciones, instrucciones y archivos sobre un mismo tema.',
+    fields: [{ key: 'name', label: 'Nombre', placeholder: 'Por ejemplo: Tesis de biología', max: 80 }, { key: 'description', label: 'Descripción (opcional)', placeholder: 'De qué trata este proyecto', max: 300 }],
+    ok: 'Crear proyecto', validate: v => (v.name ? '' : 'Ponle un nombre al proyecto.'),
+    submit: async v => { const r = await pj('', { method: 'POST', body: JSON.stringify(v) }); if (r.status === 200 && r.d.ok) { PRJ.cache[r.d.project.id] = r.d.project; await loadProjects(); openProject(r.d.project.id, true); return ''; } return (r.d && r.d.error) || 'No se pudo crear el proyecto.'; }
+  });
+}
+
+/* ---- vistas ---- */
+function showProjectView() { $('app').classList.add('is-project'); $('app').classList.remove('is-profile'); $('profileView').hidden = true; $('projectView').hidden = false; }
+function closeProjectView() {
+  const app = $('app'); if (!app.classList.contains('is-project')) return;
+  app.classList.remove('is-project'); $('projectView').hidden = true; PRJ.current = null; renderProjects(); syncTitle();
+}
+async function openProjectsIndex(push) {
+  if (AUTH_USER === null) { goLogin(); return; } if (AUTH_USER === undefined) return;
+  showProjectView(); PRJ.current = null; if (push) history.pushState({ p: 'index' }, '', '/TOOLBOXAI/project'); document.title = 'Proyectos — TOOLBOX AI';
+  if (!PRJ.loaded) await loadProjects();
+  const v = $('projectView'); v.textContent = '';
+  const wrap = el('div', 'pv'); const bar = el('div', 'pv-bar');
+  const back = el('button', 'ap-back'); back.type = 'button'; back.innerHTML = ico('back', 16) + '<span>Volver al chat</span>'; back.onclick = leaveProjects; bar.append(back); wrap.append(bar);
+  const hd = el('div', 'pv-head'); hd.append(el('h1', 'pv-title', 'Proyectos'));
+  const nb = el('button', 'ap-btn'); nb.type = 'button'; nb.innerHTML = ico('plus', 17) + '<span>Nuevo proyecto</span>'; nb.onclick = newProjectDialog; hd.append(nb); wrap.append(hd);
+  if (!PRJ.list.length) { const e = el('div', 'pv-empty'); e.append(el('h2', null, 'Crea tu primer proyecto'), el('p', null, 'Un proyecto guarda instrucciones y archivos que la IA usa en todas sus conversaciones. Perfecto para un trabajo, un curso o algo que haces a menudo.')); wrap.append(e); }
+  else {
+    const grid = el('div', 'pv-grid');
+    PRJ.list.forEach(p => {
+      const c = el('button', 'pv-card'); c.type = 'button'; c.append(el('strong', null, p.name)); if (p.description) c.append(el('span', 'pv-desc', p.description));
+      c.append(el('small', null, 'Actualizado ' + relDate(p.updated))); c.onclick = () => openProject(p.id, true); grid.append(c);
+    });
+    wrap.append(grid);
+  }
+  v.append(wrap); renderProjects();
+}
+function leaveProjects() { history.pushState(null, '', current() && current().messages.length ? chatPath(current().id) : '/TOOLBOXAI'); closeProjectView(); renderThread({ keepScroll: true }); }
+async function openProject(id, push) {
+  if (AUTH_USER === null) { goLogin(); return; } if (AUTH_USER === undefined) return;
+  showProjectView(); PRJ.current = id; if (push) history.pushState({ p: id }, '', projPath(id));
+  const v = $('projectView'); if (!PRJ.cache[id]) v.innerHTML = '<div class="pv"><div class="ap-skel"><i></i><i></i><i></i></div></div>';
+  const r = await pj('/' + encodeURIComponent(id)).catch(() => null);
+  if (PRJ.current !== id) return;
+  if (!r || r.status !== 200 || !r.d.ok) { v.textContent = ''; const w = el('div', 'pv'); w.append(el('p', 'ap-sub', r && r.status === 404 ? 'Ese proyecto no existe o es de otra cuenta.' : 'No se pudo cargar el proyecto.')); const b = el('button', 'ap-btn ghost', 'Ver todos los proyectos'); b.type = 'button'; b.onclick = () => openProjectsIndex(true); w.append(b); v.append(w); return; }
+  PRJ.cache[id] = r.d.project; buildProject(r.d.project);
+}
+function buildProject(p) {
+  const v = $('projectView'); v.textContent = ''; document.title = p.name + ' — TOOLBOX AI'; renderProjects();
+  const wrap = el('div', 'pv');
+  const bar = el('div', 'pv-bar');
+  const back = el('button', 'ap-back'); back.type = 'button'; back.innerHTML = ico('back', 16) + '<span>Todos los proyectos</span>'; back.onclick = () => openProjectsIndex(true); bar.append(back); wrap.append(bar);
+  const hd = el('div', 'pv-head'), tt = el('div', 'pv-tt'); const h1 = el('h1', 'pv-title', p.name); h1.tabIndex = -1; tt.append(h1);
+  if (p.description) tt.append(el('p', 'pv-sub', p.description)); hd.append(tt);
+  const acts = el('div', 'pv-acts');
+  const ed = el('button', 'ap-btn ghost'); ed.type = 'button'; ed.textContent = 'Editar detalles';
+  ed.onclick = () => openDialog({ title: 'Editar proyecto', fields: [{ key: 'name', label: 'Nombre', value: p.name, max: 80 }, { key: 'description', label: 'Descripción', value: p.description || '', max: 300 }], validate: x => (x.name ? '' : 'El nombre no puede quedar vacío.'),
+    submit: async x => { const r = await pj('/' + p.id, { method: 'PUT', body: JSON.stringify(x) }); if (r.status === 200 && r.d.ok) { PRJ.cache[p.id] = r.d.project; await loadProjects(); buildProject(r.d.project); return ''; } return (r.d && r.d.error) || 'No se pudo guardar.'; } });
+  const del = el('button', 'ap-btn ghost danger'); del.type = 'button'; del.textContent = 'Eliminar';
+  del.onclick = async () => { const ok = await openDialog({ title: 'Eliminar proyecto', text: '«' + p.name + '» se eliminará con sus instrucciones y archivos. Las conversaciones se conservan, pero dejan de estar en el proyecto.', ok: 'Eliminar', danger: true }); if (!ok) return; const r = await pj('/' + p.id, { method: 'DELETE' }); if (r.status === 200 && r.d.ok) { conversations.forEach(c => { if (c.projectId === p.id) { delete c.projectId; } }); save(); delete PRJ.cache[p.id]; await loadProjects(); openProjectsIndex(true); toast('Proyecto eliminado'); } else toast('No se pudo eliminar el proyecto'); };
+  acts.append(ed, del); hd.append(acts); wrap.append(hd);
+
+  const grid = el('div', 'pv-cols'), main = el('div', 'pv-main'), side = el('aside', 'pv-side');
+  /* empezar una conversación en el proyecto */
+  const box = el('form', 'pv-ask'); const ta = el('textarea'); ta.rows = 2; ta.placeholder = '¿En qué te ayudo con este proyecto?'; ta.maxLength = 12000;
+  const go = el('button', 'send'); go.type = 'submit'; go.setAttribute('aria-label', 'Empezar conversación'); go.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
+  const row = el('div', 'pv-ask-row'); row.append(go); box.append(ta, row);
+  const startChat = () => { const t = ta.value.trim(); if (!t) return; startProjectChat(p.id, t); };
+  box.addEventListener('submit', e => { e.preventDefault(); startChat(); });
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); startChat(); } });
+  main.append(box);
+  /* conversaciones del proyecto */
+  const chats = conversations.filter(c => c.projectId === p.id && (c.messages.length || c.lazy)).sort((a, b) => b.updated - a.updated);
+  const lh = el('h2', 'pv-h', 'Conversaciones'); main.append(lh);
+  if (!chats.length) main.append(el('p', 'pv-none', 'Aún no hay conversaciones en este proyecto. Escribe arriba para empezar la primera.'));
+  else { const ul = el('div', 'pv-chats'); chats.forEach(c => { const b = el('button', 'pv-chat'); b.type = 'button'; b.append(el('strong', null, c.title)); const sn = c.lazy ? c.snip : ((c.messages.find(m => m.role === 'user') || {}).content || ''); if (sn) b.append(el('span', null, sn.slice(0, 140))); b.append(el('small', null, relDate(c.updated))); b.onclick = () => { closeProjectView(); selectConv(c.id); }; ul.append(b); }); main.append(ul); }
+  /* instrucciones */
+  const ci = el('section', 'pv-card2'), ch = el('div', 'pv-card2-h'); ch.append(el('h2', null, 'Instrucciones'));
+  const eb = el('button', 'pv-link'); eb.type = 'button'; eb.textContent = p.instructions ? 'Editar' : 'Añadir'; ch.append(eb); ci.append(ch);
+  ci.append(el('p', p.instructions ? 'pv-ins' : 'pv-none', p.instructions || 'Dile a la IA cómo trabajar en este proyecto: tono, formato, reglas, contexto.'));
+  eb.onclick = () => openDialog({ title: 'Instrucciones del proyecto', text: 'La IA las sigue en todas las conversaciones de este proyecto.', fields: [{ key: 'instructions', label: 'Instrucciones', type: 'textarea', rows: 9, value: p.instructions || '', max: 8000, placeholder: 'Por ejemplo: responde siempre en español formal, cita el archivo de donde sacas cada dato…' }],
+    submit: async x => { const r = await pj('/' + p.id, { method: 'PUT', body: JSON.stringify(x) }); if (r.status === 200 && r.d.ok) { PRJ.cache[p.id] = r.d.project; buildProject(r.d.project); return ''; } return (r.d && r.d.error) || 'No se pudo guardar.'; } });
+  side.append(ci);
+  /* archivos */
+  const cf = el('section', 'pv-card2'), fh = el('div', 'pv-card2-h'); fh.append(el('h2', null, 'Archivos'));
+  const ab = el('button', 'pv-link'); ab.type = 'button'; ab.innerHTML = ico('plus', 15) + '<span>Añadir</span>'; fh.append(ab); cf.append(fh);
+  const inp = el('input'); inp.type = 'file'; inp.multiple = true; inp.hidden = true; inp.accept = $('fileInput').accept; cf.append(inp);
+  const lst = el('ul', 'pv-files');
+  (p.files || []).forEach(f => {
+    const li = el('li'); li.append(el('span', 'pv-fn', f.name), el('small', null, fmtN(f.chars) + ' caracteres'));
+    const rm = el('button', 'pv-x'); rm.type = 'button'; rm.title = 'Quitar'; rm.setAttribute('aria-label', 'Quitar ' + f.name); rm.innerHTML = ico('xmark', 14);
+    rm.onclick = async () => { rm.disabled = true; const r = await pj('/' + p.id + '/files/' + f.id, { method: 'DELETE' }); if (r.status === 200 && r.d.ok) { PRJ.cache[p.id] = r.d.project; buildProject(r.d.project); } else { rm.disabled = false; toast('No se pudo quitar el archivo'); } };
+    li.append(rm); lst.append(li);
+  });
+  cf.append(lst);
+  if (!(p.files || []).length) cf.append(el('p', 'pv-none', 'Añade documentos y la IA buscará en ellos para responder. No se envían enteros: solo lo relevante para cada pregunta.'));
+  ab.onclick = () => inp.click();
+  inp.onchange = async () => {
+    const files = [...inp.files]; inp.value = ''; ab.disabled = true; let last = null;
+    for (const f of files) {
+      if (!allowed_file(f.name)) { toast('Tipo de archivo no permitido: ' + f.name); continue; }
+      const li = el('li'); li.append(el('span', 'pv-fn', f.name), el('small', null, 'Leyendo…')); lst.prepend(li);
+      try {
+        const info = await readAttachment(f);
+        if (!info.text || !info.text.trim()) { toast('«' + f.name + '»: no se pudo sacar texto'); li.remove(); continue; }
+        const r = await pj('/' + p.id + '/files', { method: 'POST', body: JSON.stringify({ name: f.name, size: f.size, text: info.text }) });
+        if (r.status === 200 && r.d.ok) last = r.d.project; else { toast((r.d && r.d.error) || 'No se pudo añadir el archivo'); li.remove(); }
+      } catch (e) { toast('No se pudo leer «' + f.name + '»: ' + e.message); li.remove(); }
+    }
+    ab.disabled = false; if (last) { PRJ.cache[p.id] = last; buildProject(last); }
+  };
+  side.append(cf);
+  grid.append(main, side); wrap.append(grid); v.append(wrap);
+  h1.focus({ preventScroll: true });
+}
+function startProjectChat(pid, text) {
+  const now = Date.now(), id = now.toString(36) + Math.random().toString(36).slice(2, 7);
+  const c = normalizeConv({ id, title: 'Nueva conversación', messages: [], created: now, updated: now, projectId: pid });
+  conversations.unshift(c); save(); selectConv(c.id);
+  $('aiInput').value = text; resizeInput(); updateCounter(); send();
+}
+async function moveToProject() {                                   // desde el menú de la conversación
+  const c = current(); if (!c) return;
+  if (AUTH_USER === null) { goLogin(); return; }
+  if (!PRJ.list.length) { toast('Primero crea un proyecto.'); newProjectDialog(); return; }
+  const ov = el('div', 'modal'), dlg = el('div', 'dialog dlg-wide'); dlg.append(el('h3', null, 'Mover a un proyecto'));
+  const ul = el('div', 'pv-pick'); const end = () => ov.remove();
+  const mk = (label, id) => { const b = el('button', 'pv-pick-i' + ((c.projectId || '') === id ? ' on' : ''), label); b.type = 'button'; b.onclick = () => { if (id) c.projectId = id; else delete c.projectId; touch(c); save(); renderHeader(); end(); toast(id ? 'Conversación movida al proyecto' : 'Conversación sacada del proyecto'); }; ul.append(b); };
+  mk('Ninguno (conversación general)', ''); PRJ.list.forEach(p => mk(p.name, p.id));
+  const cancel = el('button', 'btn', 'Cancelar'); cancel.type = 'button'; cancel.onclick = end; const act = el('div', 'dialog-actions'); act.append(cancel);
+  dlg.append(ul, act); ov.append(dlg); ov.addEventListener('mousedown', e => { if (e.target === ov) end(); }); document.body.append(ov);
+}
+const _renderHeaderProj = renderHeader;
+renderHeader = function () { _renderHeaderProj.apply(this, arguments); const c = current(), p = c && c.projectId && PRJ.list.find(x => x.id === c.projectId), hs = $('headSub'); if (p && hs) hs.textContent += ' · ' + p.name; };
+addEventListener('popstate', () => {
+  if (location.hash === '#perfil') return;
+  const m = location.pathname.match(PROJ_RE);
+  if (m) openProject(m[1], false); else if (PROJ_INDEX_RE.test(location.pathname)) openProjectsIndex(false); else closeProjectView();
+});
+function routeProjects() {                                         // al abrir la página directamente en /TOOLBOXAI/project/…
+  if (PRJ.wanted) { const id = PRJ.wanted; PRJ.wanted = null; PRJ.wantedIndex = false; URLS.ready = true; openProject(id, false); return true; }
+  if (PRJ.wantedIndex) { PRJ.wantedIndex = false; URLS.ready = true; openProjectsIndex(false); return true; }
+  return false;
+}
 
 
 /* =========================================================
