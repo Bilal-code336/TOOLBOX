@@ -113,6 +113,7 @@ body.checking .view{opacity:0}
 .meter[data-s="2"] i:nth-child(-n+2){background:#e0b341}
 .meter[data-s="3"] i:nth-child(-n+3),.meter[data-s="4"] i{background:var(--accent)}
 .meter-txt{grid-column:1/-1;margin-top:6px;color:var(--muted);font-size:13px}
+.cap-box{display:flex;justify-content:center;min-height:65px;margin:0 0 16px}
 .err{margin:0 0 16px;padding:11px 14px;border:1px solid color-mix(in srgb,var(--bad) 55%,transparent);border-left:3px solid var(--bad);border-radius:10px;background:var(--bad-soft);font-size:14px;line-height:1.45}
 .err.shake,.otp.shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
@@ -289,6 +290,7 @@ body.checking .view{opacity:0}
           <p class="fmsg" id="passMsg" hidden></p>
           <div class="meter" id="meter" data-s="0" hidden aria-live="polite"><i></i><i></i><i></i><i></i><span class="meter-txt" id="meterTxt">Usa al menos 8 caracteres.</span></div>
         </div>
+        <div class="cap-box" id="capBox" hidden></div>
         <p class="err" id="err" role="alert" aria-live="polite" hidden><span id="errText"></span> <button type="button" class="linkbtn" id="errAct" hidden></button></p>
         <button type="submit" class="go" id="go" data-state="idle">
           <span class="label" id="goLabel">Entrar</span>
@@ -546,11 +548,13 @@ body.checking .view{opacity:0}
     if (reg && pass.length < 8) { fieldMsg('passMsg', 'pass', 'Usa al menos 8 caracteres.'); bad = bad || 'pass'; }
     else if (!reg && !pass) { fieldMsg('passMsg', 'pass', 'Escribe tu contraseña.'); bad = bad || 'pass'; }
     if (bad) { $(bad).focus(); return; }
+    if (cap.enabled && !cap.ok) { showErr('Completa la verificación de seguridad antes de continuar.'); renderCaptcha(); return; }
     busy = true; setBtn($('go'), 'busy');
     const r = await api(reg ? '/register' : '/login', reg ? { email, password: pass, name } : { email, password: pass });
     busy = false;
     if (!r.ok) {
       setBtn($('go'), 'idle', TXT[mode].go);
+      if (r.captcha) { cap.ok = false; renderCaptcha(); return showErr(r.error || 'Completa la verificación de seguridad.'); }
       if (/ya est[aá] registrado/i.test(r.error || '')) return showErr('Ese email ya tiene cuenta.', { label: 'Entrar con ese email', fn: () => { setMode('login', false); $('pass').focus(); } });
       if (!reg && /credenciales/i.test(r.error || '')) return showErr('Email o contraseña incorrectos.' + (cfg.google_client_id ? ' Si te registraste con Google, usa el botón «Continuar con Google».' : ''));
       return showErr(r.error || 'No se pudo completar. Inténtalo de nuevo.');
@@ -613,6 +617,39 @@ body.checking .view{opacity:0}
     $('pName').textContent = n || 'Tu nombre'; $('pAvatar').textContent = (n.charAt(0) || 'T').toUpperCase();
   });
 
+  /* ---- verificación «no soy un robot» (Cloudflare Turnstile): solo si está activada en el servidor ---- */
+  const cap = { enabled: false, site: '', ok: true, wid: null, scriptP: null };
+  function loadTs() {
+    if (window.turnstile) return Promise.resolve();
+    if (!cap.scriptP) cap.scriptP = new Promise((res, rej) => { const t = document.createElement('script'); t.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; t.async = true; t.onload = res; t.onerror = rej; document.head.appendChild(t); });
+    return cap.scriptP;
+  }
+  function renderCaptcha() {
+    if (!cap.enabled) return;
+    const box = $('capBox'); box.hidden = false; box.textContent = '';
+    loadTs().then(() => {
+      cap.wid = window.turnstile.render(box, {
+        sitekey: cap.site, theme: document.body.classList.contains('light') ? 'light' : 'dark',
+        callback: async token => {
+          try {
+            const r = await fetch('/api/captcha/verify', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+            const d = await r.json();
+            if (d && d.ok) { cap.ok = true; box.hidden = true; showErr(''); return; }
+            showErr((d && d.error) || 'No se pudo comprobar. Inténtalo de nuevo.');
+          } catch (e) { showErr('No hay conexión. Inténtalo de nuevo.'); }
+          try { window.turnstile.reset(cap.wid); } catch (e) {}
+        },
+        'error-callback': () => showErr('No se pudo cargar la verificación. Recarga la página.')
+      });
+    }).catch(() => showErr('No se pudo cargar la verificación. Recarga la página.'));
+  }
+  async function initCaptcha() {
+    try {
+      const r = await fetch('/api/captcha/config', { cache: 'no-store', credentials: 'same-origin' }); const d = await r.json();
+      if (d && d.ok && d.enabled) { cap.enabled = true; cap.site = d.site_key; cap.ok = !!d.human; if (!cap.ok) renderCaptcha(); }
+    } catch (e) {}
+  }
+
   /* ---- arranque: ¿ya hay sesión? ---- */
   const reveal = () => document.body.classList.remove('checking');
   setTimeout(reveal, 1600);   // por si el servidor tarda: el formulario no se queda oculto
@@ -628,7 +665,7 @@ body.checking .view{opacity:0}
       $('tabRegister').disabled = true; $('tabRegister').title = 'El registro está cerrado por ahora';
       if (mode === 'register') mode = 'login';
     }
-    setMode(mode, false); placeInd(); reveal();
+    setMode(mode, false); placeInd(); reveal(); initCaptcha();
     $(mode === 'register' ? 'name' : 'email').focus({ preventScroll: true });
     startGoogle();
   })();
