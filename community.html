@@ -2183,6 +2183,7 @@ async function submitAuth(ev) {
     showAuthError('');
     setBusy(true);
     const r = await authFetch(reg ? '/register' : '/login', reg ? { email, password: pass, name } : { email, password: pass });
+    if (r.captcha) { goLogin(null, reg ? 'register' : 'login'); return; }   // el servidor pide la verificación: se hace en la página de acceso
     setBusy(false);
     if (!r.ok) return showAuthError(r.error || 'No se pudo completar. Inténtalo de nuevo.');
     onLoggedIn(r.user);
