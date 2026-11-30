@@ -133,3 +133,37 @@ class CommunityStorage:
         if status:
             tools = [t for t in tools if t.get("status") == status]
         return sorted(tools, key=lambda t: t.get("created_at", 0), reverse=True)
+
+    # --- registro de acciones del administrador
+    def add_log(self, entry: dict) -> None:
+        with self._tx():
+            data = self.store.load("admin_log", {"entries": []})
+            data["entries"].append(dict(entry, at=time.time()))
+            data["entries"] = data["entries"][-500:]
+            self.store.dump("admin_log", data)
+
+    def get_log(self, limit: int = 100) -> list:
+        return list(reversed(self.store.load("admin_log", {"entries": []})["entries"][-limit:]))
+
+    # --- denuncias de herramientas
+    def add_report(self, tool_id: str, reporter_id: str, reason: str, text: str) -> bool:
+        """False si esa persona ya había denunciado esa herramienta."""
+        with self._tx():
+            data = self.store.load("reports", {"reports": []})
+            if any(r["tool_id"] == tool_id and r["reporter_id"] == reporter_id for r in data["reports"]):
+                return False
+            data["reports"].append({"id": uuid.uuid4().hex[:10], "tool_id": tool_id, "reporter_id": reporter_id,
+                                    "reason": reason[:40], "text": text[:500], "at": time.time()})
+            self.store.dump("reports", data)
+            return True
+
+    def list_reports(self) -> list:
+        return sorted(self.store.load("reports", {"reports": []})["reports"], key=lambda r: r["at"], reverse=True)
+
+    def clear_reports(self, tool_id: str) -> int:
+        with self._tx():
+            data = self.store.load("reports", {"reports": []})
+            n = len(data["reports"])
+            data["reports"] = [r for r in data["reports"] if r["tool_id"] != tool_id]
+            self.store.dump("reports", data)
+            return n - len(data["reports"])
