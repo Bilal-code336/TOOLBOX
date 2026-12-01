@@ -1391,6 +1391,127 @@ footer.tb-footer{margin-top:60px}
 .ed-guide summary{cursor:pointer}
 .ed-guide p{margin:8px 0 0;line-height:1.6}
 .ed-guide code{font:12px var(--font-mono);background:var(--icon-bg);border-radius:5px;padding:1px 6px;color:var(--ink)}
+/* =========================================================
+   EDITOR DE HERRAMIENTAS
+========================================================= */
+.ed2.container{width:min(1360px,calc(100% - 48px))}
+.ed2{--sx-tag:#e8896a;--sx-attr:#86b9ea;--sx-str:#93d3a2;--sx-com:#76817a;--sx-kw:#c7a8f2;--sx-num:#e6c56f;--ed-err:#e0645a;--ed-warn:#d9a441}
+html.light .ed2,body.light .ed2{--sx-tag:#b4492a;--sx-attr:#1f5fa8;--sx-str:#2b7a43;--sx-com:#6d7771;--sx-kw:#7440b0;--sx-num:#8a5f00;--ed-err:#c23a30;--ed-warn:#9a6a00}
+.ed-top{display:flex;gap:16px 32px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.ed2 .ed-sub{margin:0;max-width:66ch}
+.ed-top-actions{display:flex;gap:8px}
+.ed-draft{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line-strong);border-radius:12px;background:var(--card);font-size:13px}
+.ed-draft[hidden]{display:none}
+.ed-draft span{flex:1;min-width:220px}
+.ed-meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);gap:0 14px;margin-bottom:2px}
+.ed-meta label{margin-bottom:12px}
+.ed-work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.ed-pane{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.ed-bar{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--card2)}
+.ed-bar-group{display:flex;gap:2px}
+.ed-tool{height:30px;padding:0 11px;border:0;border-radius:8px;background:none;color:var(--text2);font:600 12.5px var(--font-display,inherit);cursor:pointer}
+.ed-tool:hover,.ed-tool[aria-expanded="true"]{background:var(--icon-bg);color:var(--ink)}
+.ed-tool:focus-visible,.ed-tabs [role="tab"]:focus-visible,.ed-seg button:focus-visible,.ed-gnav button:focus-visible,.ed-pop button:focus-visible,.ed-plist button:focus-visible,.ed-switch input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ed-menu{position:relative}
+.ed-pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:min(360px,80vw);max-height:380px;overflow:auto;padding:6px;border:1px solid var(--line-strong);border-radius:12px;background:var(--card);box-shadow:0 18px 40px rgba(0,0,0,.32)}
+.ed-pop[hidden]{display:none}
+.ed-pop h4{margin:8px 10px 4px;font:600 12px var(--font-display,inherit);color:var(--muted)}
+.ed-pop h4:first-child{margin-top:4px}
+.ed-pop button{display:grid;gap:1px;width:100%;padding:7px 10px;border:0;border-radius:8px;background:none;color:var(--ink);text-align:left;cursor:pointer;font:600 13px var(--font-display,inherit)}
+.ed-pop button small{font:400 12px var(--font-display,inherit);color:var(--muted)}
+.ed-pop button:hover{background:var(--icon-bg)}
+
+.ed-codebox{display:flex;height:clamp(380px,62vh,620px);background:var(--input);font:13px/20px var(--font-mono)}
+.ed-codebox:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
+.ed-gutter{flex:none;overflow:hidden;border-right:1px solid var(--line);color:var(--muted);user-select:none}
+.ed-gutter pre{margin:0;padding:12px 9px 12px 12px;font:inherit;text-align:right;white-space:pre}
+.ed-gutter .ln-e{color:var(--ed-err);font-weight:700}
+.ed-gutter .ln-w{color:var(--ed-warn);font-weight:700}
+.ed-editwrap{position:relative;flex:1;min-width:0;overflow:hidden}
+.ed-hl{position:absolute;top:0;left:0;margin:0;padding:12px 14px;font:inherit;white-space:pre;color:var(--ink);pointer-events:none;tab-size:2;min-width:100%}
+.ed2 .ed-code{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0!important;padding:12px 14px!important;border:0!important;border-radius:0!important;background:transparent!important;color:transparent!important;caret-color:var(--ink);font:13px/20px var(--font-mono)!important;white-space:pre;overflow:auto;resize:none;tab-size:2;outline:none!important}
+.ed2 .ed-code::selection{background:rgba(224,122,86,.38);color:transparent}
+.t-tag{color:var(--sx-tag)}.t-attr{color:var(--sx-attr)}.t-str{color:var(--sx-str)}.t-com{color:var(--sx-com);font-style:italic}.t-kw{color:var(--sx-kw)}.t-num{color:var(--sx-num)}
+@media (forced-colors:active){.ed2 .ed-code{color:CanvasText!important}.ed-hl{display:none}}
+
+.ed-status{display:flex;justify-content:space-between;gap:12px;padding:6px 14px;border-top:1px solid var(--line);font:500 12px var(--font-mono);color:var(--muted)}
+.ed-keys{margin:0;padding:0 14px 9px;font-size:12px;color:var(--muted)}
+.ed-problems{border-top:1px solid var(--line)}
+.ed-problems summary{padding:9px 14px;font:600 13px var(--font-display,inherit);cursor:pointer}
+.ed-problems summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ed-problems[data-n="0"] summary{color:var(--muted);font-weight:500}
+.ed-plist{margin:0;padding:0 8px 8px;list-style:none;max-height:176px;overflow:auto}
+.ed-plist button{display:flex;gap:10px;align-items:flex-start;width:100%;padding:7px 8px;border:0;border-radius:8px;background:none;color:var(--ink);text-align:left;font:13px/1.45 var(--font-display,inherit);cursor:pointer}
+.ed-plist button:hover{background:var(--icon-bg)}
+.ed-plist .sev{flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--ed-err)}
+.ed-plist .sev.w{background:var(--ed-warn)}
+.ed-plist .where{flex:none;min-width:62px;font:500 12px/1.9 var(--font-mono);color:var(--muted)}
+.ed-plist .fix{display:block;color:var(--muted);font-size:12.5px}
+
+.ed-sidepane{position:sticky;top:76px}
+.ed-tabs{display:flex;align-items:center;gap:2px;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--card2)}
+.ed-tabs [role="tab"]{height:30px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--muted);font:600 13px var(--font-display,inherit);cursor:pointer}
+.ed-tabs [role="tab"][aria-selected="true"]{background:var(--icon-bg);color:var(--ink)}
+.ed-pvstatus{display:inline-flex;align-items:center;gap:7px;margin-left:auto;padding-left:10px;font:500 12px var(--font-display,inherit);color:var(--muted);min-width:0}
+.ed-pvstatus span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.ed-pvstatus[data-s="ok"] .ed-dot{background:var(--green)}
+.ed-pvstatus[data-s="loading"] .ed-dot{background:var(--accent);animation:edPulse 1s ease-in-out infinite}
+.ed-pvstatus[data-s="error"] .ed-dot{background:var(--ed-err)}
+.ed-pvstatus[data-s="pending"] .ed-dot,.ed-pvstatus[data-s="stale"] .ed-dot{background:var(--ed-warn)}
+@keyframes edPulse{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.ed-pvstatus .ed-dot{animation:none!important}.ed-stage iframe{transition:none!important}}
+.ed-panel{display:flex;flex-direction:column;height:clamp(432px,calc(62vh + 52px),672px)}
+.ed-panel[hidden]{display:none}
+.ed-pvbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.ed-seg{display:inline-flex;padding:2px;border:1px solid var(--line);border-radius:9px}
+.ed-seg button{height:26px;padding:0 10px;border:0;border-radius:7px;background:none;color:var(--muted);font:600 12px var(--font-display,inherit);cursor:pointer}
+.ed-seg button[aria-pressed="true"]{background:var(--icon-bg);color:var(--ink)}
+.ed2 .ed-switch{display:inline-flex;align-items:center;gap:7px;margin:0 0 0 auto;font:600 12px var(--font-display,inherit);color:var(--text2);cursor:pointer}
+.ed2 .ed-switch input{display:inline-block;width:15px;height:15px;margin:0;accent-color:var(--accent)}
+.ed-stage{position:relative;flex:1;min-height:0;display:flex;justify-content:center;padding:12px;background:var(--bg2);overflow:auto}
+.ed-stage iframe{display:block;width:var(--pv-w,100%);max-width:100%;height:100%;border:1px solid var(--line);border-radius:10px;background:#fff;transition:width .25s}
+.ed-pvhint{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:var(--muted);font-size:14px;pointer-events:none}
+.ed-pvhint[hidden]{display:none}
+
+.ed-gnav{display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.ed-gnav button{height:28px;padding:0 11px;border:0;border-radius:8px;background:none;color:var(--muted);font:600 12.5px var(--font-display,inherit);cursor:pointer}
+.ed-gnav button[aria-pressed="true"]{background:var(--icon-bg);color:var(--ink)}
+.ed-gbody{flex:1;min-height:0;overflow:auto;padding:16px 18px 22px;font-size:14px;line-height:1.6}
+.ed-gbody:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ed-gbody h3{margin:20px 0 6px;font:700 14.5px var(--font-display,inherit)}
+.ed-gbody h3:first-child{margin-top:0}
+.ed-gbody p{margin:0 0 10px;color:var(--text2)}
+.ed-gbody code{font:12px var(--font-mono);background:var(--icon-bg);border-radius:5px;padding:1px 6px;color:var(--ink)}
+.ed-gbody kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:6px;background:var(--card2);font:600 11.5px var(--font-mono);text-align:center;color:var(--ink)}
+.ed-steps{margin:0 0 14px;padding-left:20px;display:grid;gap:8px;color:var(--text2)}
+.ed-sample{margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--input);font:12.5px/1.6 var(--font-mono);overflow:auto;white-space:pre;color:var(--ink)}
+.ed-gact{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+.ed-gact .pbtn{height:32px}
+.ed-catalog{display:block;width:100%;height:330px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.ed-crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ed-crow b{font:600 13.5px var(--font-display,inherit)}
+.ed-crow b code{margin-left:6px}
+.ed-crow span{grid-column:1;color:var(--muted);font-size:13px}
+.ed-crow .pbtn{grid-column:2;grid-row:1 / span 2;height:30px}
+.ed-rule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.ed-rule>div:first-child{color:var(--text2)}
+.ed-rule small{display:block;margin-bottom:2px;font:600 11.5px var(--font-display,inherit);color:var(--muted)}
+.ed-keyrow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);color:var(--text2)}
+
+.ed-suggest{position:absolute;z-index:20;min-width:230px;max-width:360px;max-height:220px;overflow:auto;margin:0;padding:4px;list-style:none;border:1px solid var(--line-strong);border-radius:10px;background:var(--card);box-shadow:0 14px 32px rgba(0,0,0,.34);font:12.5px var(--font-mono)}
+.ed-suggest[hidden]{display:none}
+.ed-suggest li{display:flex;justify-content:space-between;gap:16px;padding:5px 8px;border-radius:6px;color:var(--ink);cursor:pointer}
+.ed-suggest li small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 11.5px var(--font-display,inherit);color:var(--muted)}
+.ed-suggest li[aria-selected="true"]{background:var(--icon-bg)}
+@media (max-width:1060px){
+    .ed-work{grid-template-columns:1fr}
+    .ed-sidepane{position:static}
+    .ed-meta{grid-template-columns:1fr}
+    .ed-codebox{height:clamp(340px,56vh,520px)}
+    .ed-panel{height:clamp(420px,66vh,640px)}
+}
+@media (max-width:560px){.ed-top-actions{width:100%}.ed-top-actions .pbtn{flex:1}.ed-rule{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1597,36 +1718,100 @@ footer.tb-footer{margin-top:60px}
     </div>
 </main>
 
-<main id="editorView" class="container" role="main" aria-labelledby="edTitle" hidden>
+<main id="editorView" class="container ed2" role="main" aria-labelledby="edTitle" hidden>
     <button type="button" class="back-link" id="edBack">&larr; Volver</button>
-    <h1 class="ed-title" id="edTitle" tabindex="-1">Nueva herramienta</h1>
-    <p class="ed-sub">Tú escribes el HTML y el JavaScript; TOOLBOX pone la interfaz, así que todas las herramientas tienen el mismo aspecto que la web (claro y oscuro). Se ejecuta aislada: sin red, sin cookies y sin acceso a esta página.</p>
+    <div class="ed-top">
+        <div>
+            <h1 class="ed-title" id="edTitle" tabindex="-1">Nueva herramienta</h1>
+            <p class="ed-sub">Escribe el HTML y el JavaScript; TOOLBOX pone la interfaz. Tu herramienta se ejecuta aislada: sin red, sin cookies y sin acceso a esta página.</p>
+        </div>
+        <div class="ed-top-actions">
+            <button type="button" class="pbtn" id="edTest">Actualizar vista</button>
+            <button type="submit" form="edForm" class="pbtn primary" id="edSubmit">Publicar</button>
+        </div>
+    </div>
+    <p class="auth-error" id="edError" role="alert" hidden></p>
+    <ul class="ed-findings" id="edFindings" hidden></ul>
     <div class="ed-gate" id="edGate" hidden>
         <p>Necesitas una cuenta para crear herramientas.</p>
         <button type="button" class="pbtn primary" id="edGateBtn">Iniciar sesión</button>
     </div>
-    <div class="ed-grid" id="edGrid">
-        <form class="auth-form ed-form" id="edForm" novalidate>
-            <label>Nombre<input type="text" id="edName" maxlength="100" required></label>
-            <label>Descripción<textarea id="edDesc" rows="3" maxlength="1000" placeholder="¿Qué hace tu herramienta?"></textarea></label>
-            <label>Etiquetas (separadas por comas)<input type="text" id="edTags" placeholder="texto, utilidades" autocomplete="off"></label>
-            <label>Código (HTML + CSS + JS)<textarea id="edCode" class="ed-code" rows="18" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></label>
-            <p class="auth-hint"><span id="edCount">0</span> / 50.000 caracteres · <button type="button" class="linkbtn" id="edExample">Insertar ejemplo</button></p>
-            <details class="ed-guide" open>
-                <summary>Guía de estilo de TOOLBOX</summary>
-                <p>Escribe elementos normales (<code>h1</code>, <code>p</code>, <code>label</code>, <code>input</code>, <code>select</code>, <code>textarea</code>, <code>button</code>, <code>table</code>…): ya salen con el estilo de TOOLBOX. Para colocarlos usa solo estas clases:
-                <code>tb-card</code> <code>tb-row</code> <code>tb-col</code> <code>tb-grid</code> <code>tb-field</code> <code>tb-title</code> <code>tb-sub</code> <code>tb-muted</code> <code>tb-btn</code> <code>tb-btn-primary</code> <code>tb-output</code> <code>tb-stat</code> <code>tb-badge</code> <code>tb-divider</code> <code>tb-center</code> <code>tb-right</code>.</p>
-                <p><strong>No se permite:</strong> <code>&lt;style&gt;</code>, <code>style="…"</code>, <code>.style</code> desde JavaScript, clases propias, <code>onclick=…</code> (usa <code>addEventListener</code>), iframes, scripts externos, red (<code>fetch</code>…), almacenamiento (<code>localStorage</code>…), <code>eval</code>, <code>window.open</code>, <code>postMessage</code>, portapapeles y geolocalización.</p>
-            </details>
-            <p class="auth-error" id="edError" role="alert" hidden></p>
-            <ul class="ed-findings" id="edFindings" hidden></ul>
-            <div class="pf-actions"><button type="button" class="pbtn" id="edTest">Probar</button><button type="submit" class="pbtn primary" id="edSubmit">Publicar</button></div>
-        </form>
-        <div class="ed-pv">
-            <div class="ed-pv-head">Vista previa</div>
-            <iframe id="edFrame" title="Vista previa de tu herramienta" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe>
-            <p class="auth-hint" id="edPvHint">Pulsa «Probar» para ver tu herramienta.</p>
+    <div id="edGrid">
+        <div class="ed-draft" id="edDraft" role="status" hidden>
+            <span id="edDraftText"></span>
+            <button type="button" class="pbtn" id="edDraftRestore">Recuperar borrador</button>
+            <button type="button" class="linkbtn" id="edDraftDiscard">Descartar</button>
         </div>
+        <form class="auth-form ed-form2" id="edForm" novalidate>
+            <div class="ed-meta">
+                <label>Nombre<input type="text" id="edName" maxlength="100" required placeholder="Contador de palabras"></label>
+                <label>Etiquetas (separadas por comas)<input type="text" id="edTags" placeholder="texto, utilidades" autocomplete="off"></label>
+                <label>Descripción<input type="text" id="edDesc" maxlength="1000" placeholder="¿Qué hace tu herramienta?" autocomplete="off"></label>
+            </div>
+            <div class="ed-work">
+                <section class="ed-pane ed-codepane" aria-label="Editor de código">
+                    <div class="ed-bar">
+                        <div class="ed-bar-group">
+                            <div class="ed-menu">
+                                <button type="button" class="ed-tool" id="edInsertBtn" aria-haspopup="true" aria-expanded="false" aria-controls="edInsertMenu">Insertar</button>
+                                <div class="ed-pop" id="edInsertMenu" hidden></div>
+                            </div>
+                            <div class="ed-menu">
+                                <button type="button" class="ed-tool" id="edExample" aria-haspopup="true" aria-expanded="false" aria-controls="edExMenu">Ejemplos</button>
+                                <div class="ed-pop" id="edExMenu" hidden></div>
+                            </div>
+                        </div>
+                        <button type="button" class="ed-tool" id="edComment" title="Comentar o descomentar (Ctrl+/)">Comentar</button>
+                    </div>
+                    <div class="ed-codebox" id="edBox">
+                        <div class="ed-gutter" aria-hidden="true"><pre id="edGutter"></pre></div>
+                        <div class="ed-editwrap" id="edWrap">
+                            <pre class="ed-hl" id="edHl" aria-hidden="true"></pre>
+                            <textarea id="edCode" class="ed-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"
+                                aria-label="Código de la herramienta (HTML, CSS y JavaScript)" aria-describedby="edKeysHint"
+                                role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="edSuggest"></textarea>
+                            <ul class="ed-suggest" id="edSuggest" role="listbox" aria-label="Sugerencias" hidden></ul>
+                        </div>
+                    </div>
+                    <div class="ed-status"><span id="edPos">Línea 1, col. 1</span><span><span id="edCount">0</span> / 50.000 caracteres</span></div>
+                    <p class="ed-keys" id="edKeysHint">Tab sangra. Esc y luego Tab sale del campo. Ctrl+Espacio sugiere. Ctrl+/ comenta.</p>
+                    <details class="ed-problems" id="edProblems" open>
+                        <summary><span id="edProbTitle">Problemas</span></summary>
+                        <ul class="ed-plist" id="edPList"></ul>
+                    </details>
+                </section>
+                <section class="ed-pane ed-sidepane" aria-label="Vista previa y guía">
+                    <div class="ed-tabs" role="tablist" aria-label="Panel lateral">
+                        <button type="button" role="tab" id="tabPv" aria-selected="true" aria-controls="panePv">Vista previa</button>
+                        <button type="button" role="tab" id="tabGuide" aria-selected="false" aria-controls="paneGuide" tabindex="-1">Guía</button>
+                        <span class="ed-pvstatus" id="edPvStatus" data-s="empty" role="status" aria-live="polite"><i class="ed-dot"></i><span id="edPvStatusText">Escribe código para ver la vista previa</span></span>
+                    </div>
+                    <div class="ed-panel" id="panePv" role="tabpanel" aria-labelledby="tabPv">
+                        <div class="ed-pvbar">
+                            <div class="ed-seg" role="group" aria-label="Tamaño de pantalla">
+                                <button type="button" data-w="375" aria-pressed="false">Móvil</button>
+                                <button type="button" data-w="768" aria-pressed="false">Tablet</button>
+                                <button type="button" data-w="" aria-pressed="true">Ancho</button>
+                            </div>
+                            <div class="ed-seg" role="group" aria-label="Tema de la vista previa">
+                                <button type="button" data-t="auto" aria-pressed="true">Como la web</button>
+                                <button type="button" data-t="light" aria-pressed="false">Claro</button>
+                                <button type="button" data-t="dark" aria-pressed="false">Oscuro</button>
+                            </div>
+                            <label class="ed-switch"><input type="checkbox" id="edAuto" checked>Actualizar al escribir</label>
+                        </div>
+                        <div class="ed-stage" id="edStage">
+                            <iframe id="edFrame" title="Vista previa de tu herramienta" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe>
+                            <p class="ed-pvhint" id="edPvHint">Aquí verás tu herramienta mientras la escribes.</p>
+                        </div>
+                    </div>
+                    <div class="ed-panel" id="paneGuide" role="tabpanel" aria-labelledby="tabGuide" hidden>
+                        <div class="ed-gnav" role="group" aria-label="Secciones de la guía" id="edGnav"></div>
+                        <div class="ed-gbody" id="edGuideBody" tabindex="0"></div>
+                    </div>
+                </section>
+            </div>
+        </form>
     </div>
 </main>
 
@@ -2613,8 +2798,9 @@ async function renderEditor(editId, seq) {
     $('edSubmit').textContent = editId ? 'Guardar cambios' : 'Publicar';
     document.title = $('edTitle').textContent + ' — Community Tools';
     ['edName', 'edDesc', 'edTags', 'edCode'].forEach(i => $(i).value = '');
+    EdPlus.reset();
     $('edError').hidden = true; $('edFindings').hidden = true; updateCount();
-    $('edFrame').removeAttribute('srcdoc'); $('edPvHint').hidden = false; $('edPvHint').textContent = 'Pulsa «Probar» para ver tu herramienta con la interfaz de TOOLBOX.';
+    $('edFrame').removeAttribute('srcdoc'); $('edPvHint').hidden = false; $('edPvHint').textContent = 'Aquí verás tu herramienta mientras la escribes.';
     $('edGate').hidden = !!me; $('edGrid').hidden = !me;
     if (!me) { goLogin(null, 'login', true); return; }
     if (editId) {
@@ -2623,25 +2809,18 @@ async function renderEditor(editId, seq) {
         if (!d.ok) { showEdError(d.status === 403 ? 'Esta herramienta no es tuya.' : (d.error || 'No se pudo cargar la herramienta.')); $('edForm').hidden = true; return; }
         $('edForm').hidden = false;
         $('edName').value = d.tool.name; $('edDesc').value = d.tool.description || ''; $('edTags').value = (d.tool.tags || []).join(', '); $('edCode').value = d.tool.code || '';
-        updateCount(); testTool();
-    } else $('edForm').hidden = false;
+        updateCount(); EdPlus.markClean(); testTool();
+    } else { $('edForm').hidden = false; EdPlus.checkDraft(); }
     focusHeading('edTitle');
 }
-function updateCount() { const n = $('edCode').value.length; $('edCount').textContent = n.toLocaleString('es-ES'); $('edCount').style.color = n > 50000 ? '#d4574b' : ''; }
+function updateCount() { EdPlus.sync(); }
 function showEdError(msg, findings) {
     const e = $('edError'); e.textContent = msg || ''; e.hidden = !msg;
     const l = $('edFindings'); l.textContent = '';
     (findings || []).forEach(x => l.append(mk('li', { text: x }))); l.hidden = !(findings && findings.length);
+    if (msg) e.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
 }
-async function testTool() {
-    const code = $('edCode').value;
-    if (!code.trim()) return showEdError('Escribe algo de código para probarlo.');
-    showEdError('');
-    const r = await sendJson('POST', `${API}/preview`, { code, theme: siteTheme() });
-    if (r.status === 401) return goLogin();
-    if (!r.ok) return showEdError(r.error || 'No se pudo generar la vista previa.', r.review && r.review.findings);
-    $('edFrame').srcdoc = r.html; $('edPvHint').hidden = true;
-}
+function testTool() { return EdPlus.preview(true); }
 async function submitTool(ev) {
     ev.preventDefault();
     if (!me) return openAuth('login', () => route());
@@ -2657,9 +2836,574 @@ async function submitTool(ev) {
     b.disabled = false; b.textContent = label;
     if (r.status === 401) { me = null; renderAuth(); return openAuth('login', () => route()); }
     if (!r.ok) return showEdError(r.error || 'No se pudo guardar.', r.review && r.review.findings);
+    EdPlus.clearDraft();
     toast(r.message || 'Guardado');
     go(userUrl(me.handle, editingId || r.tool_id));
 }
+
+/* ---------- Editor: resaltado, ayudas al escribir, comprobación y vista previa en vivo ---------- */
+const EdPlus = (() => {
+    const LH = 20, PADX = 14, PADY = 12, MAXLEN = 50000;
+    const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+
+    /* ----- Catálogo: lo que ofrece TOOLBOX ----- */
+    const COMPONENTS = [
+        { n: 'Tarjeta', c: 'tb-card', d: 'Agrupa contenido en una caja con borde.', s: '<div class="tb-card">\n  $0\n</div>' },
+        { n: 'Fila', c: 'tb-row', d: 'Coloca sus elementos en horizontal.', s: '<div class="tb-row">\n  $0\n</div>' },
+        { n: 'Columna', c: 'tb-col', d: 'Apila sus elementos en vertical.', s: '<div class="tb-col">\n  $0\n</div>' },
+        { n: 'Cuadrícula', c: 'tb-grid', d: 'Reparte tarjetas en columnas que se adaptan al ancho.', s: '<div class="tb-grid">\n  <div class="tb-card">$0</div>\n  <div class="tb-card"></div>\n</div>' },
+        { n: 'Campo', c: 'tb-field', d: 'Etiqueta y control con el espaciado de TOOLBOX.', s: '<div class="tb-field">\n  <label for="campo">${0:Etiqueta}</label>\n  <input id="campo" type="text">\n</div>' },
+        { n: 'Título', c: 'tb-title', d: 'Título de una sección.', s: '<h2 class="tb-title">${0:Título}</h2>' },
+        { n: 'Subtítulo', c: 'tb-sub', d: 'Explicación breve bajo un título.', s: '<p class="tb-sub">${0:Explicación breve}</p>' },
+        { n: 'Texto atenuado', c: 'tb-muted', d: 'Texto secundario, con menos peso.', s: '<span class="tb-muted">${0:Texto}</span>' },
+        { n: 'Botón', c: 'tb-btn', d: 'Botón secundario.', s: '<button type="button" class="tb-btn" id="boton">${0:Acción}</button>' },
+        { n: 'Botón principal', c: 'tb-btn-primary', d: 'Acción principal; se escribe junto a tb-btn.', s: '<button type="button" class="tb-btn tb-btn-primary" id="calcular">${0:Calcular}</button>' },
+        { n: 'Resultado', c: 'tb-output', d: 'Zona donde mostrar lo que calcula tu herramienta.', s: '<div class="tb-output" id="resultado" aria-live="polite">$0</div>' },
+        { n: 'Cifra destacada', c: 'tb-stat', d: 'Número grande para un dato clave.', s: '<div class="tb-stat" id="cifra">${0:0}</div>' },
+        { n: 'Insignia', c: 'tb-badge', d: 'Etiqueta pequeña de estado.', s: '<span class="tb-badge">${0:Nuevo}</span>' },
+        { n: 'Separador', c: 'tb-divider', d: 'Línea que separa bloques.', s: '<hr class="tb-divider">$0' },
+        { n: 'Centrar', c: 'tb-center', d: 'Centra su contenido.', s: '<div class="tb-center">\n  $0\n</div>' },
+        { n: 'Alinear a la derecha', c: 'tb-right', d: 'Alinea su contenido a la derecha.', s: '<div class="tb-right">\n  $0\n</div>' },
+    ];
+    const CLASS_NAMES = new Set(COMPONENTS.map(x => x.c).concat(['tb-btn']));
+    const EXTRAS = [
+        { n: 'Campo numérico', d: 'Número con su etiqueta.', s: '<div class="tb-field">\n  <label for="numero">${0:Cantidad}</label>\n  <input id="numero" type="number" value="0">\n</div>' },
+        { n: 'Selector', d: 'Lista desplegable.', s: '<div class="tb-field">\n  <label for="opcion">${0:Elige una opción}</label>\n  <select id="opcion">\n    <option value="a">Opción A</option>\n    <option value="b">Opción B</option>\n  </select>\n</div>' },
+        { n: 'Texto largo', d: 'Zona para escribir o pegar texto.', s: '<div class="tb-field">\n  <label for="texto">${0:Tu texto}</label>\n  <textarea id="texto"></textarea>\n</div>' },
+        { n: 'Tabla', d: 'Ya sale con el estilo de TOOLBOX.', s: '<table>\n  <thead>\n    <tr><th>${0:Columna}</th><th>Valor</th></tr>\n  </thead>\n  <tbody>\n    <tr><td></td><td></td></tr>\n  </tbody>\n</table>' },
+        { n: 'Script con un botón', d: 'JavaScript que reacciona a un clic.', s: "<script>\n  const boton = document.getElementById('boton');\n  boton.addEventListener('click', () => {\n    $0\n  });\n<\/script>" },
+    ];
+    const TAGS = ['h1', 'h2', 'h3', 'p', 'label', 'input', 'select', 'option', 'textarea', 'button', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'section', 'span', 'strong', 'em', 'small', 'code', 'pre', 'ul', 'ol', 'li', 'details', 'summary', 'script'];
+    const JS_SNIPS = [
+        ['document.getElementById', "document.getElementById('${0:id}')", 'Busca un elemento por su id'],
+        ['document.querySelector', "document.querySelector('${0:.selector}')", 'Primer elemento que coincide'],
+        ['document.querySelectorAll', "document.querySelectorAll('${0:.selector}')", 'Todos los que coinciden'],
+        ['document.createElement', "document.createElement('${0:li}')", 'Crea un elemento'],
+        ['addEventListener', "addEventListener('${0:click}', () => {\n  \n})", 'Reacciona a un evento'],
+        ['textContent', 'textContent = $0', 'Cambia el texto de un elemento'],
+        ['value', 'value', 'Valor de un campo'],
+        ['classList.toggle', "classList.toggle('${0:tb-badge}')", 'Activa o quita una clase tb-'],
+        ['hidden', 'hidden = ${0:true}', 'Oculta o muestra un elemento'],
+        ['appendChild', 'appendChild($0)', 'Añade un elemento dentro de otro'],
+        ['forEach', 'forEach(item => {\n  $0\n})', 'Recorre una lista'],
+        ['parseFloat', 'parseFloat($0)', 'Convierte texto en número'],
+        ['parseInt', 'parseInt($0, 10)', 'Convierte texto en entero'],
+        ['toFixed', 'toFixed(${0:2})', 'Redondea a N decimales'],
+        ['Math.round', 'Math.round($0)', 'Redondea un número'],
+        ['setInterval', 'setInterval(() => {\n  $0\n}, 1000)', 'Repite cada cierto tiempo'],
+        ['setTimeout', 'setTimeout(() => {\n  $0\n}, 1000)', 'Espera y ejecuta una vez'],
+    ];
+    const CATALOG = '<h1>Elementos normales</h1>\n<p class="tb-sub">Los títulos, párrafos, campos y botones ya salen con el estilo de TOOLBOX.</p>\n'
+        + '<div class="tb-field"><label for="c1">Campo de texto</label><input id="c1" type="text" placeholder="Escribe aquí"></div>\n'
+        + '<div class="tb-row"><button type="button" class="tb-btn">tb-btn</button><button type="button" class="tb-btn tb-btn-primary">tb-btn-primary</button><span class="tb-badge">tb-badge</span></div>\n'
+        + '<hr class="tb-divider">\n<div class="tb-grid"><div class="tb-card"><div class="tb-stat">42</div><div class="tb-muted">tb-stat</div></div><div class="tb-card"><div class="tb-title">tb-card</div><p class="tb-sub">tb-sub</p></div></div>\n'
+        + '<div class="tb-output">tb-output: aquí va el resultado</div>';
+    const SKELETON = '<h1>Nombre de tu herramienta</h1>\n<p class="tb-sub">Qué hace, en una frase.</p>\n\n<div class="tb-field">\n  <label for="entrada">Dato de entrada</label>\n  <input id="entrada" type="text">\n</div>\n<button type="button" class="tb-btn tb-btn-primary" id="calcular">Calcular</button>\n<div class="tb-output" id="resultado" aria-live="polite"></div>\n\n<script>\n  const entrada = document.getElementById(\'entrada\');\n  const resultado = document.getElementById(\'resultado\');\n  document.getElementById(\'calcular\').addEventListener(\'click\', () => {\n    resultado.textContent = entrada.value;\n  });\n<\/script>';
+    const EXAMPLES = [
+        { n: 'Contador de palabras', d: 'Texto, dos cifras y un evento de entrada.', tags: 'texto, utilidades', code: EXAMPLE_CODE },
+        { n: 'Calculadora de propina', d: 'Campos numéricos y un resultado que se recalcula.', tags: 'finanzas, calculadora', code: '<h1>Calculadora de propina</h1>\n<p class="tb-sub">Divide la cuenta entre varias personas y añade la propina que quieras dejar.</p>\n\n<div class="tb-grid">\n  <div class="tb-field">\n    <label for="cuenta">Total de la cuenta (€)</label>\n    <input id="cuenta" type="number" min="0" step="0.01" value="48">\n  </div>\n  <div class="tb-field">\n    <label for="propina">Propina (%)</label>\n    <input id="propina" type="number" min="0" max="100" value="10">\n  </div>\n  <div class="tb-field">\n    <label for="personas">Personas</label>\n    <input id="personas" type="number" min="1" step="1" value="2">\n  </div>\n</div>\n\n<div class="tb-card">\n  <div class="tb-muted">Cada persona paga</div>\n  <div class="tb-stat" id="porPersona">0,00 €</div>\n  <div class="tb-muted" id="detalle"></div>\n</div>\n\n<script>\n  const cuenta = document.getElementById(\'cuenta\');\n  const propina = document.getElementById(\'propina\');\n  const personas = document.getElementById(\'personas\');\n  const porPersona = document.getElementById(\'porPersona\');\n  const detalle = document.getElementById(\'detalle\');\n\n  const euros = n => n.toFixed(2).replace(\'.\', \',\') + \' €\';\n\n  function calcular() {\n    const total = parseFloat(cuenta.value) || 0;\n    const pct = parseFloat(propina.value) || 0;\n    const n = Math.max(1, parseInt(personas.value, 10) || 1);\n    const conPropina = total * (1 + pct / 100);\n    porPersona.textContent = euros(conPropina / n);\n    detalle.textContent = \'Total con propina: \' + euros(conPropina);\n  }\n\n  [cuenta, propina, personas].forEach(el => el.addEventListener(\'input\', calcular));\n  calcular();\n<\/script>' },
+        { n: 'Conversor de temperatura', d: 'Un selector y tres resultados a la vez.', tags: 'conversor, ciencia', code: '<h1>Conversor de temperatura</h1>\n<p class="tb-sub">Escribe un valor y mira su equivalente en las otras escalas.</p>\n\n<div class="tb-row">\n  <div class="tb-field">\n    <label for="valor">Valor</label>\n    <input id="valor" type="number" value="20">\n  </div>\n  <div class="tb-field">\n    <label for="escala">Escala</label>\n    <select id="escala">\n      <option value="c">Celsius (°C)</option>\n      <option value="f">Fahrenheit (°F)</option>\n      <option value="k">Kelvin (K)</option>\n    </select>\n  </div>\n</div>\n\n<div class="tb-grid">\n  <div class="tb-card"><div class="tb-stat" id="rc">0</div><div class="tb-muted">°C</div></div>\n  <div class="tb-card"><div class="tb-stat" id="rf">0</div><div class="tb-muted">°F</div></div>\n  <div class="tb-card"><div class="tb-stat" id="rk">0</div><div class="tb-muted">K</div></div>\n</div>\n\n<script>\n  const valor = document.getElementById(\'valor\');\n  const escala = document.getElementById(\'escala\');\n\n  function convertir() {\n    const v = parseFloat(valor.value);\n    const vacio = Number.isNaN(v);\n    let c = v;\n    if (escala.value === \'f\') c = (v - 32) * 5 / 9;\n    if (escala.value === \'k\') c = v - 273.15;\n    const f = c * 9 / 5 + 32;\n    const k = c + 273.15;\n    document.getElementById(\'rc\').textContent = vacio ? \'—\' : c.toFixed(1);\n    document.getElementById(\'rf\').textContent = vacio ? \'—\' : f.toFixed(1);\n    document.getElementById(\'rk\').textContent = vacio ? \'—\' : k.toFixed(1);\n  }\n\n  valor.addEventListener(\'input\', convertir);\n  escala.addEventListener(\'change\', convertir);\n  convertir();\n<\/script>' },
+        { n: 'Lista de tareas', d: 'Crea elementos desde JavaScript.', tags: 'productividad', code: '<h1>Lista de tareas</h1>\n<p class="tb-sub">Añade tareas y márcalas como hechas. Se borran al cerrar la página.</p>\n\n<div class="tb-row">\n  <div class="tb-field">\n    <label for="nueva">Nueva tarea</label>\n    <input id="nueva" type="text" placeholder="Por ejemplo: llamar al dentista">\n  </div>\n  <button type="button" class="tb-btn tb-btn-primary" id="anadir">Añadir</button>\n</div>\n\n<p class="tb-muted" id="vacio">Aún no hay tareas.</p>\n<ul id="lista"></ul>\n\n<script>\n  const nueva = document.getElementById(\'nueva\');\n  const lista = document.getElementById(\'lista\');\n  const vacio = document.getElementById(\'vacio\');\n\n  function anadir() {\n    const texto = nueva.value.trim();\n    if (!texto) return;\n    const check = document.createElement(\'input\');\n    check.type = \'checkbox\';\n    const etiqueta = document.createElement(\'label\');\n    etiqueta.append(check, \' \' + texto);\n    const li = document.createElement(\'li\');\n    li.append(etiqueta);\n    lista.append(li);\n    nueva.value = \'\';\n    vacio.hidden = true;\n    nueva.focus();\n  }\n\n  document.getElementById(\'anadir\').addEventListener(\'click\', anadir);\n  nueva.addEventListener(\'keydown\', e => { if (e.key === \'Enter\') anadir(); });\n<\/script>' },
+    ];
+
+    /* ----- Comprobación rápida (el servidor vuelve a revisar al publicar) ----- */
+    const RULES = [
+        [/<style\b/gi, 'error', 'No se permite <style>.', 'Usa los elementos normales y las clases tb- de TOOLBOX.'],
+        [/<[A-Za-z][^<>]*\sstyle\s*=/gi, 'error', 'No se permite el atributo style.', 'Coloca los elementos con tb-row, tb-col, tb-grid o tb-card.'],
+        [/\.style\b|\.cssText\b|setAttribute\(\s*['"]style['"]/g, 'error', 'No se puede cambiar el estilo desde JavaScript.', 'Muestra u oculta con hidden y cambia el contenido con textContent.'],
+        [/<[A-Za-z][^<>]*\son[a-z]+\s*=\s*["']/gi, 'error', 'No se permiten atributos como onclick="…".', "Usa elemento.addEventListener('click', …) dentro de <script>."],
+        [/<(?:iframe|frame|object|embed)\b/gi, 'error', 'No se permiten iframes ni contenido incrustado.', 'Pon todo dentro de esta misma herramienta.'],
+        [/<script\b[^>]*\ssrc\s*=/gi, 'error', 'No se permiten scripts externos.', 'Escribe el JavaScript dentro de <script> … <\/script>.'],
+        [/<link\b/gi, 'error', 'No se permiten hojas de estilo ni enlaces externos.', 'Usa las clases tb- de TOOLBOX.'],
+        [/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b/g, 'error', 'La herramienta no tiene acceso a la red.', 'Trabaja solo con lo que la persona escribe en la página.'],
+        [/\b(?:localStorage|sessionStorage|indexedDB|openDatabase)\b|document\.cookie/g, 'error', 'No se puede guardar nada en el navegador.', 'Guarda los datos en variables; se pierden al cerrar la página.'],
+        [/\beval\s*\(|new\s+Function\b/g, 'error', 'No se permite eval ni new Function.', 'Escribe una función normal.'],
+        [/\bwindow\.open\b|\bpostMessage\b/g, 'error', 'No se permite abrir ventanas ni enviar mensajes.', 'Muestra el resultado dentro de la propia herramienta.'],
+        [/navigator\.clipboard|execCommand\s*\(\s*['"](?:copy|cut|paste)/g, 'error', 'El portapapeles no está disponible.', 'Muestra el resultado para que se pueda seleccionar y copiar a mano.'],
+        [/\bgeolocation\b/g, 'error', 'La geolocalización no está disponible.', 'Pide la ubicación como un dato que se escribe en un campo.'],
+        [/\b(?:src|href|action)\s*=\s*["']https?:/gi, 'warn', 'Los recursos externos no se cargan: no hay red.', 'Usa texto o imágenes incrustadas con data:.'],
+    ];
+    function lint(code) {
+        const out = [], starts = [0];
+        for (let i = code.indexOf('\n'); i !== -1; i = code.indexOf('\n', i + 1)) starts.push(i + 1);
+        const pos = i => { let lo = 0, hi = starts.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (starts[m] <= i) lo = m; else hi = m - 1; } return { line: lo + 1, col: i - starts[lo] + 1 }; };
+        const seen = new Set();
+        const add = (i, lv, msg, fix) => { const p = pos(i), k = p.line + msg; if (seen.has(k) || out.length >= 60) return; seen.add(k); out.push({ line: p.line, col: p.col, lv, msg, fix }); };
+        if (code.length > MAXLEN) add(0, 'error', 'El código supera los 50.000 caracteres.', 'Quita lo que no uses o simplifica la herramienta.');
+        RULES.forEach(([re, lv, msg, fix]) => { re.lastIndex = 0; let m; while ((m = re.exec(code))) { add(m.index, lv, msg, fix); if (m[0] === '') re.lastIndex++; } });
+        const checkClasses = (list, at) => list.split(/\s+/).filter(Boolean).forEach(tok => {
+            if (CLASS_NAMES.has(tok)) return;
+            if (/^tb-/.test(tok)) add(at, 'warn', 'La clase «' + tok + '» no existe en TOOLBOX.', 'Mira las clases disponibles en la Guía, pestaña Componentes.');
+            else add(at, 'error', 'Clase propia «' + tok + '»: solo se permiten las clases tb-.', 'Quita la clase o usa una de la Guía.');
+        });
+        let m, re = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+        while ((m = re.exec(code))) checkClasses(m[1] !== undefined ? m[1] : m[2], m.index);
+        re = /classList\.(?:add|remove|toggle|replace)\(\s*(['"])([^'"]+)\1/g;
+        while ((m = re.exec(code))) checkClasses(m[2], m.index);
+        re = /className\s*=\s*(['"])([^'"]*)\1/g;
+        while ((m = re.exec(code))) checkClasses(m[2], m.index);
+        return out.sort((a, b) => a.line - b.line);
+    }
+
+    /* ----- Resaltado de sintaxis ----- */
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const sp = (c, s) => '<span class="t-' + c + '">' + esc(s) + '</span>';
+    function hlJs(s) {
+        const re = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?|`(?:\\[\s\S]|[^`\\])*`?)|\b(const|let|var|function|return|if|else|for|while|do|of|in|new|class|async|await|try|catch|finally|throw|switch|case|break|continue|typeof|true|false|null|undefined|this)\b|(\b\d+(?:\.\d+)?\b)/g;
+        let out = '', last = 0, m;
+        while ((m = re.exec(s))) {
+            out += esc(s.slice(last, m.index));
+            out += m[1] !== undefined ? sp('com', m[0]) : m[2] !== undefined ? sp('str', m[0]) : m[3] !== undefined ? sp('kw', m[0]) : sp('num', m[0]);
+            last = re.lastIndex;
+        }
+        return out + esc(s.slice(last));
+    }
+    function hlTag(t) {
+        const m = /^(<\/?)([A-Za-z][\w:-]*)([\s\S]*)$/.exec(t);
+        if (!m) return esc(t);
+        let out = sp('tag', m[1] + m[2]), eq = false, x;
+        const re = /([^\s=\/"'<>]+)|("[^"]*"?|'[^']*'?)|([\s\S])/g;
+        while ((x = re.exec(m[3]))) {
+            if (x[1] !== undefined) { out += sp(eq ? 'str' : 'attr', x[1]); eq = false; }
+            else if (x[2] !== undefined) { out += sp('str', x[2]); eq = false; }
+            else if (x[3] === '>' || x[3] === '/') out += sp('tag', x[3]);
+            else { if (x[3] === '=') eq = true; out += esc(x[3]); }
+        }
+        return out;
+    }
+    function hlHtml(code) {
+        const re = /<!--[\s\S]*?(?:-->|$)|(<script\b[^>]*>)([\s\S]*?)(<\/script\s*>|$)|<\/?[A-Za-z][^<>]*>?/gi;
+        let out = '', last = 0, m;
+        while ((m = re.exec(code))) {
+            out += esc(code.slice(last, m.index));
+            if (m[0].startsWith('<!--')) out += sp('com', m[0]);
+            else if (m[1] !== undefined) out += hlTag(m[1]) + hlJs(m[2]) + (m[3] ? hlTag(m[3]) : '');
+            else out += hlTag(m[0]);
+            last = re.lastIndex;
+            if (m[0] === '') re.lastIndex++;
+        }
+        return out + esc(code.slice(last));
+    }
+
+    /* ----- Estado ----- */
+    let ta, hl, gut, wrap, sg, started = false;
+    let problems = [], serverItems = [];
+    let pvTimer = 0, pvBusy = false, pvQueued = false, lastSent = null, hasGood = false, pvTheme = 'auto', auto = true;
+    let escExit = false, quiet = false, rafId = 0, drawTimer = 0, base = '', draftTimer = 0, draftPending = false, cw = 0;
+    let guideTab = 'start', catalogHtml = '';
+    const DRAFT_KEY = 'tb_ed_draft_v1';
+    const sg_ = { items: [], idx: 0, from: 0, to: 0, open: false };
+
+    const fields = () => JSON.stringify([$('edName').value, $('edDesc').value, $('edTags').value, ta.value]);
+    const hasContent = () => !!(ta.value.trim() || $('edName').value.trim());
+    const curTheme = () => pvTheme === 'auto' ? siteTheme() : pvTheme;
+
+    /* ----- Dibujo del editor ----- */
+    function draw() {
+        rafId = 0;
+        const code = ta.value;
+        hl.innerHTML = (code ? hlHtml(code) : '<span class="t-com">Empieza escribiendo HTML, o abre «Ejemplos» para cargar una herramienta completa.</span>') + '\n';
+        problems = lint(code);
+        const bad = new Map();
+        problems.forEach(p => { if (bad.get(p.line) !== 'e') bad.set(p.line, p.lv === 'error' ? 'e' : 'w'); });
+        const n = code.split('\n').length;
+        let g = '';
+        for (let i = 1; i <= n; i++) { const b = bad.get(i); g += b ? '<span class="ln-' + b + '">' + i + '</span>\n' : i + '\n'; }
+        gut.innerHTML = g;
+        $('edCount').textContent = code.length.toLocaleString('es-ES');
+        $('edCount').style.color = code.length > MAXLEN ? 'var(--ed-err)' : '';
+        syncScroll(); updatePos(); renderProblems();
+    }
+    function syncScroll() {
+        hl.style.transform = 'translate(' + -ta.scrollLeft + 'px,' + -ta.scrollTop + 'px)';
+        gut.style.transform = 'translateY(' + -ta.scrollTop + 'px)';
+    }
+    function updatePos() {
+        const v = ta.value, s = ta.selectionStart, ls = v.lastIndexOf('\n', s - 1) + 1;
+        $('edPos').textContent = 'Línea ' + (v.slice(0, s).split('\n').length) + ', col. ' + (s - ls + 1);
+    }
+    function sync() { if (!started) return; cancelAnimationFrame(rafId); draw(); }
+    function onInput(e) {
+        if (!rafId) rafId = requestAnimationFrame(draw);
+        schedule(); saveDraftSoon();
+        if (!quiet && e && e.inputType && !/^delete/.test(e.inputType)) suggest(false, e.data); else hideSuggest();
+    }
+
+    function renderProblems() {
+        const hasErr = problems.some(p => p.lv === 'error');
+        const items = problems.slice();
+        if (!hasErr) serverItems.forEach(t => items.push({ line: 0, lv: 'error', msg: t, fix: '' }));
+        const list = $('edPList'), box = $('edProblems');
+        list.textContent = '';
+        items.forEach(p => {
+            const b = mk('button', { type: 'button' },
+                mk('i', { class: 'sev' + (p.lv === 'error' ? '' : ' w'), 'aria-label': p.lv === 'error' ? 'Error' : 'Aviso' }),
+                mk('span', { class: 'where', text: p.line ? 'Línea ' + p.line : 'TOOLBOX' }),
+                mk('span', {}, p.msg, p.fix ? mk('span', { class: 'fix', text: p.fix }) : null));
+            if (p.line) b.addEventListener('click', () => jumpTo(p.line)); else b.disabled = true;
+            list.append(mk('li', {}, b));
+        });
+        box.dataset.n = items.length;
+        const errs = items.filter(p => p.lv === 'error').length, warns = items.length - errs;
+        $('edProbTitle').textContent = !items.length ? 'Sin problemas detectados'
+            : 'Problemas: ' + [errs && errs + (errs === 1 ? ' error' : ' errores'), warns && warns + (warns === 1 ? ' aviso' : ' avisos')].filter(Boolean).join(' y ');
+    }
+    function jumpTo(line) {
+        const v = ta.value; let off = 0;
+        for (let i = 1; i < line; i++) { off = v.indexOf('\n', off) + 1; if (!off) { off = v.length; break; } }
+        let end = v.indexOf('\n', off); if (end < 0) end = v.length;
+        ta.focus(); ta.setSelectionRange(off, end);
+        ta.scrollTop = Math.max(0, (line - 4) * LH); syncScroll(); updatePos();
+    }
+
+    /* ----- Vista previa en vivo ----- */
+    const STATUS = {
+        empty: 'Escribe código para ver la vista previa', pending: 'Esperando a que termines de escribir…', loading: 'Actualizando…',
+        ok: 'Vista previa al día', stale: 'Hay cambios sin reflejar', error: 'No se pudo actualizar la vista previa', offline: 'Sin conexión',
+    };
+    function setStatus(s, extra) {
+        const el = $('edPvStatus'); el.dataset.s = s === 'offline' ? 'error' : s;
+        $('edPvStatusText').textContent = extra || STATUS[s];
+    }
+    function schedule() {
+        clearTimeout(pvTimer);
+        if (!ta.value.trim()) { setStatus('empty'); return; }
+        if (!auto) { setStatus('stale'); return; }
+        setStatus('pending'); pvTimer = setTimeout(() => preview(false), 700);
+    }
+    async function preview(manual) {
+        clearTimeout(pvTimer);
+        const code = ta.value;
+        if (!code.trim()) {
+            $('edFrame').removeAttribute('srcdoc'); $('edPvHint').hidden = false; hasGood = false; lastSent = null; serverItems = []; setStatus('empty'); renderProblems(); return;
+        }
+        if (!manual && code === lastSent) return;
+        if (pvBusy) { pvQueued = true; return; }
+        pvBusy = true; lastSent = code; setStatus('loading');
+        const r = await sendJson('POST', API + '/preview', { code, theme: curTheme() });
+        pvBusy = false;
+        if (r.status === 401) { me = null; return goLogin(); }
+        if (r.ok) {
+            serverItems = []; hasGood = true;
+            $('edFrame').srcdoc = r.html; $('edPvHint').hidden = true; setStatus('ok');
+        } else {
+            serverItems = (r.review && r.review.findings) || (r.error ? [r.error] : []);
+            setStatus(r.status === 0 ? 'offline' : 'error', hasGood && r.status !== 0 ? 'Con errores: se muestra la última versión válida' : null);
+        }
+        renderProblems();
+        if (pvQueued) { pvQueued = false; if (ta.value !== lastSent) preview(false); }
+    }
+    function setDevice(btn) {
+        document.querySelectorAll('.ed-seg [data-w]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        $('edStage').style.setProperty('--pv-w', btn.dataset.w ? btn.dataset.w + 'px' : '100%');
+    }
+    function setTheme(btn) {
+        document.querySelectorAll('.ed-seg [data-t]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        pvTheme = btn.dataset.t;
+        const f = $('edFrame'); if (f && f.contentWindow) f.contentWindow.postMessage({ tbTheme: curTheme() }, '*');
+    }
+
+    /* ----- Edición ----- */
+    function ins(t) {
+        ta.focus();
+        let ok = false;
+        try { ok = document.execCommand('insertText', false, t); } catch (e) {}
+        if (!ok) { const s = ta.selectionStart, e = ta.selectionEnd; ta.setRangeText(t, s, e, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); }
+    }
+    function del() { ta.focus(); if (!document.execCommand('delete')) { const s = ta.selectionStart, e = ta.selectionEnd; ta.setRangeText('', s, e, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); } }
+    const lineIndent = (v, s) => /^[ \t]*/.exec(v.slice(v.lastIndexOf('\n', s - 1) + 1, s))[0];
+    function inScript(v, pos) {
+        const low = v.slice(0, pos).toLowerCase(), o = low.lastIndexOf('<script'), c = low.lastIndexOf('<\/script');
+        return o > -1 && o > c && low.indexOf('>', o) > -1;
+    }
+    function insertSnippet(snip, from, to) {
+        if (from == null) { from = ta.selectionStart; to = ta.selectionEnd; }
+        const v = ta.value, ind = lineIndent(v, from);
+        let text = snip.replace(/\n/g, '\n' + ind), caret = null, selLen = 0;
+        text = text.replace(/\$\{0:([^}]*)\}|\$0/, (m0, ph, off) => { caret = off; selLen = ph ? ph.length : 0; return ph || ''; });
+        quiet = true; ta.focus(); ta.setSelectionRange(from, to); ins(text); quiet = false;
+        if (caret != null) ta.setSelectionRange(from + caret, from + caret + selLen);
+        sync(); updatePos(); hideSuggest();
+    }
+    function transformLines(fn) {
+        const v = ta.value; let s = ta.selectionStart, e = ta.selectionEnd;
+        const ls = v.lastIndexOf('\n', s - 1) + 1; let le = v.indexOf('\n', e > s && v[e - 1] === '\n' ? e - 1 : e); if (le < 0) le = v.length;
+        const block = v.slice(ls, le), out = fn(block.split('\n'), v, s).join('\n');
+        quiet = true; ta.setSelectionRange(ls, le); ins(out); ta.setSelectionRange(ls, ls + out.length); quiet = false;
+    }
+    function toggleComment() {
+        const v = ta.value, s = ta.selectionStart;
+        if (inScript(v, s)) {
+            transformLines(lines => {
+                const all = lines.every(l => !l.trim() || /^\s*\/\//.test(l));
+                return lines.map(l => !l.trim() ? l : all ? l.replace(/^(\s*)\/\/ ?/, '$1') : l.replace(/^(\s*)/, '$1// '));
+            });
+        } else {
+            transformLines(lines => {
+                const t = lines.join('\n').trim();
+                if (/^<!--[\s\S]*-->$/.test(t)) return [lines.join('\n').replace(/<!--\s?/, '').replace(/\s?-->(?![\s\S]*-->)/, '')];
+                return [/^\s*/.exec(lines[0])[0] + '<!-- ' + t + ' -->'];
+            });
+        }
+    }
+    function indentSel(back) {
+        const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
+        if (!back && s === e) { quiet = true; ins('  '); quiet = false; return; }
+        transformLines(lines => lines.map(l => back ? l.replace(/^( {1,2}|\t)/, '') : (l ? '  ' + l : l)));
+    }
+    const PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'", '`': '`' };
+    function onKey(e) {
+        if (e.isComposing) return;
+        const mod = e.ctrlKey || e.metaKey, v = ta.value, s = ta.selectionStart, en = ta.selectionEnd;
+        if (sg_.open) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); moveSuggest(e.key === 'ArrowDown' ? 1 : -1); return; }
+            if ((e.key === 'Enter' || e.key === 'Tab') && !mod) { e.preventDefault(); acceptSuggest(sg_.idx); return; }
+            if (e.key === 'Escape') { e.preventDefault(); hideSuggest(); return; }
+        }
+        if (mod && e.code === 'Space') { e.preventDefault(); suggest(true); return; }
+        if (mod && e.key === 'Enter') { e.preventDefault(); preview(true); return; }
+        if (mod && e.key === '/') { e.preventDefault(); toggleComment(); return; }
+        if (e.key === 'Escape') { escExit = true; return; }
+        if (e.key === 'Tab' && !mod && !e.altKey) {
+            if (escExit) { escExit = false; return; }
+            e.preventDefault(); indentSel(e.shiftKey); return;
+        }
+        escExit = false;
+        if (mod || e.altKey) return;
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const line = v.slice(v.lastIndexOf('\n', s - 1) + 1, s), ind = /^[ \t]*/.exec(line)[0], t = line.trimEnd(), last = t.slice(-1), after = v.slice(en);
+            let extra = '';
+            if ('{[('.includes(last)) extra = '  ';
+            else if (last === '>') { const m = /<([A-Za-z][\w-]*)(?:\s[^<>]*)?>$/.exec(t); if (m && !VOID.has(m[1].toLowerCase()) && !/\/>$/.test(t)) extra = '  '; }
+            const between = extra && /^(?:\}|\]|\)|<\/)/.test(after);
+            quiet = true;
+            ins('\n' + ind + extra + (between ? '\n' + ind : ''));
+            if (between) { const c = ta.selectionStart - (1 + ind.length); ta.setSelectionRange(c, c); }
+            quiet = false; hideSuggest(); return;
+        }
+        if (e.key === 'Backspace' && s === en && s > 0) {
+            const a = v[s - 1], b = v[s];
+            if (PAIRS[a] && PAIRS[a] === b) { e.preventDefault(); ta.setSelectionRange(s - 1, s + 1); del(); return; }
+        }
+        if (e.key.length !== 1) return;
+        if (e.key === '>' && s === en && !inScript(v, s)) {
+            const m = /<([A-Za-z][\w-]*)(?:\s[^<>]*)?$/.exec(v.slice(Math.max(0, s - 300), s));
+            if (m && !VOID.has(m[1].toLowerCase()) && !/\/$/.test(v.slice(0, s)) && !v.slice(s).toLowerCase().startsWith('</' + m[1].toLowerCase())) {
+                e.preventDefault(); quiet = true; ins('></' + m[1] + '>'); const c = ta.selectionStart - m[1].length - 3; ta.setSelectionRange(c, c); quiet = false; return;
+            }
+        }
+        if (s !== en && PAIRS[e.key]) { e.preventDefault(); const sel = v.slice(s, en); ins(e.key + sel + PAIRS[e.key]); ta.setSelectionRange(s + 1, s + 1 + sel.length); return; }
+        if (s === en && Object.values(PAIRS).includes(e.key) && v[s] === e.key) { e.preventDefault(); ta.setSelectionRange(s + 1, s + 1); return; }
+        if (s === en && PAIRS[e.key]) {
+            const prev = v[s - 1] || '', next = v[s] || '', quote = '"\'`'.includes(e.key);
+            if (quote ? (/\w/.test(prev) || /\w/.test(next)) : (next && !/[\s)\]}>]/.test(next))) return;
+            e.preventDefault(); quiet = true; ins(e.key + PAIRS[e.key]); ta.setSelectionRange(s + 1, s + 1); quiet = false;
+        }
+    }
+
+    /* ----- Sugerencias ----- */
+    function context(forced, typed) {
+        const v = ta.value, s = ta.selectionStart; if (s !== ta.selectionEnd) return null;
+        const before = v.slice(Math.max(0, s - 400), s);
+        let m = /\bclass\s*=\s*(["'])([^"']*)$/i.exec(before);
+        if (m && !/[<>]/.test(m[2])) {
+            const tok = m[2].split(/\s+/).pop(), used = new Set(m[2].split(/\s+/)), q = tok.toLowerCase();
+            if (!forced && !tok && typed !== ' ' && typed !== '"' && typed !== "'") return null;
+            const items = COMPONENTS.map(c => [c.c, c.d]).concat([['tb-btn', 'Botón secundario.']]).filter(([c]) => !used.has(c) && c.includes(q));
+            return { from: s - tok.length, to: s, items: items.filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i).map(([c, d]) => ({ label: c, hint: d, text: c })) };
+        }
+        if (inScript(v, s)) {
+            m = /[A-Za-z_$][\w$]*$/.exec(before);
+            if (!m || (m[0].length < 2 && !forced)) return null;
+            const w = m[0].toLowerCase(), pre = /([A-Za-z_$][\w$]*)\.$/.exec(before.slice(0, before.length - m[0].length));
+            const items = [];
+            JS_SNIPS.forEach(([l, sn, d]) => {
+                const dot = l.indexOf('.'), base = dot < 0 ? '' : l.slice(0, dot);
+                if (!base) { if (l.toLowerCase().startsWith(w)) items.push({ label: l, hint: d, snip: sn }); }
+                else if (base === 'document' || base === 'Math') {
+                    if (!pre && l.toLowerCase().startsWith(w)) items.push({ label: l, hint: d, snip: sn });
+                    else if (pre && pre[1] === base && l.slice(dot + 1).toLowerCase().startsWith(w)) items.push({ label: l.slice(dot + 1), hint: d, snip: sn.slice(dot + 1) });
+                } else if (pre && l.toLowerCase().startsWith(w)) items.push({ label: l, hint: d, snip: sn });
+            });
+            return items.length ? { from: s - m[0].length, to: s, items } : null;
+        }
+        m = /<([A-Za-z0-9]*)$/.exec(before);
+        if (m && (forced || m[1] || typed === '<')) {
+            const q = m[1].toLowerCase(), items = TAGS.filter(t => t.startsWith(q) && t !== q);
+            return items.length ? { from: s - m[1].length, to: s, items: items.map(t => ({ label: t, hint: '', text: t })) } : null;
+        }
+        return null;
+    }
+    function suggest(forced, typed) {
+        const c = context(forced, typed);
+        if (!c || !c.items.length) { hideSuggest(); return; }
+        Object.assign(sg_, { items: c.items.slice(0, 40), idx: 0, from: c.from, to: c.to, open: true });
+        sg.textContent = '';
+        sg_.items.forEach((it, i) => {
+            const li = mk('li', { role: 'option', id: 'edSg' + i, 'aria-selected': String(i === 0) }, mk('span', { text: it.label }), it.hint ? mk('small', { text: it.hint }) : null);
+            li.addEventListener('mousedown', ev => { ev.preventDefault(); acceptSuggest(i); });
+            sg.append(li);
+        });
+        sg.hidden = false; ta.setAttribute('aria-expanded', 'true'); ta.setAttribute('aria-activedescendant', 'edSg0');
+        placeSuggest();
+    }
+    function charW() {
+        if (!cw) { const p = document.createElement('span'); p.textContent = 'x'.repeat(40); p.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:13px/20px ' + getComputedStyle(ta).fontFamily; document.body.append(p); cw = p.getBoundingClientRect().width / 40; p.remove(); }
+        return cw || 7.8;
+    }
+    function placeSuggest() {
+        const v = ta.value, s = ta.selectionStart, line = v.slice(0, s).split('\n').length - 1, col = s - (v.lastIndexOf('\n', s - 1) + 1);
+        let x = PADX + col * charW() - ta.scrollLeft, y = PADY + (line + 1) * LH - ta.scrollTop + 2;
+        const w = sg.offsetWidth, h = sg.offsetHeight;
+        x = Math.max(6, Math.min(x, wrap.clientWidth - w - 6));
+        if (y + h > wrap.clientHeight - 4) y = Math.max(4, y - LH - h - 4);
+        sg.style.left = x + 'px'; sg.style.top = y + 'px';
+    }
+    function moveSuggest(d) {
+        sg_.idx = (sg_.idx + d + sg_.items.length) % sg_.items.length;
+        [...sg.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === sg_.idx)));
+        ta.setAttribute('aria-activedescendant', 'edSg' + sg_.idx);
+        sg.children[sg_.idx].scrollIntoView({ block: 'nearest' });
+    }
+    function hideSuggest() { if (!sg_.open && sg.hidden) return; sg_.open = false; sg.hidden = true; ta.setAttribute('aria-expanded', 'false'); ta.removeAttribute('aria-activedescendant'); }
+    function acceptSuggest(i) {
+        const it = sg_.items[i]; if (!it) return;
+        const { from, to } = sg_; hideSuggest();
+        if (it.snip) insertSnippet(it.snip, from, to);
+        else { quiet = true; ta.setSelectionRange(from, to); ins(it.text); quiet = false; sync(); }
+    }
+
+    /* ----- Menús (Insertar y Ejemplos) ----- */
+    function menu(btnId, popId, build) {
+        const b = $(btnId), p = $(popId);
+        const close = () => { p.hidden = true; b.setAttribute('aria-expanded', 'false'); };
+        b.addEventListener('click', () => {
+            const open = p.hidden;
+            document.querySelectorAll('.ed-pop').forEach(x => x.hidden = true);
+            document.querySelectorAll('.ed-tool[aria-haspopup]').forEach(x => x.setAttribute('aria-expanded', 'false'));
+            if (open) { p.hidden = false; b.setAttribute('aria-expanded', 'true'); p.querySelector('button') && p.querySelector('button').focus(); }
+        });
+        p.addEventListener('keydown', ev => { if (ev.key === 'Escape') { close(); b.focus(); } });
+        document.addEventListener('click', ev => { if (!p.hidden && !p.contains(ev.target) && ev.target !== b) close(); });
+        build(p, close);
+    }
+    function popItem(name, hint, fn) { return mk('button', { type: 'button', onclick: fn }, name, hint ? mk('small', { text: hint }) : null); }
+    function loadExample(ex) {
+        if (ta.value.trim() && !confirm('Esto reemplazará el código actual. ¿Continuar?')) return;
+        ta.value = ex.code; if (!$('edName').value) $('edName').value = ex.n;
+        if (!$('edTags').value) $('edTags').value = ex.tags; if (!$('edDesc').value) $('edDesc').value = ex.d;
+        ta.scrollTop = 0; sync(); preview(true); saveDraftSoon(); ta.focus();
+    }
+
+    /* ----- Guía ----- */
+    const GUIDE_TABS = [['start', 'Empezar'], ['components', 'Componentes'], ['rules', 'Reglas'], ['keys', 'Atajos']];
+    function renderGuide() {
+        const nav = $('edGnav'), body = $('edGuideBody');
+        nav.textContent = '';
+        GUIDE_TABS.forEach(([k, t]) => nav.append(mk('button', { type: 'button', text: t, 'aria-pressed': String(k === guideTab), onclick: () => { guideTab = k; renderGuide(); } })));
+        body.textContent = '';
+        const h3 = t => mk('h3', { text: t }), p = (...k) => mk('p', {}, ...k), c = t => mk('code', { text: t });
+        if (guideTab === 'start') {
+            body.append(h3('Cómo se crea una herramienta'),
+                mk('ol', { class: 'ed-steps' },
+                    mk('li', {}, 'Escribe el contenido con elementos normales: ', c('h1'), ', ', c('p'), ', ', c('label'), ', ', c('input'), ', ', c('button'), '… Ya salen con el estilo de TOOLBOX.'),
+                    mk('li', {}, 'Coloca los bloques con las clases ', c('tb-'), ' (pestaña Componentes). No hace falta escribir CSS.'),
+                    mk('li', {}, 'Da vida a la herramienta con ', c('<script>'), ' y ', c('addEventListener'), '.'),
+                    mk('li', {}, 'Mira la vista previa, corrige lo que aparezca en Problemas y publica. Un administrador la revisa antes de que se vea en la galería.')),
+                h3('Estructura mínima'));
+            const pre = mk('pre', { class: 'ed-sample' }); pre.innerHTML = hlHtml(SKELETON); body.append(pre,
+                mk('div', { class: 'ed-gact' }, mk('button', { type: 'button', class: 'pbtn', text: 'Insertar esta estructura', onclick: () => insertSnippet(SKELETON + '\n') })),
+                h3('Ejemplos completos'), p('Abre el menú Ejemplos del editor para cargar uno: contador de palabras, calculadora de propina, conversor de temperatura o lista de tareas.'),
+                h3('Qué pasa al publicar'), p('Se comprueba que el código respeta la interfaz de TOOLBOX. Si cambias una herramienta ya publicada, los cambios esperan aprobación.'));
+        } else if (guideTab === 'components') {
+            const fr = mk('iframe', { class: 'ed-catalog', title: 'Así se ven los componentes de TOOLBOX', sandbox: 'allow-scripts', referrerpolicy: 'no-referrer' });
+            body.append(h3('Así se ven'), fr, p('Para colocar los elementos usa solo estas clases.'));
+            if (catalogHtml) fr.srcdoc = catalogHtml;
+            else sendJson('POST', API + '/preview', { code: CATALOG, theme: curTheme() }).then(r => { if (r.ok) { catalogHtml = r.html; if (fr.isConnected) fr.srcdoc = r.html; } else if (fr.isConnected) fr.replaceWith(p('La vista de ejemplo no está disponible ahora mismo.')); });
+            COMPONENTS.forEach(x => body.append(mk('div', { class: 'ed-crow' }, mk('b', {}, x.n, c(x.c)), mk('span', { text: x.d }), mk('button', { type: 'button', class: 'pbtn', text: 'Insertar', onclick: () => insertSnippet(x.s) }))));
+        } else if (guideTab === 'rules') {
+            body.append(h3('Qué no se puede usar y qué hacer en su lugar'));
+            [['<style>, style="…" y .style', 'Elementos normales y clases tb-.'], ['Clases propias', 'Solo las clases tb- de la pestaña Componentes.'], ['onclick="…" y similares', "addEventListener('click', …) en un <script>."],
+                ['fetch, XMLHttpRequest, WebSocket', 'No hay red: usa lo que la persona escribe en la página.'], ['localStorage, sessionStorage, cookies', 'Guarda los datos en variables; se pierden al cerrar.'],
+                ['iframes y scripts externos', 'Todo el código dentro de esta herramienta.'], ['eval y new Function', 'Funciones normales.'],
+                ['window.open, postMessage, portapapeles, geolocalización', 'No están disponibles: muestra el resultado en la propia página.']
+            ].forEach(([no, si]) => body.append(mk('div', { class: 'ed-rule' }, mk('div', {}, mk('small', { text: 'No se permite' }), no), mk('div', {}, mk('small', { text: 'Haz esto' }), si))));
+            body.append(p(mk('br'), 'Límite: 50.000 caracteres. La comprobación del editor es rápida; al publicar, TOOLBOX revisa el código de nuevo.'));
+        } else {
+            body.append(h3('Atajos del editor'));
+            [[['Tab'], 'Sangrar la línea o la selección'], [['Mayús', 'Tab'], 'Quitar sangría'], [['Esc', 'Tab'], 'Salir del campo de código'], [['Ctrl', 'Espacio'], 'Mostrar sugerencias'],
+                [['Ctrl', '/'], 'Comentar o descomentar'], [['Ctrl', 'Intro'], 'Actualizar la vista previa'], [['Ctrl', 'Z'], 'Deshacer']]
+                .forEach(([k, d]) => body.append(mk('div', { class: 'ed-keyrow' }, mk('span', { text: d }), mk('span', {}, ...k.map(t => mk('kbd', { text: t }))))));
+            body.append(h3('Mientras escribes'), p('Al teclear ', c('class="'), ' se sugieren las clases de TOOLBOX. Al teclear ', c('<'), ' se sugieren etiquetas. Dentro de ', c('<script>'), ' se sugieren funciones habituales. Las etiquetas, comillas y paréntesis se cierran solas.'));
+        }
+    }
+    function selectTab(which) {
+        const pv = which === 'pv';
+        $('tabPv').setAttribute('aria-selected', String(pv)); $('tabGuide').setAttribute('aria-selected', String(!pv));
+        $('tabPv').tabIndex = pv ? 0 : -1; $('tabGuide').tabIndex = pv ? -1 : 0;
+        $('panePv').hidden = !pv; $('paneGuide').hidden = pv;
+        if (!pv) renderGuide();
+    }
+
+    /* ----- Borrador ----- */
+    function saveDraftSoon() {
+        if (editingId || draftPending) return;
+        clearTimeout(draftTimer);
+        draftTimer = setTimeout(() => {
+            try { if (hasContent()) localStorage.setItem(DRAFT_KEY, JSON.stringify({ n: $('edName').value, d: $('edDesc').value, t: $('edTags').value, c: ta.value, at: Date.now() })); else localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+        }, 800);
+    }
+    const ago = ms => { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'hace un momento' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : 'hace ' + Math.round(m / 1440) + ' días'; };
+    function checkDraft() {
+        let d = null; try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {}
+        if (!d || (!d.c && !d.n) || Date.now() - d.at > 14 * 864e5) { $('edDraft').hidden = true; draftPending = false; return; }
+        draftPending = true; $('edDraft').hidden = false;
+        $('edDraftText').textContent = 'Tienes un borrador sin publicar' + (d.n ? ' («' + d.n + '»)' : '') + ', guardado ' + ago(d.at) + '.';
+        $('edDraftRestore').onclick = () => {
+            $('edName').value = d.n || ''; $('edDesc').value = d.d || ''; $('edTags').value = d.t || ''; ta.value = d.c || '';
+            draftPending = false; $('edDraft').hidden = true; sync(); preview(true); ta.focus();
+        };
+        $('edDraftDiscard').onclick = () => { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} draftPending = false; $('edDraft').hidden = true; };
+    }
+    function clearDraft() { clearTimeout(draftTimer); try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} base = fields(); }
+
+    /* ----- API pública ----- */
+    function init() {
+        if (started) return; started = true;
+        ta = $('edCode'); hl = $('edHl'); gut = $('edGutter'); wrap = $('edWrap'); sg = $('edSuggest');
+        ta.addEventListener('input', onInput);
+        ta.addEventListener('keydown', onKey);
+        ta.addEventListener('scroll', () => { syncScroll(); if (sg_.open) placeSuggest(); });
+        ta.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ta) hideSuggest(); }, 120));
+        ['keyup', 'click'].forEach(ev => ta.addEventListener(ev, updatePos));
+        ['edName', 'edDesc', 'edTags'].forEach(i => $(i).addEventListener('input', saveDraftSoon));
+        $('edComment').addEventListener('click', () => { ta.focus(); toggleComment(); });
+        menu('edInsertBtn', 'edInsertMenu', (p, close) => {
+            p.append(mk('h4', { text: 'Con la interfaz de TOOLBOX' }));
+            COMPONENTS.forEach(x => p.append(popItem(x.n, x.d, () => { close(); insertSnippet(x.s); })));
+            p.append(mk('h4', { text: 'Campos y lógica' }));
+            EXTRAS.forEach(x => p.append(popItem(x.n, x.d, () => { close(); insertSnippet(x.s); })));
+        });
+        menu('edExample', 'edExMenu', (p, close) => EXAMPLES.forEach(x => p.append(popItem(x.n, x.d, () => { close(); loadExample(x); }))));
+        document.querySelectorAll('.ed-seg [data-w]').forEach(b => b.addEventListener('click', () => setDevice(b)));
+        document.querySelectorAll('.ed-seg [data-t]').forEach(b => b.addEventListener('click', () => setTheme(b)));
+        $('edAuto').addEventListener('change', ev => { auto = ev.target.checked; if (auto) schedule(); else setStatus(ta.value.trim() ? 'stale' : 'empty'); });
+        $('tabPv').addEventListener('click', () => selectTab('pv'));
+        $('tabGuide').addEventListener('click', () => selectTab('guide'));
+        [$('tabPv'), $('tabGuide')].forEach(t => t.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { const g = t === $('tabPv'); selectTab(g ? 'guide' : 'pv'); (g ? $('tabGuide') : $('tabPv')).focus(); } }));
+        window.addEventListener('beforeunload', ev => { if (!$('editorView').hidden && fields() !== base) { ev.preventDefault(); ev.returnValue = ''; } });
+        new MutationObserver(() => { if (!$('editorView').hidden) { cw = 0; sync(); } }).observe($('editorView'), { attributes: true, attributeFilter: ['hidden'] });
+        draw();
+    }
+    function reset() {
+        clearTimeout(pvTimer); clearTimeout(draftTimer); hideSuggest();
+        serverItems = []; hasGood = false; lastSent = null; pvQueued = false; draftPending = false; $('edDraft').hidden = true;
+        selectTab('pv'); setStatus('empty'); base = fields();
+        document.querySelectorAll('.ed-pop').forEach(x => x.hidden = true);
+    }
+    return { init, sync, preview, reset, checkDraft, clearDraft, markClean: () => { base = fields(); }, insert: insertSnippet };
+})();
 
 /* ---------- Eventos ---------- */
 function initProfiles() {
@@ -2670,17 +3414,7 @@ function initProfiles() {
     $('edGateBtn').addEventListener('click', () => openAuth('login', () => route()));
     $('edForm').addEventListener('submit', submitTool);
     $('edTest').addEventListener('click', testTool);
-    $('edCode').addEventListener('input', updateCount);
-    $('edCode').addEventListener('keydown', (e) => {
-        if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { // sangrado con Tab; Esc y luego Tab para salir del campo
-            e.preventDefault(); const t = e.target, s = t.selectionStart;
-            t.setRangeText('  ', s, t.selectionEnd, 'end'); updateCount();
-        }
-    });
-    $('edExample').addEventListener('click', () => {
-        if ($('edCode').value.trim() && !confirm('Esto reemplazará el código actual. ¿Continuar?')) return;
-        $('edCode').value = EXAMPLE_CODE; if (!$('edName').value) $('edName').value = 'Contador de palabras'; updateCount(); testTool();
-    });
+    EdPlus.init();
     $('pfBio').addEventListener('input', () => { $('pfCount').textContent = $('pfBio').value.length; });
     $('pfHandle').addEventListener('input', updateProfilePreview);
     $('pfName').addEventListener('input', updateProfilePreview);
