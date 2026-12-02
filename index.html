@@ -343,86 +343,6 @@ textarea {
    CALCULADORA
 ========================================================= */
 
-.calculator {
-
-    width:
-        min(380px,100%);
-
-    margin:
-        auto;
-
-    background:
-        #050912;
-
-    padding:
-        20px;
-
-    border-radius:
-        22px;
-}
-
-#calcScreen {
-
-    height:
-        70px;
-
-    text-align:
-        right;
-
-    font-size:
-        29px;
-
-    margin-bottom:
-        12px;
-}
-
-.calc-grid {
-
-    display:
-        grid;
-
-    grid-template-columns:
-        repeat(4,1fr);
-
-    gap:
-        9px;
-}
-
-.calc-grid button {
-
-    height:
-        58px;
-
-    border:
-        none;
-
-    border-radius:
-        11px;
-
-    background:
-        #1c2637;
-
-    color:
-        white;
-
-    font-size:
-        18px;
-}
-
-.calc-grid button:hover {
-    background: #303c52;
-}
-
-.calc-op {
-    background:
-        #6d28d9 !important;
-}
-
-.calc-equal {
-    background:
-        #16a34a !important;
-}
-
 /* =========================================================
    GENERADOR DE COLOR
 ========================================================= */
@@ -2008,6 +1928,95 @@ body{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
 @media (max-width:720px){ .humanizador-columns{ grid-template-columns:1fr; } .humanizador-textarea,.humanizador-result{ min-height:170px !important; } }
 
 
+/* ===== NUEVAS HERRAMIENTAS ===== */
+.tb-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:end}
+.tb-two label,.tb-conv label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.tb-two input[type=color]{height:44px;padding:4px}
+.tb-two input[type=range]{padding:0}
+.tb-mono,#tdA,#tdB{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;min-height:240px}
+.tb-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.tb-stats div{padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--card2)}
+.tb-stats b{display:block;font-family:"Bricolage Grotesque",Inter,sans-serif;font-size:30px;line-height:1.1}
+.tb-stats span{font-size:13px;color:var(--muted)}
+.tb-diff{margin-top:14px;border:1px solid var(--border);border-radius:14px;overflow:auto;max-height:480px;font:13px/1.55 "JetBrains Mono",ui-monospace,monospace}
+.tb-diff div{padding:2px 14px;white-space:pre-wrap;word-break:break-word}
+.tb-diff .add{background:rgba(34,197,94,.14)}.tb-diff .del{background:rgba(239,68,68,.14);text-decoration:line-through;text-decoration-color:rgba(239,68,68,.5)}
+.tb-diff .same{color:var(--muted)}
+.tb-conv{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end;margin-top:14px}
+.tb-conv .secondary{height:46px;padding:0 16px}
+.tb-big{margin-top:20px;padding:22px;border:1px solid var(--border);border-radius:16px;background:var(--card2);font-family:"Bricolage Grotesque",Inter,sans-serif;font-size:clamp(24px,4.5vw,38px);font-weight:700;word-break:break-all}
+.tb-big small{display:block;margin-top:4px;font:400 13px Inter,sans-serif;color:var(--muted)}
+.tb-table{margin-top:14px;max-height:480px;overflow:auto;border:1px solid var(--border);border-radius:14px}
+.tb-table table{border-collapse:collapse;width:100%;font-size:13.5px}
+.tb-table th,.tb-table td{padding:8px 12px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.tb-table th{position:sticky;top:0;background:var(--card);cursor:pointer;user-select:none}
+.tb-qr{display:flex;flex-direction:column;align-items:center;gap:14px}
+.tb-qr canvas,.tb-prev canvas{max-width:100%;height:auto;border:1px solid var(--border);border-radius:12px}
+.tb-qr canvas{width:260px}
+.tb-prev{margin:16px 0;display:flex;justify-content:center;padding:14px;border:1px dashed var(--border2);border-radius:14px}
+.tb-prev canvas{max-height:360px;width:auto}
+.tb-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+.tb-row img{width:48px;height:48px;object-fit:cover;border-radius:8px}
+.tb-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-row a{color:var(--purple3);font-weight:700;text-decoration:none}
+@media(max-width:600px){.tb-conv{grid-template-columns:1fr}}
+/* CALCULADORA Y GRABADORA */
+.chip-btn{ height:34px; padding:0 14px; border:1px solid var(--line-strong); border-radius:999px; background:var(--card); color:var(--ink); font-size:13.5px; font-weight:600; transition:border-color .15s, background .15s; }
+.chip-btn:hover{ border-color:var(--ink); }
+.chip-btn[aria-pressed="true"]{ background:var(--chip-active-bg); color:var(--chip-active-fg); border-color:var(--chip-active-bg); }
+/* CALCULADORA */
+.calc2{ display:grid; grid-template-columns:minmax(0,400px) minmax(0,1fr); gap:28px; align-items:start; }
+.calc-display{ padding:18px 20px 14px; border:1px solid var(--line-strong); border-radius:14px; background:var(--input); }
+#calcScreen{ height:auto; padding:0; border:0; background:transparent; box-shadow:none !important; text-align:right; font:700 clamp(30px,6vw,40px)/1.15 var(--font-display); letter-spacing:-.02em; margin:0; }
+.calc-preview{ min-height:24px; margin-top:4px; text-align:right; font-size:17px; color:var(--muted); }
+.calc-preview.error{ color:#e5484d; font-size:14.5px; font-weight:600; }
+.calc-modes{ display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.calc-sci{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:8px; }
+.calc-grid2{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.ck{ height:58px; border:1px solid var(--line); border-radius:14px; background:var(--card2); color:var(--ink); font:600 20px Inter,sans-serif; transition:background .12s, transform .08s, border-color .12s; }
+.ck:hover{ border-color:var(--ink); } .ck:active{ transform:scale(.96); }
+.ck.fn{ background:var(--icon-bg); color:var(--muted); font-size:18px; }
+.ck.op{ background:var(--icon-bg); font-size:24px; }
+.ck.sci{ height:44px; font-size:15px; background:var(--bg); }
+.ck.eq{ grid-column:1 / -1; background:var(--accent); border-color:var(--accent); color:#fff; font-size:26px; }
+.ck.eq:hover{ background:var(--purple2); border-color:var(--purple2); }
+.calc-hist{ padding-left:28px; border-left:1px solid var(--line); min-height:240px; }
+.calc-hist-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; font-family:var(--font-display); font-size:17px; }
+#calcHist{ list-style:none; display:grid; gap:6px; }
+#calcHist button{ width:100%; display:flex; flex-direction:column; align-items:flex-end; gap:2px; padding:10px 12px; border:1px solid transparent; border-radius:10px; background:transparent; color:var(--ink); text-align:right; }
+#calcHist button:hover{ background:var(--card2); border-color:var(--line); }
+#calcHist span{ font-size:13.5px; color:var(--muted); word-break:break-all; } #calcHist b{ font-size:18px; }
+@media (max-width:760px){ .calc2{ grid-template-columns:1fr; } .calc-hist{ padding:18px 0 0; border:0; border-top:1px solid var(--line); min-height:0; } }
+
+/* GRABADORA */
+.rc{ display:grid; gap:18px; }
+.rc-modes{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+.rc-mode{ position:relative; display:block; cursor:pointer; }
+.rc-mode input{ position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
+.rc-mode span{ display:block; padding:16px 18px; border:1px solid var(--line-strong); border-radius:14px; background:var(--card2); transition:border-color .15s, box-shadow .15s; }
+.rc-mode b{ display:block; font-family:var(--font-display); font-size:16.5px; margin-bottom:2px; }
+.rc-mode small{ color:var(--muted); font-size:13.5px; }
+.rc-mode input:checked + span{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+.rc-mode input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:2px; }
+.rc-mode input:disabled + span{ opacity:.5; }
+.rc-opts{ display:flex; flex-wrap:wrap; gap:8px 24px; font-size:14.5px; }
+.rc-opts label{ display:flex; align-items:center; gap:8px; cursor:pointer; }
+.rc-opts input,.rc-mode input[type=radio]{ accent-color:var(--accent); }
+.rc-opts input{ width:auto; }
+.rc-stage{ display:grid; justify-items:center; gap:12px; padding:28px 20px; border:1px solid var(--line); border-radius:20px; background:var(--input); }
+.rc-time{ font:700 clamp(44px,10vw,68px)/1 var(--font-mono); letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.rc-meter{ width:min(360px,100%); height:8px; border-radius:99px; background:var(--line); overflow:hidden; }
+.rc-meter i{ display:block; height:100%; width:0; border-radius:inherit; background:var(--green); transition:width .08s linear; }
+.rc-state{ display:inline-flex; align-items:center; gap:8px; font-size:14.5px; font-weight:600; color:var(--muted); }
+[data-state="rec"] .rc-state{ color:#e5484d; }
+[data-state="rec"] .rc-state::before{ content:""; width:10px; height:10px; border-radius:50%; background:#e5484d; animation:rcPulse 1.2s ease-in-out infinite; }
+[data-state="pause"] .rc-state::before{ content:""; width:10px; height:10px; border-radius:50%; background:#e0a100; }
+@keyframes rcPulse{ 50%{ opacity:.25; } }
+@media (prefers-reduced-motion:reduce){ [data-state="rec"] .rc-state::before{ animation:none; } }
+.rc-result{ display:grid; gap:14px; padding:16px; border:1px solid rgba(34,197,94,.4); border-radius:14px; background:rgba(34,197,94,.06); }
+.rc-result video{ width:100%; max-height:380px; border-radius:10px; background:#000; } .rc-result audio{ width:100%; }
+.rc-dl{ display:inline-block; padding:12px 20px; border-radius:10px; background:var(--accent); color:#fff; font-weight:700; text-decoration:none; }
+.rc-dl:hover{ background:var(--purple2); }
 </style>
 </head>
 
@@ -2068,14 +2077,14 @@ body{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
 <section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="dot"></span>18 herramientas · gratis</p>
+      <p class="eyebrow"><span class="dot"></span>28 herramientas · gratis</p>
       <h1>Tu caja de<br><span class="u">herramientas</span> digital.</h1>
       <p class="lead">Estudiar, escribir, convertir archivos, editar imágenes y trabajar con inteligencia artificial. Todo en un mismo sitio, sin instalar nada y sin registrarte.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#herramientas">Explorar herramientas <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn" href="#planner" onclick="abrir('planner');return false;">Probar el planificador</a>
       </div>
-      <div class="stats"><span><b>18</b>herramientas</span><span><b>4</b>idiomas</span><span><b>0 €</b>sin coste</span></div>
+      <div class="stats"><span><b>28</b>herramientas</span><span><b>4</b>idiomas</span><span><b>0 €</b>sin coste</span></div>
       <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="search" type="text" placeholder="Busca una herramienta: PDF, contraseñas, color..." oninput="buscar()" aria-label="Buscar herramientas" autocomplete="off"><kbd>Ctrl K</kbd></div>
     </div>
     <div class="hero-visual" aria-hidden="true">
@@ -2205,6 +2214,27 @@ body{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
             <span class="tool-tag">Imagen y PDF</span>
             <button class="open" type="button" onclick="abrir('pdfExtract')" aria-label="Abrir Extraer páginas de PDF"><span class="sr-only">Abrir</span></button>
         </div>
+        <div class="tool-card" data-category="imagen" data-name="comprimir imagenes fotos jpg png webp reducir peso tamaño compress">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></div>
+            <h3>Comprimir imágenes</h3>
+            <p>Reduce el peso de tus fotos en JPG o WebP sin salir del navegador.</p>
+            <span class="tool-tag">Imagen y PDF</span>
+            <button class="open" type="button" onclick="abrir('imgCompress')" aria-label="Abrir Comprimir imágenes"><span class="sr-only">Abrir</span></button>
+        </div>
+        <div class="tool-card" data-category="imagen" data-name="redimensionar recortar imagen cambiar tamaño medidas pixeles resize crop">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2"/></svg></div>
+            <h3>Redimensionar y recortar</h3>
+            <p>Ajusta una imagen a medidas exactas o a una proporción concreta.</p>
+            <span class="tool-tag">Imagen y PDF</span>
+            <button class="open" type="button" onclick="abrir('imgResize')" aria-label="Abrir Redimensionar y recortar"><span class="sr-only">Abrir</span></button>
+        </div>
+        <div class="tool-card" data-category="pdf" data-name="pdf a imagen jpg png convertir pagina diapositiva foto extraer">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6M9 8h.01"/></svg></div>
+            <h3>PDF a imagen</h3>
+            <p>Convierte cada página de un PDF en una imagen PNG o JPG.</p>
+            <span class="tool-tag">Imagen y PDF</span>
+            <button class="open" type="button" onclick="abrir('pdfToImg')" aria-label="Abrir PDF a imagen"><span class="sr-only">Abrir</span></button>
+        </div>
         </div>
     </section>
 
@@ -2221,7 +2251,7 @@ body{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
         <div class="tool-card" data-category="utilidad" data-name="calculadora matematicas">
             <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01M16 18h.01"/></svg></div>
             <h3>Calculadora</h3>
-            <p>Calculadora rápida para operaciones del día a día.</p>
+            <p>Científica, con historial, porcentajes y teclado.</p>
             <span class="tool-tag">Utilidades</span>
             <button class="open" type="button" onclick="abrir('calculator')" aria-label="Abrir Calculadora"><span class="sr-only">Abrir</span></button>
         </div>
@@ -2253,12 +2283,116 @@ body{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
             <span class="tool-tag">Utilidades</span>
             <button class="open" type="button" onclick="abrir('color')" aria-label="Abrir Generador de colores"><span class="sr-only">Abrir</span></button>
         </div>
+        <div class="tool-card" data-category="utilidad" data-name="grabadora pantalla audio voz grabar microfono video clase captura">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg></div>
+            <h3>Grabadora</h3>
+            <p>Graba tu pantalla o tu voz y descarga el resultado.</p>
+            <span class="tool-tag">Utilidades</span>
+            <button class="open" type="button" onclick="abrir('recorder')" aria-label="Abrir Grabadora"><span class="sr-only">Abrir</span></button>
+        </div>
+        <div class="tool-card" data-category="texto" data-name="estadisticas texto contar palabras caracteres frases parrafos tiempo lectura">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg></div>
+            <h3>Estadísticas de texto</h3>
+            <p>Cuenta palabras, caracteres, frases y calcula el tiempo de lectura.</p>
+            <span class="tool-tag">Utilidades</span>
+            <button class="open" type="button" onclick="abrir('textStats')" aria-label="Abrir Estadísticas de texto"><span class="sr-only">Abrir</span></button>
+        </div>
+        <div class="tool-card" data-category="texto" data-name="comparador textos diferencias comparar versiones diff">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M8 21H3v-5M21 3l-7 7M3 21l7-7"/></svg></div>
+            <h3>Comparador de textos</h3>
+            <p>Compara dos versiones y mira qué líneas se han añadido o eliminado.</p>
+            <span class="tool-tag">Utilidades</span>
+            <button class="open" type="button" onclick="abrir('textDiff')" aria-label="Abrir Comparador de textos"><span class="sr-only">Abrir</span></button>
+        </div>
+        <div class="tool-card" data-category="utilidad" data-name="json formatear validar ordenar minificar embellecer">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg></div>
+            <h3>Formateador JSON</h3>
+            <p>Valida, ordena y minifica datos JSON.</p>
+            <span class="tool-tag">Utilidades</span>
+            <button class="open" type="button" onclick="abrir('jsonFmt')" aria-label="Abrir Formateador JSON"><span class="sr-only">Abrir</span></button>
+        </div>
+        <div class="tool-card" data-category="utilidad" data-name="conversor unidades longitud masa temperatura volumen superficie datos tiempo">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0zM14.5 12.5l2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></svg></div>
+            <h3>Conversor de unidades</h3>
+            <p>Longitud, masa, temperatura, volumen, superficie, datos y tiempo.</p>
+            <span class="tool-tag">Utilidades</span>
+            <button class="open" type="button" onclick="abrir('unitConv')" aria-label="Abrir Conversor de unidades"><span class="sr-only">Abrir</span></button>
+        </div>
+        <div class="tool-card" data-category="utilidad" data-name="csv visor abrir tabla excel datos descargar">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 9h18M3 15h18"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
+            <h3>Visor de CSV</h3>
+            <p>Abre un CSV, mira los datos en una tabla y descárgalos.</p>
+            <span class="tool-tag">Utilidades</span>
+            <button class="open" type="button" onclick="abrir('csvView')" aria-label="Abrir Visor de CSV"><span class="sr-only">Abrir</span></button>
+        </div>
+        <div class="tool-card" data-category="utilidad" data-name="qr codigo generador crear enlace wifi texto">
+            <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg></div>
+            <h3>Generador de QR</h3>
+            <p>Crea un código QR de un enlace o texto y descárgalo en PNG o SVG.</p>
+            <span class="tool-tag">Utilidades</span>
+            <button class="open" type="button" onclick="abrir('qrGen')" aria-label="Abrir Generador de QR"><span class="sr-only">Abrir</span></button>
+        </div>
         </div>
     </section>
 
 <p class="no-results" id="noResults" hidden>No se ha encontrado ninguna herramienta. Prueba con otra palabra.</p>
 <p class="no-results" id="noFavorites" hidden>Aún no tienes herramientas favoritas. Pulsa la ☆ de una herramienta para guardarla aquí.</p>
 
+    <!-- ===== NUEVAS HERRAMIENTAS ===== -->
+    <div id="textStats" class="tool-panel"><div class="tool-head"><div><h2>Estadísticas de texto</h2><p class="tool-sub">Pega o escribe un texto. Los datos se actualizan mientras escribes.</p></div><button class="close" onclick="cerrar()" type="button" aria-label="Cerrar">✕</button></div>
+    <textarea id="tsInput" placeholder="Escribe o pega tu texto aquí..." aria-label="Texto"></textarea>
+    <div class="tb-stats" id="tsOut"></div></div>
+    
+    <div id="textDiff" class="tool-panel"><div class="tool-head"><div><h2>Comparador de textos</h2><p class="tool-sub">Compara dos versiones: las líneas eliminadas salen en rojo y las añadidas en verde.</p></div><button class="close" onclick="cerrar()" type="button" aria-label="Cerrar">✕</button></div>
+    <div class="tb-two"><label>Versión original<textarea id="tdA" aria-label="Versión original"></textarea></label><label>Versión nueva<textarea id="tdB" aria-label="Versión nueva"></textarea></label></div>
+    <div class="tool-actions"><button class="primary" type="button" onclick="tbDiff()">Comparar</button><button class="secondary" type="button" onclick="tbDiffSwap()">Intercambiar</button></div>
+    <div class="pdf-status" id="tdStatus" role="status" aria-live="polite"></div><div class="tb-diff" id="tdOut" hidden></div></div>
+    
+    <div id="jsonFmt" class="tool-panel"><div class="tool-head"><div><h2>Formateador JSON</h2><p class="tool-sub">Valida, embellece, ordena las claves o minifica tu JSON.</p></div><button class="close" onclick="cerrar()" type="button" aria-label="Cerrar">✕</button></div>
+    <textarea id="jfInput" class="tb-mono" placeholder='{"nombre":"TOOLBOX","herramientas":27}' aria-label="JSON"></textarea>
+    <div class="tool-actions" style="margin-top:12px"><button class="primary" type="button" onclick="tbJson('pretty')">Formatear</button><button class="secondary" type="button" onclick="tbJson('sort')">Ordenar claves</button><button class="secondary" type="button" onclick="tbJson('min')">Minificar</button><select id="jfIndent" style="width:auto" aria-label="Sangría"><option value="2">2 espacios</option><option value="4">4 espacios</option><option value="t">Tabulación</option></select><button class="secondary" type="button" onclick="tbCopy('jfInput','jfStatus')">Copiar</button></div>
+    <div class="pdf-status" id="jfStatus" role="status" aria-live="polite"></div></div>
+    
+    <div id="unitConv" class="tool-panel"><div class="tool-head"><div><h2>Conversor de unidades</h2><p class="tool-sub">Elige una magnitud y convierte al instante.</p></div><button class="close" onclick="cerrar()" type="button" aria-label="Cerrar">✕</button></div>
+    <div class="tb-two"><label>Magnitud<select id="ucType" aria-label="Magnitud"></select></label><label>Valor<input id="ucVal" type="number" step="any" value="1" inputmode="decimal"></label></div>
+    <div class="tb-conv"><label>De<select id="ucFrom"></select></label><button class="secondary" type="button" onclick="tbUnitSwap()" aria-label="Intercambiar unidades">⇄</button><label>A<select id="ucTo"></select></label></div>
+    <div class="tb-big" id="ucOut" aria-live="polite"></div></div>
+    
+    <div id="csvView" class="tool-panel"><div class="tool-head"><div><h2>Visor de CSV</h2><p class="tool-sub">Abre un archivo CSV o pega su contenido. No se sube a ningún sitio.</p></div><button class="close" onclick="cerrar()" type="button" aria-label="Cerrar">✕</button></div>
+    <label class="file-drop"><span class="file-drop-icon" aria-hidden="true">📊</span><strong>Arrastra un CSV aquí o pulsa para elegirlo</strong><small>También acepta TSV y archivos con punto y coma.</small><input id="cvFile" class="file-input" type="file" accept=".csv,.tsv,.txt,text/csv"></label>
+    <div class="tool-actions" id="cvBar" hidden style="margin-top:14px"><input id="cvFilter" type="search" placeholder="Filtrar filas..." style="max-width:260px" aria-label="Filtrar filas"><button class="secondary" type="button" onclick="tbCsvDl('csv')">Descargar CSV</button><button class="secondary" type="button" onclick="tbCsvDl('json')">Descargar JSON</button></div>
+    <div class="pdf-status" id="cvStatus" role="status" aria-live="polite"></div><div class="tb-table" id="cvOut" hidden></div></div>
+    
+    <div id="qrGen" class="tool-panel"><div class="tool-head"><div><h2>Generador de QR</h2><p class="tool-sub">Escribe un enlace o texto. El código se genera en tu navegador.</p></div><button class="close" onclick="cerrar()" type="button" aria-label="Cerrar">✕</button></div>
+    <div class="tb-two"><div><label>Contenido<textarea id="qrText" style="min-height:120px" placeholder="https://toolbox-zci6.onrender.com"></textarea></label>
+    <div class="tb-two" style="margin-top:12px"><label>Tamaño<select id="qrSize"><option value="256">256 px</option><option value="512" selected>512 px</option><option value="1024">1024 px</option></select></label><label>Corrección<select id="qrEc"><option value="L">Baja</option><option value="M" selected>Media</option><option value="Q">Alta</option><option value="H">Máxima</option></select></label>
+    <label>Color<input id="qrFg" type="color" value="#111412"></label><label>Fondo<input id="qrBg" type="color" value="#ffffff"></label></div></div>
+    <div class="tb-qr"><canvas id="qrCanvas" width="512" height="512" aria-label="Código QR"></canvas><div class="tool-actions"><button class="primary" type="button" onclick="tbQrDl('png')">PNG</button><button class="secondary" type="button" onclick="tbQrDl('svg')">SVG</button></div></div></div>
+    <div class="pdf-status" id="qrStatus" role="status" aria-live="polite"></div></div>
+    
+    <div id="imgCompress" class="tool-panel"><div class="tool-head"><div><h2>Comprimir imágenes</h2><p class="tool-sub">Reduce el peso de varias fotos a la vez. Sin subirlas a ningún servidor.</p></div><button class="close" onclick="cerrar()" type="button" aria-label="Cerrar">✕</button></div>
+    <label class="file-drop"><span class="file-drop-icon" aria-hidden="true">🖼️</span><strong>Arrastra tus imágenes aquí o pulsa para elegirlas</strong><small>JPG, PNG o WebP. Puedes elegir varias.</small><input id="icFiles" class="file-input" type="file" accept="image/*" multiple></label>
+    <div class="tb-two" style="margin-top:14px"><label>Formato de salida<select id="icFmt"><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></label><label>Calidad: <b id="icQv">75</b>%<input id="icQ" type="range" min="10" max="100" value="75"></label><label>Ancho máximo (px, opcional)<input id="icMax" type="number" min="16" placeholder="Sin cambiar" inputmode="numeric"></label></div>
+    <div class="tool-actions" style="margin-top:14px"><button class="primary" id="icRun" type="button" disabled>Comprimir</button><button class="secondary" id="icClear" type="button">Quitar todo</button></div>
+    <div class="pdf-status" id="icStatus" role="status" aria-live="polite"></div><div class="pdf-result" id="icOut" hidden></div></div>
+    
+    <div id="imgResize" class="tool-panel"><div class="tool-head"><div><h2>Redimensionar y recortar</h2><p class="tool-sub">Cambia el tamaño en píxeles y recorta a la proporción que necesites.</p></div><button class="close" onclick="cerrar()" type="button" aria-label="Cerrar">✕</button></div>
+    <label class="file-drop"><span class="file-drop-icon" aria-hidden="true">📐</span><strong>Arrastra una imagen aquí o pulsa para elegirla</strong><small id="irInfo">JPG, PNG o WebP.</small><input id="irFile" class="file-input" type="file" accept="image/*"></label>
+    <div id="irBox" hidden><div class="tb-two" style="margin-top:14px"><label>Proporción del recorte<select id="irRatio"><option value="0">Original</option><option value="1">1:1 (cuadrada)</option><option value="1.3333">4:3</option><option value="1.5">3:2</option><option value="1.7778">16:9</option><option value="0.75">3:4</option><option value="0.5625">9:16 (vertical)</option></select></label><label>Formato<select id="irFmt"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></label>
+    <label>Ancho (px)<input id="irW" type="number" min="1" inputmode="numeric"></label><label>Alto (px)<input id="irH" type="number" min="1" inputmode="numeric"></label>
+    <label>Mover recorte ←→<input id="irX" type="range" min="0" max="100" value="50"></label><label>Mover recorte ↑↓<input id="irY" type="range" min="0" max="100" value="50"></label></div>
+    <label class="pdf-radio" style="margin-top:10px"><input id="irLock" type="checkbox" checked style="width:auto"><span>Mantener proporción</span></label>
+    <div class="tb-prev"><canvas id="irCanvas" aria-label="Vista previa"></canvas></div>
+    <div class="tool-actions"><button class="primary" type="button" onclick="tbResizeDl()">Descargar imagen</button></div></div>
+    <div class="pdf-status" id="irStatus" role="status" aria-live="polite"></div></div>
+    
+    <div id="pdfToImg" class="tool-panel"><div class="tool-head"><div><h2>PDF a imagen</h2><p class="tool-sub">Convierte las páginas de un PDF en imágenes. Todo ocurre en tu navegador.</p></div><button class="close" onclick="cerrar()" type="button" aria-label="Cerrar">✕</button></div>
+    <label class="file-drop"><span class="file-drop-icon" aria-hidden="true">📄</span><strong>Arrastra un PDF aquí o pulsa para elegirlo</strong><small id="piInfo">Un solo archivo.</small><input id="piFile" class="file-input" type="file" accept="application/pdf,.pdf"></label>
+    <div class="tb-two" style="margin-top:14px"><label>Formato<select id="piFmt"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option></select></label><label>Calidad<select id="piScale"><option value="1">Normal (1×)</option><option value="2" selected>Alta (2×)</option><option value="3">Muy alta (3×)</option></select></label><label>Páginas (vacío = todas)<input id="piPages" type="text" placeholder="1-3, 5"></label></div>
+    <div class="tool-actions" style="margin-top:14px"><button class="primary" id="piRun" type="button" disabled>Convertir</button></div>
+    <div class="pdf-progress" id="piProg" hidden><div class="pdf-progress-bar" id="piBar"></div></div>
+    <div class="pdf-status" id="piStatus" role="status" aria-live="polite"></div><div class="pdf-result" id="piOut" hidden></div></div>
+    
     <div id="pdfMerge" class="tool-panel pdf-tool" data-pdf-tool="merge">
 
         <div class="tool-head">
@@ -3006,128 +3140,67 @@ También quiero dejar algo de tiempo libre esta semana."></textarea>
          CALCULADORA
     ===================================================== -->
 
-    <div
-        id="calculator"
-        class="tool-panel"
-    >
+    <div id="calculator" class="tool-panel">
+<div class="tool-head"><div><h2>Calculadora</h2><p class="tool-sub">Escribe con el teclado o usa los botones. Pulsa Enter para calcular.</p></div><button class="close" onclick="cerrar()" type="button" aria-label="Cerrar">✕</button></div>
+<div class="calc2">
+<div class="calc-main">
+<div class="calc-display"><input id="calcScreen" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0" aria-label="Operación"><div id="calcPreview" class="calc-preview" aria-live="polite"></div></div>
+<div class="calc-modes"><button type="button" id="calcSciBtn" class="chip-btn" aria-pressed="false">Científica</button><button type="button" id="calcAngBtn" class="chip-btn" hidden title="Cambiar entre grados y radianes">Grados</button><button type="button" id="calcCopyBtn" class="chip-btn">Copiar resultado</button></div>
+<div class="calc-sci" id="calcSci" hidden>
+<button type="button" class="ck sci" data-k="sin(">sin</button>
+<button type="button" class="ck sci" data-k="cos(">cos</button>
+<button type="button" class="ck sci" data-k="tan(">tan</button>
+<button type="button" class="ck sci" data-k="ln(">ln</button>
+<button type="button" class="ck sci" data-k="log(">log</button>
+<button type="button" class="ck sci" data-k="√(">√</button>
+<button type="button" class="ck sci" data-k="^2">x²</button>
+<button type="button" class="ck sci" data-k="^">xʸ</button>
+<button type="button" class="ck sci" data-k="π">π</button>
+<button type="button" class="ck sci" data-k="e">e</button>
+<button type="button" class="ck sci" data-k="!">n!</button>
+<button type="button" class="ck sci" data-k="abs(">|x|</button>
+</div>
+<div class="calc-grid2">
+<button type="button" class="ck fn" data-act="clear" aria-label="Borrar todo">C</button>
+<button type="button" class="ck fn" data-k="(">(</button>
+<button type="button" class="ck fn" data-k=")">)</button>
+<button type="button" class="ck fn" data-act="del" aria-label="Borrar un carácter">⌫</button>
+<button type="button" class="ck " data-k="7">7</button>
+<button type="button" class="ck " data-k="8">8</button>
+<button type="button" class="ck " data-k="9">9</button>
+<button type="button" class="ck op" data-k="÷" aria-label="Dividir">÷</button>
+<button type="button" class="ck " data-k="4">4</button>
+<button type="button" class="ck " data-k="5">5</button>
+<button type="button" class="ck " data-k="6">6</button>
+<button type="button" class="ck op" data-k="×" aria-label="Multiplicar">×</button>
+<button type="button" class="ck " data-k="1">1</button>
+<button type="button" class="ck " data-k="2">2</button>
+<button type="button" class="ck " data-k="3">3</button>
+<button type="button" class="ck op" data-k="−" aria-label="Restar">−</button>
+<button type="button" class="ck " data-k="0">0</button>
+<button type="button" class="ck " data-k="," aria-label="Coma decimal">,</button>
+<button type="button" class="ck fn" data-k="%" aria-label="Porcentaje">%</button>
+<button type="button" class="ck op" data-k="+" aria-label="Sumar">+</button>
+<button type="button" class="ck eq" data-act="eq" aria-label="Calcular">=</button>
+</div>
+</div>
+<aside class="calc-hist" aria-label="Historial"><div class="calc-hist-head"><b>Historial</b><button type="button" id="calcHistClear" class="chip-btn">Borrar</button></div><ol id="calcHist"></ol><p id="calcHistEmpty" class="tool-sub">Tus operaciones aparecerán aquí.</p></aside>
+</div></div>
 
-        <div class="tool-head">
+<div id="recorder" class="tool-panel"><div class="tool-head"><div><h2>Grabadora</h2><p class="tool-sub">Graba tu pantalla o tu voz. Todo ocurre en el navegador: nada se sube a ningún servidor.</p></div><button class="close" onclick="cerrar()" type="button" aria-label="Cerrar">✕</button></div>
+<div class="rc">
+<div class="rc-modes" role="radiogroup" aria-label="Qué quieres grabar">
+<label class="rc-mode"><input type="radio" name="rcMode" value="screen" checked><span><b>Pantalla</b><small>Una ventana, una pestaña o todo el escritorio</small></span></label>
+<label class="rc-mode"><input type="radio" name="rcMode" value="audio"><span><b>Solo audio</b><small>Tu voz con el micrófono, ideal para clases y notas</small></span></label>
+</div>
+<div class="rc-opts" id="rcOpts"><label><input type="checkbox" id="rcMic" checked> Incluir micrófono</label><label><input type="checkbox" id="rcSys" checked> Incluir el audio de la pestaña o del equipo</label></div>
+<div class="rc-stage"><div class="rc-time" id="rcTime">00:00</div><div class="rc-meter" aria-hidden="true"><i id="rcLvl"></i></div><div class="rc-state" id="rcState">Listo para grabar</div></div>
+<div class="tool-actions"><button class="primary" id="rcStart" type="button">Empezar a grabar</button><button class="secondary" id="rcPause" type="button" hidden>Pausar</button><button class="secondary" id="rcStop" type="button" hidden>Detener y guardar</button></div>
+<div class="pdf-status" id="rcStatus" role="status" aria-live="polite"></div>
+<div class="rc-result" id="rcResult" hidden><video id="rcVideo" controls playsinline hidden></video><audio id="rcAudio" controls hidden></audio><div class="tool-actions"><a class="rc-dl" id="rcDl" href="#" download>Descargar grabación</a><button class="secondary" id="rcNew" type="button">Nueva grabación</button></div></div>
+<p class="tool-sub">Para el audio del equipo, marca «Compartir audio» en la ventana que abre el navegador. Disponible en Chrome, Edge y Firefox de escritorio.</p>
+</div></div>
 
-            <h2>
-                🧮 Calculadora
-            </h2>
-
-            <button class="close" onclick="cerrar()" type="button" aria-label="Cerrar">✕</button>
-
-        </div>
-
-        <div class="calculator">
-
-            <input
-                id="calcScreen"
-                value="0"
-                readonly
-            >
-
-            <div class="calc-grid">
-
-                <button onclick="calcClear()">
-                    C
-                </button>
-
-                <button onclick="calcDelete()">
-                    ←
-                </button>
-
-                <button onclick="calcAdd('%')">
-                    %
-                </button>
-
-                <button
-                    class="calc-op"
-                    onclick="calcAdd('/')"
-                >
-                    ÷
-                </button>
-
-                <button onclick="calcAdd('7')">
-                    7
-                </button>
-
-                <button onclick="calcAdd('8')">
-                    8
-                </button>
-
-                <button onclick="calcAdd('9')">
-                    9
-                </button>
-
-                <button
-                    class="calc-op"
-                    onclick="calcAdd('*')"
-                >
-                    ×
-                </button>
-
-                <button onclick="calcAdd('4')">
-                    4
-                </button>
-
-                <button onclick="calcAdd('5')">
-                    5
-                </button>
-
-                <button onclick="calcAdd('6')">
-                    6
-                </button>
-
-                <button
-                    class="calc-op"
-                    onclick="calcAdd('-')"
-                >
-                    −
-                </button>
-
-                <button onclick="calcAdd('1')">
-                    1
-                </button>
-
-                <button onclick="calcAdd('2')">
-                    2
-                </button>
-
-                <button onclick="calcAdd('3')">
-                    3
-                </button>
-
-                <button
-                    class="calc-op"
-                    onclick="calcAdd('+')"
-                >
-                    +
-                </button>
-
-                <button onclick="calcAdd('0')">
-                    0
-                </button>
-
-                <button onclick="calcAdd('.')">
-                    .
-                </button>
-
-                <button
-                    style="grid-column:span 2"
-                    class="calc-equal"
-                    onclick="calcResult()"
-                >
-                    =
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
 
 
     <!-- =====================================================
@@ -3961,93 +4034,6 @@ function filtrar(categoria, boton) {
 /* =========================================================
    CALCULADORA
 ========================================================= */
-
-function calcAdd(valor) {
-
-    const screen =
-        document.getElementById("calcScreen");
-
-    if (
-        screen.value === "0" ||
-        screen.value === "Error"
-    ) {
-
-        screen.value = valor;
-
-    } else {
-
-        screen.value += valor;
-
-    }
-
-}
-
-
-function calcClear() {
-
-    document.getElementById(
-        "calcScreen"
-    ).value = "0";
-
-}
-
-
-function calcDelete() {
-
-    const screen =
-        document.getElementById("calcScreen");
-
-    screen.value =
-        screen.value.slice(0,-1);
-
-    if (!screen.value) {
-        screen.value = "0";
-    }
-
-}
-
-
-function calcResult() {
-
-    const screen =
-        document.getElementById("calcScreen");
-
-    try {
-
-        if (
-            !/^[0-9+\-*/%.() ]+$/
-            .test(screen.value)
-        ) {
-
-            throw new Error();
-
-        }
-
-        const resultado =
-            Function(
-                "return " + screen.value
-            )();
-
-        if (
-            !Number.isFinite(resultado)
-        ) {
-
-            throw new Error();
-
-        }
-
-        screen.value =
-            resultado;
-
-    } catch {
-
-        screen.value =
-            "Error";
-
-    }
-
-}
-
 
 /* =========================================================
    COLOR
@@ -7475,6 +7461,542 @@ function initPdfTools() {
     }
 
 })();
+
+/* =========================================================
+   NUEVAS HERRAMIENTAS (todo local, nada se sube)
+========================================================= */
+const $ = id => document.getElementById(id);
+const tbEsc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tbSet = (id, text, type) => { const el = $(id); el.textContent = text || ""; el.className = "pdf-status" + (type ? " " + type : ""); };
+const tbNum = n => n.toLocaleString(LANG, { maximumFractionDigits: 2 });
+function tbDownload(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function tbCopy(id, statusId) {
+    try { await navigator.clipboard.writeText($(id).value); tbSet(statusId, "Copiado al portapapeles.", "ok"); }
+    catch (e) { tbSet(statusId, "No se pudo copiar. Selecciona el texto y pulsa Ctrl + C.", "error"); }
+}
+function tbCanvasBlob(canvas, type, q) { return new Promise(r => canvas.toBlob(r, type, q)); }
+function tbLoadImg(file) {
+    return new Promise((res, rej) => {
+        const url = URL.createObjectURL(file), img = new Image();
+        img.onload = () => res({ img, url });
+        img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("No se pudo leer «" + file.name + "».")); };
+        img.src = url;
+    });
+}
+const tbExt = m => m === "image/jpeg" ? "jpg" : m === "image/webp" ? "webp" : "png";
+function tbDrop(input, handler) {
+    const zone = input.closest(".file-drop");
+    input.addEventListener("change", () => { if (input.files.length) handler([...input.files]); });
+    ["dragover", "dragenter"].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add("dragover"); }));
+    ["dragleave", "drop"].forEach(ev => zone.addEventListener(ev, () => zone.classList.remove("dragover")));
+    zone.addEventListener("drop", e => { e.preventDefault(); if (e.dataTransfer.files.length) handler([...e.dataTransfer.files]); });
+}
+
+/* ---------- Estadísticas de texto ---------- */
+function tbStats() {
+    const t = $("tsInput").value, words = (t.match(/\S+/g) || []).length;
+    const sentences = (t.match(/[^.!?…\n]+[.!?…]+|[^.!?…\n]+$/g) || []).filter(s => /\w/.test(s)).length;
+    const paras = t.split(/\n\s*\n/).filter(p => p.trim()).length;
+    const mins = words / 220, fmt = m => m < 1 ? (words ? "< 1 min" : "0 min") : Math.round(m) + " min";
+    const items = [[words, "palabras"], [t.length, "caracteres"], [t.replace(/\s/g, "").length, "sin espacios"], [sentences, "frases"], [paras, "párrafos"], [fmt(mins), "de lectura"], [fmt(words / 130), "hablado"]];
+    $("tsOut").innerHTML = items.map(([n, l]) => "<div><b>" + (typeof n === "number" ? tbNum(n) : n) + "</b><span>" + l + "</span></div>").join("");
+}
+$("tsInput").addEventListener("input", tbStats); tbStats();
+
+/* ---------- Comparador de textos (diff por líneas) ---------- */
+function tbDiff() {
+    const a = $("tdA").value.split("\n"), b = $("tdB").value.split("\n");
+    if (a.length > 3000 || b.length > 3000) return tbSet("tdStatus", "Los textos son demasiado largos (máximo 3000 líneas cada uno).", "error");
+    const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    let i = 0, j = 0, add = 0, del = 0, html = "";
+    const row = (c, s, x) => html += '<div class="' + c + '">' + s + " " + tbEsc(x) + "</div>";
+    while (i < n || j < m) {
+        if (i < n && j < m && a[i] === b[j]) { row("same", " ", a[i]); i++; j++; }
+        else if (j < m && (i === n || L[i][j + 1] >= L[i + 1][j])) { row("add", "+", b[j++]); add++; }
+        else { row("del", "−", a[i++]); del++; }
+    }
+    $("tdOut").innerHTML = html; $("tdOut").hidden = false;
+    tbSet("tdStatus", add || del ? add + " líneas añadidas y " + del + " eliminadas." : "Los dos textos son idénticos.", add || del ? "" : "ok");
+}
+function tbDiffSwap() { const t = $("tdA").value; $("tdA").value = $("tdB").value; $("tdB").value = t; }
+
+/* ---------- Formateador JSON ---------- */
+function tbSortKeys(v) {
+    if (Array.isArray(v)) return v.map(tbSortKeys);
+    if (v && typeof v === "object") return Object.keys(v).sort().reduce((o, k) => (o[k] = tbSortKeys(v[k]), o), {});
+    return v;
+}
+function tbJson(mode) {
+    const box = $("jfInput");
+    if (!box.value.trim()) return tbSet("jfStatus", "Pega primero un JSON.", "error");
+    try {
+        let data = JSON.parse(box.value);
+        if (mode === "sort") data = tbSortKeys(data);
+        const ind = $("jfIndent").value;
+        box.value = JSON.stringify(data, null, mode === "min" ? 0 : ind === "t" ? "\t" : +ind);
+        tbSet("jfStatus", mode === "min" ? "JSON válido y minificado." : "JSON válido.", "ok");
+    } catch (e) { tbSet("jfStatus", "JSON no válido: " + e.message, "error"); }
+}
+
+/* ---------- Conversor de unidades ---------- */
+const UNITS = {
+    "Longitud": { base: "m", u: { "Milímetros (mm)": .001, "Centímetros (cm)": .01, "Metros (m)": 1, "Kilómetros (km)": 1000, "Pulgadas (in)": .0254, "Pies (ft)": .3048, "Yardas (yd)": .9144, "Millas (mi)": 1609.344 } },
+    "Masa": { u: { "Miligramos (mg)": 1e-6, "Gramos (g)": .001, "Kilogramos (kg)": 1, "Toneladas (t)": 1000, "Onzas (oz)": .028349523, "Libras (lb)": .45359237 } },
+    "Temperatura": { temp: 1, u: { "Celsius (°C)": 0, "Fahrenheit (°F)": 1, "Kelvin (K)": 2 } },
+    "Volumen": { u: { "Mililitros (ml)": .001, "Litros (l)": 1, "Metros cúbicos (m³)": 1000, "Cucharadita (tsp)": .00492892, "Taza (cup)": .236588, "Galón EE. UU. (gal)": 3.785412 } },
+    "Superficie": { u: { "Centímetros² (cm²)": 1e-4, "Metros² (m²)": 1, "Hectáreas (ha)": 1e4, "Kilómetros² (km²)": 1e6, "Pies² (ft²)": .09290304, "Acres": 4046.8564 } },
+    "Datos": { u: { "Bits": 1 / 8, "Bytes (B)": 1, "Kilobytes (KB)": 1024, "Megabytes (MB)": 1048576, "Gigabytes (GB)": 1073741824, "Terabytes (TB)": 1099511627776 } },
+    "Tiempo": { u: { "Segundos (s)": 1, "Minutos (min)": 60, "Horas (h)": 3600, "Días": 86400, "Semanas": 604800, "Años (365 d)": 31536000 } }
+};
+function tbUnitFill() {
+    const names = Object.keys(UNITS[$("ucType").value].u), opts = names.map(n => "<option>" + n + "</option>").join("");
+    $("ucFrom").innerHTML = opts; $("ucTo").innerHTML = opts; $("ucTo").selectedIndex = Math.min(1, names.length - 1);
+    tbUnit();
+}
+function tbUnit() {
+    const g = UNITS[$("ucType").value], v = parseFloat($("ucVal").value), f = $("ucFrom").value, to = $("ucTo").value;
+    if (isNaN(v)) { $("ucOut").textContent = "Escribe un número."; return; }
+    let r;
+    if (g.temp) {
+        const c = g.u[f] === 0 ? v : g.u[f] === 1 ? (v - 32) * 5 / 9 : v - 273.15;
+        r = g.u[to] === 0 ? c : g.u[to] === 1 ? c * 9 / 5 + 32 : c + 273.15;
+    } else r = v * g.u[f] / g.u[to];
+    const txt = Math.abs(r) >= 1e-6 && Math.abs(r) < 1e15 || r === 0 ? r.toLocaleString(LANG, { maximumSignificantDigits: 10 }) : r.toExponential(6);
+    $("ucOut").innerHTML = tbEsc(txt) + "<small>" + tbEsc(tbNum(v) + " " + f + " =") + " " + tbEsc(to) + "</small>";
+}
+function tbUnitSwap() { const f = $("ucFrom").value; $("ucFrom").value = $("ucTo").value; $("ucTo").value = f; tbUnit(); }
+$("ucType").innerHTML = Object.keys(UNITS).map(k => "<option>" + k + "</option>").join("");
+$("ucType").addEventListener("change", tbUnitFill);
+["ucVal", "ucFrom", "ucTo"].forEach(id => $(id).addEventListener("input", tbUnit));
+tbUnitFill();
+
+/* ---------- Visor de CSV ---------- */
+let csvRows = [], csvName = "datos", csvSort = { col: -1, dir: 1 };
+function tbCsvParse(text) {
+    text = text.replace(/^\uFEFF/, "");
+    const first = text.split("\n")[0] || "", d = [",", ";", "\t", "|"].map(c => [c, first.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+    const rows = []; let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+        else if (c === '"') q = true;
+        else if (c === d) { row.push(cell); cell = ""; }
+        else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+        else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(x => x.trim() !== ""));
+}
+function tbCsvRender() {
+    const f = $("cvFilter").value.trim().toLowerCase(), head = csvRows[0], MAX = 500;
+    let body = csvRows.slice(1).filter(r => !f || r.some(x => x.toLowerCase().includes(f)));
+    if (csvSort.col >= 0) body.sort((a, b) => {
+        const x = a[csvSort.col] || "", y = b[csvSort.col] || "", nx = parseFloat(x), ny = parseFloat(y);
+        return (isNaN(nx) || isNaN(ny) ? x.localeCompare(y, LANG) : nx - ny) * csvSort.dir;
+    });
+    const shown = body.slice(0, MAX);
+    $("cvOut").innerHTML = "<table><thead><tr>" + head.map((h, i) => '<th onclick="tbCsvSort(' + i + ')" title="Ordenar">' + tbEsc(h) + (csvSort.col === i ? (csvSort.dir > 0 ? " ↑" : " ↓") : "") + "</th>").join("") + "</tr></thead><tbody>" +
+        shown.map(r => "<tr>" + head.map((_, i) => "<td title=\"" + tbEsc(r[i] || "") + "\">" + tbEsc(r[i] || "") + "</td>").join("") + "</tr>").join("") + "</tbody></table>";
+    $("cvOut").hidden = false; $("cvBar").hidden = false;
+    tbSet("cvStatus", tbNum(csvRows.length - 1) + " filas · " + head.length + " columnas" + (body.length > MAX ? " · mostrando las primeras " + MAX + " (filtra para ver otras)" : ""));
+}
+function tbCsvSort(i) { csvSort = { col: i, dir: csvSort.col === i ? -csvSort.dir : 1 }; tbCsvRender(); }
+function tbCsvDl(kind) {
+    const head = csvRows[0], body = csvRows.slice(1);
+    if (kind === "json") return tbDownload(new Blob([JSON.stringify(body.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""]))), null, 2)], { type: "application/json" }), csvName + ".json");
+    const q = x => /[",;\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x;
+    tbDownload(new Blob(["\uFEFF" + csvRows.map(r => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }), csvName + ".csv");
+}
+tbDrop($("cvFile"), async files => {
+    const file = files[0];
+    if (file.size > 30 * 1024 * 1024) return tbSet("cvStatus", "El archivo es demasiado grande (máximo 30 MB).", "error");
+    csvRows = tbCsvParse(await file.text()); csvName = pdfBaseName(file.name); csvSort = { col: -1, dir: 1 };
+    if (csvRows.length < 1) return tbSet("cvStatus", "No se han encontrado datos en este archivo.", "error");
+    tbCsvRender();
+});
+$("cvFilter").addEventListener("input", tbCsvRender);
+
+/* ---------- Generador de QR ---------- */
+const QR_URL = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+let qrModel = null;
+async function tbQr() {
+    const text = $("qrText").value, cv = $("qrCanvas"), size = +$("qrSize").value;
+    cv.width = cv.height = size;
+    const ctx = cv.getContext("2d"); ctx.fillStyle = $("qrBg").value; ctx.fillRect(0, 0, size, size);
+    qrModel = null;
+    if (!text) return tbSet("qrStatus", "Escribe un enlace o un texto para crear el código.");
+    try { await pdfLoadScript(QR_URL); } catch (e) { return tbSet("qrStatus", "No se pudo cargar el generador. Comprueba tu conexión.", "error"); }
+    try {
+        const qr = qrcode(0, $("qrEc").value); qr.addData(text); qr.make();
+        const n = qr.getModuleCount(), cell = size / (n + 8);
+        ctx.fillStyle = $("qrFg").value;
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect(Math.round((c + 4) * cell), Math.round((r + 4) * cell), Math.ceil(cell), Math.ceil(cell));
+        qrModel = { qr, n }; tbSet("qrStatus", "");
+    } catch (e) { tbSet("qrStatus", "El texto es demasiado largo para un código QR. Acórtalo o baja la corrección.", "error"); }
+}
+function tbQrDl(kind) {
+    if (!qrModel) return tbSet("qrStatus", "Primero escribe el contenido del código.", "error");
+    if (kind === "png") return $("qrCanvas").toBlob(b => tbDownload(b, "qr.png"));
+    const { qr, n } = qrModel; let d = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += "M" + (c + 4) + " " + (r + 4) + "h1v1h-1z";
+    const s = n + 8;
+    tbDownload(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + s + " " + s + '" shape-rendering="crispEdges"><rect width="' + s + '" height="' + s + '" fill="' + $("qrBg").value + '"/><path fill="' + $("qrFg").value + '" d="' + d + '"/></svg>'], { type: "image/svg+xml" }), "qr.svg");
+}
+["qrText", "qrSize", "qrEc", "qrFg", "qrBg"].forEach(id => $(id).addEventListener("input", tbQr));
+
+/* ---------- Comprimir imágenes ---------- */
+let icItems = [], icUrls = [];
+function icRefresh() {
+    $("icRun").disabled = !icItems.length;
+    tbSet("icStatus", icItems.length ? icItems.length + (icItems.length === 1 ? " imagen lista." : " imágenes listas.") : "");
+}
+tbDrop($("icFiles"), files => {
+    icItems = icItems.concat(files.filter(f => f.type.startsWith("image/"))).slice(0, 50);
+    $("icOut").hidden = true; icRefresh();
+});
+$("icQ").addEventListener("input", () => $("icQv").textContent = $("icQ").value);
+$("icClear").addEventListener("click", () => { icItems = []; $("icFiles").value = ""; $("icOut").hidden = true; icRefresh(); });
+$("icRun").addEventListener("click", async () => {
+    const type = $("icFmt").value, q = $("icQ").value / 100, max = parseInt($("icMax").value) || 0, out = $("icOut"), done = [];
+    icUrls.forEach(URL.revokeObjectURL); icUrls = []; $("icRun").disabled = true; out.innerHTML = "";
+    for (let i = 0; i < icItems.length; i++) {
+        const f = icItems[i]; tbSet("icStatus", "Comprimiendo " + (i + 1) + " de " + icItems.length + "…");
+        try {
+            const { img, url } = await tbLoadImg(f); URL.revokeObjectURL(url);
+            const k = max && img.naturalWidth > max ? max / img.naturalWidth : 1, cv = document.createElement("canvas");
+            cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+            const ctx = cv.getContext("2d"); if (type === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height); }
+            ctx.drawImage(img, 0, 0, cv.width, cv.height);
+            const blob = await tbCanvasBlob(cv, type, q), keep = blob.size >= f.size && k === 1, use = keep ? f : blob;
+            const name = pdfBaseName(f.name) + (keep ? "" : "-comprimida") + "." + (keep ? f.name.split(".").pop() : tbExt(type)), u = URL.createObjectURL(use); icUrls.push(u);
+            done.push({ name, data: new Uint8Array(await use.arrayBuffer()) });
+            const pct = Math.round((1 - use.size / f.size) * 100);
+            out.insertAdjacentHTML("beforeend", '<div class="tb-row"><img src="' + u + '" alt=""><span>' + tbEsc(f.name) + "</span><span style=\"flex:none\">" + pdfFormatBytes(f.size) + " → " + pdfFormatBytes(use.size) + (keep ? " (ya estaba optimizada)" : " (−" + pct + "%)") + '</span><a href="' + u + '" download="' + tbEsc(name) + '">Descargar</a></div>');
+        } catch (e) { out.insertAdjacentHTML("beforeend", '<div class="tb-row"><span>' + tbEsc(e.message) + "</span></div>"); }
+    }
+    if (done.length > 1) {
+        const z = URL.createObjectURL(pdfMakeZip(done)); icUrls.push(z);
+        out.insertAdjacentHTML("beforeend", '<div class="pdf-downloads" style="margin-top:14px"><a href="' + z + '" download="imagenes-comprimidas-' + Date.now() + '.zip">💾 Descargar todo (ZIP)</a></div>');
+    }
+    out.hidden = !done.length; icRefresh(); $("icRun").disabled = false;
+    if (done.length) tbSet("icStatus", "✅ Listo.", "ok");
+});
+
+/* ---------- Redimensionar y recortar ---------- */
+let irImg = null, irUrl = null, irAspect = 1;
+function irSource() {
+    const W = irImg.naturalWidth, H = irImg.naturalHeight, r = parseFloat($("irRatio").value) || W / H;
+    let sw = W, sh = W / r; if (sh > H) { sh = H; sw = H * r; }
+    return { sx: (W - sw) * $("irX").value / 100, sy: (H - sh) * $("irY").value / 100, sw, sh, r };
+}
+function irDraw() {
+    if (!irImg) return;
+    const s = irSource(), w = Math.max(1, parseInt($("irW").value) || 1), h = Math.max(1, parseInt($("irH").value) || 1), cv = $("irCanvas");
+    if (w * h > 100e6) return tbSet("irStatus", "Medidas demasiado grandes. Reduce el ancho o el alto.", "error");
+    cv.width = w; cv.height = h; cv.getContext("2d").drawImage(irImg, s.sx, s.sy, s.sw, s.sh, 0, 0, w, h);
+    tbSet("irStatus", "Resultado: " + w + " × " + h + " px");
+}
+function irRatioChange() {
+    const s = irSource(); irAspect = s.r;
+    $("irW").value = Math.round(s.sw); $("irH").value = Math.round(s.sh); irDraw();
+}
+$("irRatio").addEventListener("change", irRatioChange);
+$("irW").addEventListener("input", () => { if ($("irLock").checked) $("irH").value = Math.max(1, Math.round($("irW").value / irAspect)); irDraw(); });
+$("irH").addEventListener("input", () => { if ($("irLock").checked) $("irW").value = Math.max(1, Math.round($("irH").value * irAspect)); irDraw(); });
+["irX", "irY"].forEach(id => $(id).addEventListener("input", irDraw));
+tbDrop($("irFile"), async files => {
+    try {
+        if (irUrl) URL.revokeObjectURL(irUrl);
+        const { img, url } = await tbLoadImg(files[0]); irImg = img; irUrl = url;
+        $("irInfo").textContent = files[0].name + " · " + img.naturalWidth + " × " + img.naturalHeight + " px";
+        $("irBox").hidden = false; $("irRatio").value = "0"; $("irX").value = $("irY").value = 50; irRatioChange();
+    } catch (e) { tbSet("irStatus", e.message, "error"); }
+});
+async function tbResizeDl() {
+    if (!irImg) return;
+    const type = $("irFmt").value, cv = $("irCanvas"), blob = await tbCanvasBlob(cv, type, .92);
+    tbDownload(blob, "imagen-" + cv.width + "x" + cv.height + "." + tbExt(type));
+}
+
+/* ---------- PDF a imagen ---------- */
+let piFile = null, piUrls = [];
+tbDrop($("piFile"), files => {
+    piFile = files[0];
+    if (!/pdf/i.test(piFile.type) && !/\.pdf$/i.test(piFile.name)) { piFile = null; return tbSet("piStatus", t("pdf_err_type", { name: files[0].name }), "error"); }
+    if (piFile.size > PDF_MAX_BYTES) { const n = piFile.name; piFile = null; return tbSet("piStatus", t("pdf_err_big", { name: n }), "error"); }
+    $("piInfo").textContent = piFile.name + " · " + pdfFormatBytes(piFile.size); $("piRun").disabled = false; $("piOut").hidden = true; tbSet("piStatus", "");
+});
+$("piRun").addEventListener("click", async () => {
+    const out = $("piOut"), type = $("piFmt").value, scale = +$("piScale").value, ext = tbExt(type), base = pdfBaseName(piFile.name);
+    piUrls.forEach(URL.revokeObjectURL); piUrls = []; out.innerHTML = ""; out.hidden = true; $("piRun").disabled = true;
+    $("piProg").hidden = false; $("piBar").style.width = "0%"; tbSet("piStatus", t("pdf_reading"));
+    let doc;
+    try {
+        const js = await pdfGetJs();
+        try { doc = await js.getDocument({ data: new Uint8Array(await piFile.arrayBuffer()) }).promise; }
+        catch (e) { throw new PdfError(e && e.name === "PasswordException" ? t("pdf_err_encrypted", { name: piFile.name }) : t("pdf_err_invalid", { name: piFile.name })); }
+        let pages = Array.from({ length: doc.numPages }, (_, i) => i + 1);
+        if ($("piPages").value.trim()) { const p = pdfParsePages($("piPages").value, doc.numPages); if (p.error) throw new PdfError(p.error); pages = p.pages; }
+        const done = [];
+        for (let k = 0; k < pages.length; k++) {
+            tbSet("piStatus", t("pdf_processing", { i: k + 1, n: pages.length }));
+            const page = await doc.getPage(pages[k]), vp = page.getViewport({ scale }), cv = document.createElement("canvas");
+            cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+            const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            const blob = await tbCanvasBlob(cv, type, .92), name = base + "-pagina-" + pages[k] + "." + ext, u = URL.createObjectURL(blob);
+            piUrls.push(u); done.push({ name, data: new Uint8Array(await blob.arrayBuffer()) }); cv.width = cv.height = 0;
+            out.insertAdjacentHTML("beforeend", '<div class="tb-row"><img src="' + u + '" alt=""><span>Página ' + pages[k] + '</span><span style="flex:none">' + pdfFormatBytes(blob.size) + '</span><a href="' + u + '" download="' + tbEsc(name) + '">Descargar</a></div>');
+            $("piBar").style.width = Math.round((k + 1) / pages.length * 100) + "%"; await pdfYield();
+        }
+        if (done.length > 1) {
+            const z = URL.createObjectURL(pdfMakeZip(done)); piUrls.push(z);
+            out.insertAdjacentHTML("beforeend", '<div class="pdf-downloads" style="margin-top:14px"><a href="' + z + '" download="' + tbEsc(base) + '-imagenes-' + Date.now() + '.zip">💾 Descargar todo (ZIP)</a></div>');
+        }
+        out.hidden = false; tbSet("piStatus", "✅ " + done.length + (done.length === 1 ? " página convertida." : " páginas convertidas."), "ok");
+    } catch (e) { tbSet("piStatus", e instanceof PdfError ? e.message : t("pdf_unknown"), "error"); }
+    finally { if (doc) doc.destroy(); $("piProg").hidden = true; $("piRun").disabled = false; }
+});
+
+/* =========================================================
+   CALCULADORA (analizador propio: sin eval ni Function)
+========================================================= */
+const CALC_HIST_KEY = "toolboxCalcHistory";
+let calcHist = [], calcFresh = false, calcDeg = true, calcLast = "";
+try { const h = JSON.parse(localStorage.getItem(CALC_HIST_KEY) || "[]"); if (Array.isArray(h)) calcHist = h.filter(x => x && typeof x.e === "string" && typeof x.r === "string").slice(0, 15); } catch (e) {}
+
+function calcEval(src) {
+    const s = src.replace(/\s+/g, "").replace(/,/g, ".").replace(/[−–]/g, "-").replace(/×/g, "*").replace(/÷/g, "/");
+    const toks = s.match(/\d+\.?\d*|\.\d+|[a-zA-Zπ√]+|[-+*\/^%!()]/g) || [];
+    if (!toks.length || toks.join("") !== s) throw new Error("syntax");
+    let i = 0;
+    const peek = () => toks[i], isNum = t => t && /^[\d.]/.test(t);
+    const FN = { sin: 1, cos: 1, tan: 1, ln: 1, log: 1, sqrt: 1, abs: 1, "√": 1 };
+    const startsFactor = t => t && (isNum(t) || t === "(" || t === "π" || FN[t.toLowerCase()] || /^(pi|e)$/i.test(t));
+    const trig = f => v => { const r = f(calcDeg ? v * Math.PI / 180 : v); return Math.abs(r) < 1e-12 ? 0 : r; };
+    const fns = { sin: trig(Math.sin), cos: trig(Math.cos), tan: trig(Math.tan), ln: Math.log, log: Math.log10, sqrt: Math.sqrt, "√": Math.sqrt, abs: Math.abs };
+    function expr() {
+        let a = term();
+        while (peek() === "+" || peek() === "-") {
+            const op = toks[i++], b = term();
+            a = { v: op === "+" ? (b.p ? a.v * (1 + b.v) : a.v + b.v) : (b.p ? a.v * (1 - b.v) : a.v - b.v) };
+        }
+        return a;
+    }
+    function term() {
+        let a = unary();
+        for (;;) {
+            const t = peek();
+            if (t === "*" || t === "/") {
+                i++; const b = unary();
+                if (t === "/" && b.v === 0) throw new Error("div0");
+                a = { v: t === "*" ? a.v * b.v : a.v / b.v };
+            } else if (startsFactor(t)) { a = { v: a.v * unary().v }; }
+            else return a;
+        }
+    }
+    function unary() {
+        if (peek() === "-") { i++; return { v: -unary().v }; }
+        if (peek() === "+") { i++; return unary(); }
+        return power();
+    }
+    function power() {
+        const base = postfix();
+        if (peek() === "^") { i++; return { v: Math.pow(base.v, unary().v) }; }
+        return base;
+    }
+    function postfix() {
+        let a = primary();
+        for (;;) {
+            if (peek() === "%") { i++; a = { v: a.v / 100, p: true }; }
+            else if (peek() === "!") {
+                i++; if (!Number.isInteger(a.v) || a.v < 0 || a.v > 170) throw new Error("fact");
+                let f = 1; for (let k = 2; k <= a.v; k++) f *= k; a = { v: f };
+            } else return a;
+        }
+    }
+    function primary() {
+        const t = toks[i++];
+        if (t === undefined) throw new Error("syntax");
+        if (isNum(t)) return { v: parseFloat(t) };
+        if (t === "(") { const r = expr(); if (toks[i++] !== ")") throw new Error("syntax"); return { v: r.v }; }
+        if (t === "π" || /^pi$/i.test(t)) return { v: Math.PI };
+        if (/^e$/i.test(t)) return { v: Math.E };
+        const f = fns[t.toLowerCase()];
+        if (f) {
+            let arg;
+            if (peek() === "(") { i++; arg = expr(); if (toks[i++] !== ")") throw new Error("syntax"); }
+            else arg = power();
+            return { v: f(arg.v) };
+        }
+        throw new Error("syntax");
+    }
+    const r = expr();
+    if (i < toks.length) throw new Error("syntax");
+    if (Number.isNaN(r.v)) throw new Error("real");
+    if (!Number.isFinite(r.v)) throw new Error("div0");
+    return r.v;
+}
+const calcShow = v => Math.abs(v) < 1e21 ? v.toLocaleString(LANG, { maximumSignificantDigits: 12 }) : v.toExponential(6);
+const calcPlain = v => { const s = String(+v.toPrecision(12)); return /e/i.test(s) ? "" : s.replace(".", ","); };
+function calcMsg(e) { return e.message === "div0" ? "No se puede dividir entre 0" : e.message === "real" ? "El resultado no es un número real" : e.message === "fact" ? "El factorial necesita un entero entre 0 y 170" : "Revisa la operación"; }
+function calcPreview() {
+    const v = $("calcScreen").value, out = $("calcPreview");
+    calcLast = "";
+    if (!v.trim() || /^[\d.,\s]*$/.test(v)) { out.textContent = ""; out.className = "calc-preview"; return; }
+    try { const r = calcEval(v); calcLast = calcPlain(r); out.textContent = "= " + calcShow(r); out.className = "calc-preview"; }
+    catch (e) { out.textContent = ""; out.className = "calc-preview"; }
+}
+function calcInsert(txt) {
+    const el = $("calcScreen");
+    if (calcFresh && /^[\d.,(π√a-z]/i.test(txt)) el.value = "";
+    calcFresh = false;
+    const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a;
+    el.value = el.value.slice(0, a) + txt + el.value.slice(b);
+    const p = a + txt.length; el.focus({ preventScroll: true }); el.setSelectionRange(p, p); calcPreview();
+}
+function calcDel() {
+    const el = $("calcScreen"); let a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a;
+    if (a === b && a > 0) a--; el.value = el.value.slice(0, a) + el.value.slice(b);
+    el.focus({ preventScroll: true }); el.setSelectionRange(a, a); calcFresh = false; calcPreview();
+}
+function calcEquals() {
+    const el = $("calcScreen"), out = $("calcPreview"), v = el.value.trim();
+    if (!v) return;
+    try {
+        const r = calcEval(v), plain = calcPlain(r);
+        calcHist.unshift({ e: v, r: plain || String(r) }); calcHist = calcHist.slice(0, 15); calcSaveHist(); calcRenderHist();
+        el.value = plain; calcFresh = true; calcLast = plain; out.textContent = plain ? "" : "= " + calcShow(r); out.className = "calc-preview";
+    } catch (e) { out.textContent = calcMsg(e); out.className = "calc-preview error"; }
+}
+function calcSaveHist() { try { localStorage.setItem(CALC_HIST_KEY, JSON.stringify(calcHist)); } catch (e) {} }
+function calcRenderHist() {
+    $("calcHist").innerHTML = calcHist.map((h, i) => '<li><button type="button" data-h="' + i + '"><span>' + tbEsc(h.e) + '</span><b>= ' + tbEsc(h.r) + "</b></button></li>").join("");
+    $("calcHistEmpty").hidden = calcHist.length > 0; $("calcHistClear").hidden = !calcHist.length;
+}
+(function () {
+    const panel = $("calculator"), el = $("calcScreen");
+    panel.addEventListener("click", e => {
+        const hb = e.target.closest("[data-h]"); if (hb) { const h = calcHist[+hb.dataset.h]; el.value = h.r; calcFresh = true; calcPreview(); el.focus({ preventScroll: true }); return; }
+        const b = e.target.closest(".ck"); if (!b) return;
+        const act = b.dataset.act;
+        if (act === "clear") { el.value = ""; calcFresh = false; calcPreview(); el.focus({ preventScroll: true }); }
+        else if (act === "del") calcDel();
+        else if (act === "eq") calcEquals();
+        else calcInsert(b.dataset.k);
+    });
+    el.addEventListener("input", () => { el.value = el.value.replace(/[^0-9a-zA-Zπ√+\-−×÷*\/^%!().,\s–]/g, ""); calcFresh = false; calcPreview(); });
+    el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); calcEquals(); } });
+    $("calcSciBtn").addEventListener("click", e => { const on = $("calcSci").hidden; $("calcSci").hidden = !on; $("calcAngBtn").hidden = !on; e.currentTarget.setAttribute("aria-pressed", on); });
+    $("calcAngBtn").addEventListener("click", e => { calcDeg = !calcDeg; e.currentTarget.textContent = calcDeg ? "Grados" : "Radianes"; calcPreview(); });
+    $("calcCopyBtn").addEventListener("click", async () => {
+        const text = calcLast || el.value; if (!text) return;
+        try { await navigator.clipboard.writeText(text); $("calcPreview").textContent = "Copiado: " + text; } catch (e) { $("calcPreview").textContent = "No se pudo copiar."; }
+    });
+    $("calcHistClear").addEventListener("click", () => { calcHist = []; calcSaveHist(); calcRenderHist(); });
+    calcRenderHist();
+})();
+
+/* =========================================================
+   GRABADORA DE PANTALLA Y AUDIO
+========================================================= */
+const rc = { rec: null, chunks: [], streams: [], ctx: null, raf: 0, acc: 0, t0: 0, tick: 0, url: null, mime: "", mode: "screen", paused: false };
+const rcMode = () => document.querySelector('input[name="rcMode"]:checked').value;
+const rcFmtTime = ms => { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
+const rcElapsed = () => rc.acc + (rc.paused || !rc.t0 ? 0 : Date.now() - rc.t0);
+function rcSync() {
+    const audio = rcMode() === "audio";
+    $("rcOpts").hidden = audio;
+    const screenOk = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+    if (!screenOk) { document.querySelector('input[name="rcMode"][value="screen"]').disabled = true; if (!audio) { document.querySelector('input[name="rcMode"][value="audio"]').checked = true; rcSync(); return; } tbSet("rcStatus", "Tu navegador no permite grabar la pantalla. Puedes grabar solo audio."); }
+}
+function rcUi(state) {
+    const rec = state === "rec" || state === "pause";
+    $("rcStart").hidden = rec; $("rcPause").hidden = !rec; $("rcStop").hidden = !rec;
+    $("rcPause").textContent = state === "pause" ? "Reanudar" : "Pausar";
+    document.querySelectorAll('input[name="rcMode"],#rcMic,#rcSys').forEach(i => i.disabled = rec);
+    const st = $("rcState"); st.textContent = { idle: "Listo para grabar", rec: "Grabando", pause: "En pausa", done: "Grabación guardada" }[state];
+    $(("recorder")).dataset.state = state;
+}
+function rcLoop() {
+    $("rcTime").textContent = rcFmtTime(rcElapsed());
+    if (rc.analyser && !rc.paused) {
+        const d = new Uint8Array(rc.analyser.fftSize); rc.analyser.getByteTimeDomainData(d);
+        let sum = 0; for (const x of d) sum += ((x - 128) / 128) ** 2;
+        $("rcLvl").style.width = Math.min(100, Math.sqrt(sum / d.length) * 280) + "%";
+    }
+    rc.raf = requestAnimationFrame(rcLoop);
+}
+function rcCleanup() {
+    cancelAnimationFrame(rc.raf); rc.streams.forEach(s => s.getTracks().forEach(t => t.stop())); rc.streams = [];
+    if (rc.ctx) { rc.ctx.close().catch(() => {}); rc.ctx = null; } rc.analyser = null; $("rcLvl").style.width = "0%";
+}
+async function rcStart() {
+    const mode = rcMode(); tbSet("rcStatus", ""); $("rcResult").hidden = true;
+    if (!window.MediaRecorder) return tbSet("rcStatus", "Tu navegador no admite grabación. Prueba con Chrome, Edge o Firefox.", "error");
+    try {
+        const md = navigator.mediaDevices, streams = []; let video = null;
+        if (mode === "screen") {
+            const d = await md.getDisplayMedia({ video: { frameRate: 30 }, audio: $("rcSys").checked });
+            streams.push(d); video = d.getVideoTracks()[0]; video.addEventListener("ended", rcStop);
+        }
+        if (mode === "audio" || $("rcMic").checked) {
+            try { streams.push(await md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })); }
+            catch (e) { if (mode === "audio") throw e; tbSet("rcStatus", "No se pudo usar el micrófono: se grabará sin él."); }
+        }
+        rc.streams = streams;
+        const ctx = new (window.AudioContext || window.webkitAudioContext)(), dest = ctx.createMediaStreamDestination(), an = ctx.createAnalyser();
+        let nAudio = 0;
+        streams.forEach(s => { if (s.getAudioTracks().length) { const src = ctx.createMediaStreamSource(new MediaStream(s.getAudioTracks())); src.connect(dest); src.connect(an); nAudio++; } });
+        rc.ctx = ctx; rc.analyser = nAudio ? an : null;
+        const tracks = [...(video ? [video] : []), ...dest.stream.getAudioTracks().slice(0, nAudio ? 1 : 0)];
+        if (!tracks.length) { rcCleanup(); return tbSet("rcStatus", "No hay nada que grabar: activa el micrófono o el audio.", "error"); }
+        const types = mode === "screen" ? ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"] : ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+        rc.mime = types.find(t => MediaRecorder.isTypeSupported(t)) || ""; rc.mode = mode; rc.chunks = [];
+        rc.rec = new MediaRecorder(new MediaStream(tracks), rc.mime ? { mimeType: rc.mime } : undefined);
+        rc.rec.ondataavailable = e => { if (e.data && e.data.size) rc.chunks.push(e.data); };
+        rc.rec.onstop = rcFinish;
+        rc.rec.start(1000); rc.acc = 0; rc.t0 = Date.now(); rc.paused = false; rcUi("rec"); rcLoop();
+    } catch (e) {
+        rcCleanup(); rcUi("idle");
+        tbSet("rcStatus", e && e.name === "NotAllowedError" ? "Has denegado el permiso. Vuelve a intentarlo y acepta la ventana del navegador." : e && e.name === "NotFoundError" ? "No se ha encontrado ningún micrófono." : "No se pudo iniciar la grabación.", "error");
+    }
+}
+function rcPause() {
+    if (!rc.rec) return;
+    if (rc.paused) { rc.rec.resume(); rc.t0 = Date.now(); rc.paused = false; rcUi("rec"); }
+    else { rc.rec.pause(); rc.acc += Date.now() - rc.t0; rc.paused = true; rcUi("pause"); }
+}
+function rcStop() { if (rc.rec && rc.rec.state !== "inactive") { if (!rc.paused) rc.acc += Date.now() - rc.t0; rc.rec.stop(); } }
+function rcFinish() {
+    const total = rc.acc; rcCleanup(); rc.t0 = 0; rc.paused = false;
+    const type = (rc.mime || (rc.mode === "screen" ? "video/webm" : "audio/webm")).split(";")[0];
+    const blob = new Blob(rc.chunks, { type }); rc.chunks = [];
+    if (rc.url) URL.revokeObjectURL(rc.url);
+    rc.url = URL.createObjectURL(blob);
+    const v = $("rcVideo"), a = $("rcAudio"), isV = rc.mode === "screen";
+    v.hidden = !isV; a.hidden = isV; (isV ? v : a).src = rc.url; (isV ? a : v).removeAttribute("src");
+    const ext = type.includes("mp4") ? (isV ? "mp4" : "m4a") : type.includes("ogg") ? "ogg" : "webm", d = new Date(), p = n => String(n).padStart(2, "0");
+    const dl = $("rcDl"); dl.href = rc.url; dl.download = "grabacion-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + "." + ext;
+    dl.textContent = "Descargar grabación · " + pdfFormatBytes(blob.size);
+    $("rcResult").hidden = false; $("rcTime").textContent = rcFmtTime(total); rcUi("done");
+    tbSet("rcStatus", "✅ Grabación lista. Revísala y descárgala.", "ok");
+}
+$("rcStart").addEventListener("click", rcStart); $("rcPause").addEventListener("click", rcPause); $("rcStop").addEventListener("click", rcStop);
+$("rcNew").addEventListener("click", () => { $("rcResult").hidden = true; $("rcTime").textContent = "00:00"; tbSet("rcStatus", ""); rcUi("idle"); });
+document.querySelectorAll('input[name="rcMode"]').forEach(r => r.addEventListener("change", rcSync)); rcSync();
+
+/* Al cerrar la grabadora se detiene la grabación en curso; el panel de la calculadora recibe el foco al abrirse */
+new MutationObserver(() => {
+    if (!$("recorder").classList.contains("active") && rc.rec && rc.rec.state !== "inactive") rcStop();
+    if ($("calculator").classList.contains("active") && document.activeElement !== $("calcScreen") && !$("calculator").contains(document.activeElement)) $("calcScreen").focus({ preventScroll: true });
+}).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
 
 /* Abrir una herramienta desde la URL: /#humanizador, /#ocr, /#planner ... */
 
