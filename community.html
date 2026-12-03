@@ -1352,7 +1352,7 @@ footer.tb-footer{margin-top:60px}
 .prof-filters{display:flex;gap:6px;flex-wrap:wrap}
 .pfilter{height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--muted);font:600 13px var(--font-display,inherit);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
 .pfilter:hover{color:var(--ink);border-color:var(--line-strong)}
-.pfilter[aria-selected="true"]{background:var(--chip-bg);color:var(--chip-fg);border-color:transparent}
+.pfilter[aria-pressed="true"]{background:var(--chip-bg);color:var(--chip-fg);border-color:transparent}
 .pfilter i{margin-left:7px;font-style:normal;font-variant-numeric:tabular-nums;opacity:.6}
 .pgrid{grid-template-columns:repeat(auto-fill,minmax(285px,1fr))}
 .pc{position:relative;display:flex;flex-direction:column;gap:10px;min-height:172px;padding:18px 18px 16px;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .15s,transform .25s cubic-bezier(.16,1,.3,1);animation:pcIn .45s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i)*45ms)}
@@ -1396,7 +1396,7 @@ footer.tb-footer{margin-top:60px}
 ========================================================= */
 .ed2.container{width:min(1360px,calc(100% - 48px))}
 .ed2{--sx-tag:#e8896a;--sx-attr:#86b9ea;--sx-str:#93d3a2;--sx-com:#76817a;--sx-kw:#c7a8f2;--sx-num:#e6c56f;--ed-err:#e0645a;--ed-warn:#d9a441}
-html.light .ed2,body.light .ed2{--sx-tag:#b4492a;--sx-attr:#1f5fa8;--sx-str:#2b7a43;--sx-com:#6d7771;--sx-kw:#7440b0;--sx-num:#8a5f00;--ed-err:#c23a30;--ed-warn:#9a6a00}
+html.light .ed2,body.light .ed2{--sx-tag:#b4492a;--sx-attr:#1f5fa8;--sx-str:#2b7a43;--sx-com:#6d7771;--sx-kw:#7440b0;--sx-num:#8a5f00;--ed-err:#c23a30;--ed-warn:#8a5c00}
 .ed-top{display:flex;gap:16px 32px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
 .ed2 .ed-sub{margin:0;max-width:66ch}
 .ed-top-actions{display:flex;gap:8px}
@@ -1512,6 +1512,19 @@ html.light .ed2,body.light .ed2{--sx-tag:#b4492a;--sx-attr:#1f5fa8;--sx-str:#2b7
     .ed-panel{height:clamp(420px,66vh,640px)}
 }
 @media (max-width:560px){.ed-top-actions{width:100%}.ed-top-actions .pbtn{flex:1}.ed-rule{grid-template-columns:1fr}}
+
+.ed-notice{margin:0 0 14px;padding:11px 14px;border:1px solid var(--line-strong);border-left:3px solid var(--accent);border-radius:10px;background:var(--card);font-size:13.5px;line-height:1.55;color:var(--text2)}
+.ed-notice[hidden]{display:none}
+.ed-notice strong{color:var(--ink)}
+.ed2{--field-line:#6b746e}
+html.light .ed2,body.light .ed2{--field-line:#7f8782}
+.ed2 .ed-meta input{border-color:var(--field-line)}
+.grid-note{grid-column:1/-1;padding:40px 16px;text-align:center;color:var(--muted)}
+.grid-note.err{color:var(--red,#e0645a)}
+.grid-note .pbtn{display:block;margin:14px auto 0}
+.filter-count{margin-left:4px;color:var(--muted)}
+.empty .pbtn{display:block;margin:14px auto 0}
+body.light .pbadge.pending_review{color:#a8472a;border-color:#a8472a}
 </style>
 </head>
 <body>
@@ -1548,32 +1561,6 @@ html.light .ed2,body.light .ed2{--sx-tag:#b4492a;--sx-attr:#1f5fa8;--sx-str:#2b7
     <span id="verifyText"></span>
     <button type="button" class="pbtn" id="verifyResend">Introducir código</button>
 </div>
-<dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
-  <div class="auth-card">
-    <button type="button" class="auth-close" id="authClose" aria-label="Cerrar">&times;</button>
-    <h2 id="authTitle">Entra en Community Tools</h2>
-    <p class="auth-sub">Con una cuenta puedes subir tus propias herramientas. Ver y usar las de los demás sigue siendo libre.</p>
-    <div class="auth-google" id="googleBox" hidden>
-      <div id="googleBtn"></div>
-      <div class="auth-or"><span>o con tu email</span></div>
-    </div>
-    <div class="auth-tabs" role="tablist" aria-label="Acceso">
-      <button type="button" role="tab" id="tabLogin" aria-selected="true">Entrar</button>
-      <button type="button" role="tab" id="tabRegister" aria-selected="false">Crear cuenta</button>
-    </div>
-    <form class="auth-form" id="authForm" novalidate>
-      <label id="nameRow" hidden>Nombre<input type="text" id="authName" autocomplete="nickname" maxlength="50"></label>
-      <label>Email<input type="email" id="authEmail" autocomplete="email" maxlength="254" required></label>
-      <label>Contraseña<input type="password" id="authPass" autocomplete="current-password" maxlength="128" required></label>
-      <p class="auth-hint" id="authHint" hidden>Mínimo 8 caracteres.</p>
-      <p class="auth-error" id="authError" role="alert" hidden></p>
-      <button type="submit" class="auth-submit" id="authSubmit">Entrar</button>
-    </form>
-  </div>
-</dialog>
-
-
-
 <!-- =========================================================
      COMMUNITY CONTENT — GALLERY VIEW
 ========================================================= -->
@@ -1595,66 +1582,10 @@ html.light .ed2,body.light .ed2{--sx-tag:#b4492a;--sx-attr:#1f5fa8;--sx-str:#2b7
 
     <nav class="pagination" id="pagination" aria-label="Paginación"></nav>
 
-    <div class="empty" id="empty" hidden>No hay herramientas aún. ¡Sé el primero en subir una!</div>
-
-</main>
-
-<!-- =========================================================
-     COMMUNITY CONTENT — PREVIEW VIEW
-========================================================= -->
-
-<main id="previewView" class="container preview-view" role="main" data-view="preview" aria-labelledby="previewTitle">
-
-    <header class="preview-header">
-        <div class="preview-header-left">
-            <a href="#galleryView" class="back-link" id="backToGallery" aria-label="Volver a Community Tools">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M19 12H5M12 19l-7-7 7-7"/>
-                </svg>
-                Volver
-            </a>
-            <h1 id="previewTitle"></h1>
-        </div>
-        <div class="preview-header-actions">
-            <button class="btn btn-secondary" id="saveTool" type="button">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
-                </svg>
-                <span>Guardar</span>
-            </button>
-            <button class="btn btn-primary" id="forkTool" type="button">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M9 5l7 7-7 7"/><path d="M4 21h16"/><path d="M4 15h16"/>
-                </svg>
-                <span>Fork / Editar</span>
-            </button>
-        </div>
-    </header>
-
-    <div class="preview-frame-wrapper">
-        <div class="preview-loading" id="previewLoading" role="status" aria-live="polite">
-            <div class="loading-spinner"></div>
-            <span class="loading-text">Cargando vista previa...</span>
-        </div>
-        <iframe
-            class="preview-frame loading"
-            id="previewFrame"
-            sandbox="allow-scripts allow-forms"
-            referrerpolicy="no-referrer"
-            title="Vista previa de la herramienta"
-            aria-label="Vista previa interactiva de la herramienta">
-        </iframe>
+    <div class="empty" id="empty" hidden>
+        <p id="emptyText">No hay herramientas aún. ¡Sé el primero en subir una!</p>
+        <button type="button" class="pbtn" id="clearFilters" hidden>Limpiar búsqueda y filtros</button>
     </div>
-
-    <section class="preview-info" aria-label="Información de la herramienta">
-        <div class="preview-meta">
-            <span id="previewViews">👁 <span id="viewsCount">—</span></span>
-            <span id="previewDownloads">📥 <span id="downloadsCount">—</span></span>
-            <span id="previewAuthor">👤 <span id="authorName">—</span></span>
-        </div>
-        <div class="preview-tags" id="previewTags" aria-label="Etiquetas"></div>
-        <p class="preview-description" id="previewDescription"></p>
-    </section>
 
 </main>
 
@@ -1711,7 +1642,7 @@ html.light .ed2,body.light .ed2{--sx-tag:#b4492a;--sx-attr:#1f5fa8;--sx-str:#2b7
         </section>
         <div class="prof-tools-head" id="profToolsHead">
             <h2 class="prof-h2" id="profToolsTitle">Herramientas</h2>
-            <div class="prof-filters" id="profFilters" role="tablist" aria-label="Filtrar herramientas" hidden></div>
+            <div class="prof-filters" id="profFilters" role="group" aria-label="Filtrar herramientas" hidden></div>
         </div>
         <div class="pgrid" id="profGrid"></div>
         <div class="prof-empty" id="profEmpty" hidden></div>
@@ -1726,12 +1657,13 @@ html.light .ed2,body.light .ed2{--sx-tag:#b4492a;--sx-attr:#1f5fa8;--sx-str:#2b7
             <p class="ed-sub">Escribe el HTML y el JavaScript; TOOLBOX pone la interfaz. Tu herramienta se ejecuta aislada: sin red, sin cookies y sin acceso a esta página.</p>
         </div>
         <div class="ed-top-actions">
-            <button type="button" class="pbtn" id="edTest">Actualizar vista</button>
+            <button type="button" class="pbtn" id="edTest" title="Comprueba las normas de TOOLBOX y actualiza la vista previa">Comprobar</button>
             <button type="submit" form="edForm" class="pbtn primary" id="edSubmit">Publicar</button>
         </div>
     </div>
     <p class="auth-error" id="edError" role="alert" hidden></p>
     <ul class="ed-findings" id="edFindings" hidden></ul>
+    <p class="ed-notice" id="edNotice" role="status" hidden></p>
     <div class="ed-gate" id="edGate" hidden>
         <p>Necesitas una cuenta para crear herramientas.</p>
         <button type="button" class="pbtn primary" id="edGateBtn">Iniciar sesión</button>
@@ -1973,92 +1905,65 @@ function initLangSwitch() {
 }
 
 /* =========================================================
-   VIEW SWITCHING
-========================================================= */
-
-function switchView(view) {
-    ['profileView', 'editorView'].forEach(i => { const e = $(i); if (e) e.hidden = true; });
-    const galleryView = $('galleryView');
-    const previewView = $('previewView');
-    const skipLink = $('skipLink');
-
-    if (view === 'gallery') {
-        galleryView.hidden = false;
-        previewView.hidden = true;
-        previewView.classList.remove('active');
-        currentView = 'gallery';
-        skipLink.href = '#grid';
-        window.history.pushState({}, '', '/community.html');
-    } else {
-        galleryView.hidden = true;
-        previewView.hidden = false;
-        previewView.classList.add('active');
-        currentView = 'preview';
-        skipLink.href = '#preview';
-    }
-}
-
-/* =========================================================
    COMMUNITY TOOLS LOGIC
 ========================================================= */
 
+/* ---------- Dónde se guarda cada cosa ----------
+   · En tu NAVEGADOR (solo en este dispositivo): el borrador del editor ("tb_ed_draft_v1"), el tema y el idioma.
+   · En el SERVIDOR (ligado a tu cuenta): herramientas, perfil, estados de revisión y denuncias.
+   El código de las herramientas de otras personas nunca se copia al navegador: es de su autor. */
+
+let toolsReq = 0, wakeTimer = 0;
+function loadError(d) {
+    if (d.status === 0) return 'Sin conexión. Comprueba tu internet e inténtalo de nuevo.';
+    if (d.status >= 502 && d.status <= 504) return 'El servidor se está despertando. Prueba de nuevo en unos segundos.';
+    return (d.error && !/^Error \d+$/.test(d.error) ? d.error : 'No se pudieron cargar las herramientas.') + (d.status ? ' (' + d.status + ')' : '');
+}
 async function loadTools() {
-    $('grid').innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px">' + t('loading') + '</div>';
-    try {
-        const url = currentQuery
-            ? `${API}/tools?search=${encodeURIComponent(currentQuery)}&page=${currentPage}`
-            : `${API}/tools?page=${currentPage}${currentTag ? '&tag=' + encodeURIComponent(currentTag) : ''}`;
-        const res = await fetch(url);
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error);
-        const items = data.items || data.tools || [];
-        renderTools(items);
-        totalPages = data.pages || Math.ceil(data.total / data.per_page) || 1;
-        renderPagination();
-        $('empty').hidden = items.length > 0;
-    } catch (e) {
-        $('grid').innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--red);padding:40px">${t('error_loading')}: ${e.message}</div>`;
+    const my = ++toolsReq, grid = $('grid');
+    grid.textContent = ''; grid.append(mk('div', { class: 'grid-note', role: 'status', text: t('loading') }));
+    $('pagination').textContent = '';
+    clearTimeout(wakeTimer);
+    wakeTimer = setTimeout(() => { const n = my === toolsReq && grid.querySelector('.grid-note'); if (n) n.textContent = 'El servidor se está despertando… puede tardar unos segundos.'; }, 4000);
+    const qs = new URLSearchParams({ page: String(currentPage) });
+    if (currentQuery) qs.set('search', currentQuery);
+    if (currentTag) qs.set('tag', currentTag);
+    const d = await jsonFetch(`${API}/tools?${qs}`);
+    clearTimeout(wakeTimer);
+    if (my !== toolsReq) return;                       // llegó tarde: ya se pidió otra cosa
+    grid.textContent = '';
+    if (!d.ok) {
+        $('empty').hidden = true;
+        grid.append(mk('div', { class: 'grid-note err', role: 'alert' }, loadError(d), mk('button', { type: 'button', class: 'pbtn', text: 'Reintentar', onclick: loadTools })));
+        return;
     }
+    const items = d.items || d.tools || [];
+    renderTools(items);
+    totalPages = d.pages || Math.ceil(d.total / d.per_page) || 1;
+    renderPagination();
+    const filtering = !!(currentQuery || currentTag);
+    $('empty').hidden = items.length > 0;
+    $('emptyText').textContent = filtering ? 'No hay herramientas con esa búsqueda o filtro.' : 'No hay herramientas aún. ¡Sé el primero en subir una!';
+    $('clearFilters').hidden = !filtering;
+}
+
+function clearFilters() {
+    currentQuery = null; currentTag = null; currentPage = 1; $('searchInput').value = '';
+    document.querySelectorAll('#filters .filter-btn').forEach(b => { const on = !b.dataset.tag; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+    loadTools();
 }
 
 function renderTools(tools) {
-    if (!tools.length) {
-        $('grid').innerHTML = '';
-        return;
-    }
-    $('grid').innerHTML = tools.map(tl => `
-        <article class="card" role="listitem" data-id="${tl.id}">
-            <div class="card-header">
-                <div class="card-icon">✦</div>
-                <div>
-                    <div class="card-title">${escapeHtml(tl.name)}</div>
-                    <div class="card-desc">${escapeHtml(tl.description || t('no_description'))}</div>
-                </div>
-            </div>
-            <div class="card-tags">${(tl.tags||[]).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}</div>
-            <div class="card-footer">
-                <div class="card-meta">
-                    <span>👁 ${tl.views||0}</span>
-                    <span>📥 ${tl.downloads||0}</span>
-                    <span>👤 ${escapeHtml(tl.author)}</span>
-                </div>
-                <div class="card-actions">
-                    <button class="btn-sm btn-secondary" data-act="preview">${t('preview')}</button>
-                    <button class="btn-sm btn-primary" data-act="save">${t('save')}</button>
-                </div>
-            </div>
-        </article>
-    `).join('');
-
-    // Attach listeners
-    $('grid').querySelectorAll('[data-act="preview"]').forEach(btn => {
-        btn.addEventListener('click', e => openPreview(e.target.closest('.card').dataset.id));
-    });
-    $('grid').querySelectorAll('[data-act="save"]').forEach(btn => {
-        btn.addEventListener('click', e => saveTool(e.target.closest('.card').dataset.id));
-    });
+    const grid = $('grid'); grid.textContent = '';
+    tools.forEach(tl => grid.append(mk('article', { class: 'card', role: 'listitem', 'data-id': tl.id },
+        mk('div', { class: 'card-header' },
+            mk('div', { class: 'card-icon', 'aria-hidden': 'true', text: '✦' }),
+            mk('div', {}, mk('div', { class: 'card-title', text: tl.name }), mk('div', { class: 'card-desc', text: tl.description || t('no_description') }))),
+        mk('div', { class: 'card-tags' }, (tl.tags || []).map(g => mk('span', { class: 'tag', text: g }))),
+        mk('div', { class: 'card-footer' },
+            mk('div', { class: 'card-meta' }, mk('span', { text: '👁 ' + (tl.views || 0) }), mk('span', { text: '👤 ' + (tl.author || '') })),
+            mk('div', { class: 'card-actions' }, mk('button', { type: 'button', class: 'btn-sm btn-primary', text: t('preview'), 'aria-label': t('preview') + ': ' + tl.name, onclick: () => openPreview(tl.id) }))))));
 }
-
 function renderPagination() {
     const p = $('pagination');
     p.innerHTML = '';
@@ -2083,141 +1988,21 @@ function renderPagination() {
 }
 
 async function loadTags() {
-    try {
-        const res = await fetch(`${API}/tags`);
-        const data = await res.json();
-        if (data.ok) {
-            const f = $('filters');
-            f.innerHTML = '<button class="filter-btn active" data-tag="">' + t('all_tags') + '</button>' +
-                data.tags.slice(0, 12).map((tg) => { const [tag, count] = Array.isArray(tg) ? tg : [tg, null];
-                    return `<button class="filter-btn" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}${count != null ? ` <span style="color:var(--muted)">(${count})</span>` : ''}</button>`; }
-                ).join('');
-            f.querySelectorAll('.filter-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    f.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    currentTag = btn.dataset.tag || null;
-                    currentPage = 1;
-                    loadTools();
-                });
-            });
-        }
-    } catch (e) {
-        console.error('Error loading tags:', e);
-    }
-}
-
-function openPreview(toolId) {
-    // Switch to preview view and load tool
-    switchView('preview');
-    window.history.pushState({toolId}, '', `/community.html?preview=${toolId}`);
-    loadPreview(toolId);
-}
-
-async function loadPreview(toolId) {
-    try {
-        const res = await fetch(`${API}/tools/${toolId}`);
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error);
-        renderPreview(data.tool);
-    } catch (e) {
-        toast('Error cargando preview: ' + e.message);
-        setTimeout(() => switchView('gallery'), 2000);
-    }
-}
-
-function renderPreview(tool) {
-    document.title = `${tool.name} — Community Tools`;
-    $('previewTitle').textContent = tool.name;
-
-    // Meta
-    $('#viewsCount').textContent = tool.views || 0;
-    $('#downloadsCount').textContent = tool.downloads || 0;
-    $('#authorName').textContent = tool.author;
-
-    // Tags
-    const tagsEl = $('#previewTags');
-    tagsEl.innerHTML = (tool.tags || []).map(tag =>
-        `<span class="preview-tag">${escapeHtml(tag)}</span>`
-    ).join('');
-
-    // Description
-    $('#previewDescription').textContent = tool.description || 'Sin descripción';
-
-    // Load iframe
-    const frame = $('#previewFrame');
-    const loading = $('#previewLoading');
-
-    const sandboxHtml = `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; style-src 'self' 'unsafe-inline' data: blob:; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'">
-  <title>${escapeHtml(tool.name)}</title>
-  <style>
-    body{font-family:system-ui;margin:0;padding:16px;background:#080b12;color:#fff;overflow:auto}
-    *{box-sizing:border-box}
-  </style>
-</head>
-<body>
-  ${tool.code}
-  <script>
-    // Block network APIs
-    const blocked = ['fetch','XMLHttpRequest','WebSocket','EventSource','RTCPeerConnection','navigator.sendBeacon','navigator.share'];
-    blocked.forEach(api => {
-      try { delete window[api]; } catch(e) {}
-      try { delete window.prototype[api]; } catch(e) {}
-    });
-    // localStorage allowed but scoped to this blob: origin
-  <\/script>
-</body>
-</html>`;
-
-    frame.srcdoc = sandboxHtml;
-
-    frame.onload = () => {
-        frame.classList.remove('loading');
-        frame.classList.add('loaded');
-        loading.classList.add('hidden');
+    const d = await jsonFetch(`${API}/tags`);
+    if (!d.ok || !Array.isArray(d.tags)) return;         // sin etiquetas la galería sigue funcionando
+    const f = $('filters'); f.textContent = '';
+    const chip = (tag, label, count) => {
+        const on = tag === (currentTag || '');
+        const b = mk('button', { type: 'button', class: 'filter-btn' + (on ? ' active' : ''), 'data-tag': tag, 'aria-pressed': String(on) }, label, count != null ? mk('span', { class: 'filter-count', text: '(' + count + ')' }) : null);
+        b.addEventListener('click', () => {
+            f.querySelectorAll('.filter-btn').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+            currentTag = tag || null; currentPage = 1; loadTools();
+        });
+        return b;
     };
-
-    frame.onerror = () => {
-        loading.classList.add('hidden');
-        loading.innerHTML = '<span style="color:var(--red)">Error cargando la vista previa</span>';
-    };
-
-    // Store current tool for save/fork
-    window.currentPreviewTool = tool;
+    f.append(chip('', t('all_tags')));
+    d.tags.slice(0, 12).forEach(tg => { const [tag, count] = Array.isArray(tg) ? tg : [tg, null]; f.append(chip(String(tag), String(tag), count)); });
 }
-
-function saveTool(toolId) {
-    // Save to localStorage as personal tool
-    fetch(`${API}/tools/${toolId}`)
-        .then(r => r.json())
-        .then(data => {
-            if (!data.ok) return toast('Error: ' + data.error);
-            const tool = data.tool;
-            const saved = JSON.parse(localStorage.getItem('myTools') || '[]');
-            saved.unshift({...tool, savedAt: Date.now()});
-            localStorage.setItem('myTools', JSON.stringify(saved.slice(0, 50)));
-            toast('✅ ' + t('saved_toolbox'));
-        })
-        .catch(e => toast('Error: ' + e.message));
-}
-
-function forkTool() {
-    const tool = window.currentPreviewTool;
-    if (!tool) return;
-    // Copy code to clipboard for editing in TOOLBOX AI
-    navigator.clipboard.writeText(tool.code).then(() => {
-        toast('📋 ' + t('code_copied'));
-    }).catch(() => {
-        toast(t('error_copy'));
-    });
-}
-
 /* =========================================================
    SEARCH
 ========================================================= */
@@ -2239,18 +2024,6 @@ $('searchBtn').addEventListener('click', () => {
 });
 
 /* =========================================================
-   HANDLE URL PARAMETER FOR PREVIEW
-========================================================= */
-
-function handleUrlParams() {
-    const params = new URLSearchParams(window.location.search);
-    const previewId = params.get('preview');
-    if (previewId) {
-        openPreview(previewId);
-    }
-}
-
-/* =========================================================
    INIT
 ========================================================= */
 
@@ -2260,7 +2033,6 @@ function handleUrlParams() {
 ========================================================= */
 const AUTH_API = '/api/auth';
 let me = null, authCfg = { google_client_id: '', registration_open: true };
-let authMode = 'login', authAfter = null, googleStarted = false, authBusy = false;
 
 async function authFetch(path, body) {
     const opt = body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
@@ -2330,66 +2102,12 @@ function renderAuth() {
     slot.append(b, menu);
 }
 
-function setAuthMode(mode) {
-    authMode = mode;
-    const reg = mode === 'register';
-    $('tabLogin').setAttribute('aria-selected', String(!reg));
-    $('tabRegister').setAttribute('aria-selected', String(reg));
-    $('nameRow').hidden = !reg;
-    $('authHint').hidden = !reg;
-    $('authPass').setAttribute('autocomplete', reg ? 'new-password' : 'current-password');
-    $('authSubmit').textContent = reg ? 'Crear cuenta' : 'Entrar';
-    $('authTitle').textContent = reg ? 'Crea tu cuenta' : 'Entra en Community Tools';
-    showAuthError('');
-}
-
-function showAuthError(msg) {
-    const el = $('authError');
-    el.textContent = msg; el.hidden = !msg;
-}
-
 function goLogin(next, mode, replace) {
     const url = '/login?next=' + encodeURIComponent(next || (location.pathname + location.search)) + (mode === 'register' ? '&mode=register' : '');
     if (replace) location.replace(url); else location.href = url;
 }
+/* El acceso está en /login y, al entrar, vuelve a esta misma página (?next=): no hace falta guardar ninguna acción pendiente */
 function openAuth(mode) { goLogin(null, mode); }
-
-function closeAuth() { const d = $('authDialog'); if (d.open) d.close(); }
-
-async function submitAuth(ev) {
-    ev.preventDefault();
-    if (authBusy) return;
-    const email = $('authEmail').value.trim(), pass = $('authPass').value, name = $('authName').value.trim();
-    const reg = authMode === 'register';
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return showAuthError('Escribe un email válido.');
-    if (reg && !name) return showAuthError('Escribe tu nombre.');
-    if (reg && pass.length < 8) return showAuthError('La contraseña debe tener al menos 8 caracteres.');
-    if (!reg && !pass) return showAuthError('Escribe tu contraseña.');
-    showAuthError('');
-    setBusy(true);
-    const r = await authFetch(reg ? '/register' : '/login', reg ? { email, password: pass, name } : { email, password: pass });
-    if (r.captcha) { goLogin(null, reg ? 'register' : 'login'); return; }   // el servidor pide la verificación: se hace en la página de acceso
-    setBusy(false);
-    if (!r.ok) return showAuthError(r.error || 'No se pudo completar. Inténtalo de nuevo.');
-    onLoggedIn(r.user);
-}
-
-function setBusy(b) {
-    authBusy = b;
-    const s = $('authSubmit');
-    s.disabled = b;
-    s.textContent = b ? (authMode === 'register' ? 'Creando…' : 'Entrando…') : (authMode === 'register' ? 'Crear cuenta' : 'Entrar');
-}
-
-function onLoggedIn(user) {
-    me = user;
-    $('authPass').value = '';
-    closeAuth();
-    renderAuth();
-    toast('Sesión iniciada. ¡Hola, ' + user.name + '!');
-    const cb = authAfter; authAfter = null;
-    if (cb) cb();
-}
 
 async function doLogout() {
     await authFetch('/logout', {});
@@ -2398,57 +2116,22 @@ async function doLogout() {
     toast('Has cerrado sesión.');
 }
 
-/* Google Identity Services: el botón lo pinta Google; nuestro servidor valida el token y TÚ controlas la cuenta */
-function loadGoogleScript() {
-    return new Promise((resolve, reject) => {
-        if (window.google && google.accounts && google.accounts.id) return resolve();
-        const s = document.createElement('script');
-        s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.defer = true;
-        s.onload = resolve; s.onerror = reject;
-        document.head.appendChild(s);
-    });
-}
-
-async function startGoogle() {
-    if (!authCfg.google_client_id || googleStarted) return;
-    googleStarted = true;
-    try {
-        await loadGoogleScript();
-        google.accounts.id.initialize({ client_id: authCfg.google_client_id, callback: onGoogleCredential, ux_mode: 'popup' });
-        const el = $('googleBtn'); el.textContent = '';
-        google.accounts.id.renderButton(el, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', width: 320 });
-        $('googleBox').hidden = false;
-    } catch (e) { googleStarted = false; $('googleBox').hidden = true; }
-}
-
-async function onGoogleCredential(resp) {
-    showAuthError('');
-    const r = await authFetch('/google', { credential: resp.credential });
-    if (!r.ok) return showAuthError(r.error || 'No se pudo entrar con Google.');
-    onLoggedIn(r.user);
-}
-
 async function initAuth() {
-    $('tabLogin').addEventListener('click', () => setAuthMode('login'));
-    $('tabRegister').addEventListener('click', () => { if (authCfg.registration_open) setAuthMode('register'); });
-    $('authForm').addEventListener('submit', submitAuth);
-    $('authClose').addEventListener('click', closeAuth);
-    $('authDialog').addEventListener('click', (ev) => { if (ev.target === $('authDialog')) closeAuth(); });
     renderAuth();
     const [cfg, who] = await Promise.all([authFetch('/config'), authFetch('/me')]);
     if (cfg.ok) authCfg = { google_client_id: cfg.google_client_id || '', registration_open: cfg.registration_open !== false, verification_required: !!cfg.verification_required };
     if (who.ok && who.user) { me = who.user; renderAuth(); }
 }
 
-/* Para las acciones que exijan cuenta (p. ej. subir una herramienta): requireLogin(() => subir()) */
-window.requireLogin = (after) => { if (me) { if (after) after(); } else openAuth('login', after); };
+/* Para acciones que exijan cuenta: requireLogin(() => accion()). Sin sesión lleva a /login y, al volver, la persona repite la acción desde la misma página. */
+window.requireLogin = (after) => { if (me) { if (after) after(); } else goLogin(null, 'login'); };
 
 
 /* =========================================================
    PÁGINAS DE USUARIO, EDITOR DE HERRAMIENTAS Y RUTAS
 ========================================================= */
 const GALLERY_TITLE = document.title;
-const VIEW_IDS = ['galleryView', 'previewView', 'profileView', 'editorView'];
+const VIEW_IDS = ['galleryView', 'profileView', 'editorView'];
 const USER_API = '/api/user';
 const EXAMPLE_CODE = "<h1>Contador de palabras<\/h1>\n<p class=\"tb-sub\">Escribe o pega un texto y mira cuántas palabras y caracteres tiene.<\/p>\n\n<div class=\"tb-field\">\n  <label for=\"txt\">Tu texto<\/label>\n  <textarea id=\"txt\" placeholder=\"Escribe aquí...\"><\/textarea>\n<\/div>\n\n<div class=\"tb-grid\">\n  <div class=\"tb-card\"><div class=\"tb-stat\" id=\"w\">0<\/div><div class=\"tb-muted\">palabras<\/div><\/div>\n  <div class=\"tb-card\"><div class=\"tb-stat\" id=\"c\">0<\/div><div class=\"tb-muted\">caracteres<\/div><\/div>\n<\/div>\n\n<script>\n  const txt = document.getElementById('txt');\n  txt.addEventListener('input', () => {\n    const s = txt.value.trim();\n    document.getElementById('w').textContent = s ? s.split(/\\s+/).length : 0;\n    document.getElementById('c').textContent = txt.value.length;\n  });\n<\/script>";
 let routeSeq = 0, editingId = null;
@@ -2472,7 +2155,6 @@ function showOnly(id) {
         const el = $(v);
         if (!el) return;
         el.hidden = v !== id;
-        if (v === 'previewView') el.classList.toggle('active', v === id);
     });
     currentView = id.replace('View', '');
     const el = $(id);
@@ -2499,14 +2181,6 @@ async function jsonFetch(url, opt) {
 }
 const sendJson = (method, url, body) => jsonFetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
 
-/* Documento aislado de una herramienta: sin red, sin formularios hacia fuera, sin acceso a la página */
-function buildToolDoc(code) {
-    const csp = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; form-action 'none'; base-uri 'none'";
-    return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + csp + '">'
-        + '<meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0}body{padding:16px;font:15px/1.5 system-ui,sans-serif;color:#111;background:#fff}</style></head><body>'
-        + code + '</body></html>';
-}
-
 /* ---------- Router ---------- */
 async function route() {
     const seq = ++routeSeq;
@@ -2516,7 +2190,7 @@ async function route() {
     setNoindex(false);
     document.title = GALLERY_TITLE;
     if (p.get('u')) return renderProfile(p.get('u'), p.get('tool'), seq);
-    if (p.has('new')) return renderEditor(null, seq);
+    if (p.has('new')) return renderEditor(null, seq, p.get('from'));
     if (p.get('edit')) return renderEditor(p.get('edit'), seq);
     if (p.get('preview')) return resolvePreview(p.get('preview'), true);
     showOnly('galleryView');
@@ -2662,7 +2336,7 @@ function renderToolList() {
     const fbar = $('profFilters'); fbar.textContent = '';
     fbar.hidden = !(pr.is_owner && kinds > 1);
     if (!fbar.hidden) [['all', 'Todas'], ['approved', 'Publicadas'], ['review', 'En revisión'], ['rejected', 'Rechazadas']].filter(([k]) => k === 'all' || counts[k] > 0).forEach(([k, label]) => {
-        const b = htmlEl('button', 'pfilter', ''); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(filter === k));
+        const b = htmlEl('button', 'pfilter', ''); b.type = 'button'; b.setAttribute('aria-pressed', String(filter === k));
         b.append(label); const c = htmlEl('i'); c.textContent = counts[k]; b.append(c);
         b.onclick = () => { profState.filter = k; renderToolList(); };
         fbar.append(b);
@@ -2734,6 +2408,7 @@ async function loadStage(pr, toolId, seq) {
     foot.append(mk('button', { type: 'button', class: 'pbtn', text: 'Cerrar', onclick: () => go(userUrl(pr.handle)) }));
     if (tl.is_owner) {
         foot.append(mk('button', { type: 'button', class: 'pbtn', text: tl.has_update ? 'Editar actualización' : 'Editar', onclick: () => go('?edit=' + encodeURIComponent(tl.id)) }));
+        foot.append(mk('button', { type: 'button', class: 'pbtn', text: 'Duplicar', title: 'Crear una herramienta nueva a partir de esta', onclick: () => go('?new=1&from=' + encodeURIComponent(tl.id)) }));
         if (tl.has_update) foot.append(mk('button', { type: 'button', class: 'pbtn', text: 'Cancelar actualización', onclick: async () => {
             const r = await jsonFetch(`${USER_API}/tools/${encodeURIComponent(tl.id)}/update`, { method: 'DELETE' });
             toast(r.ok ? 'Actualización cancelada' : (r.error || 'No se pudo cancelar')); if (r.ok) route();
@@ -2791,15 +2466,15 @@ function openProfileForm(pr, link) {
 }
 
 /* ---------- Editor ---------- */
-async function renderEditor(editId, seq) {
+async function renderEditor(editId, seq, fromId) {
     showOnly('editorView'); setNoindex(true);
     editingId = editId || null;
-    $('edTitle').textContent = editId ? 'Editar herramienta' : 'Nueva herramienta';
+    $('edTitle').textContent = editId ? 'Editar herramienta' : (fromId ? 'Duplicar herramienta' : 'Nueva herramienta');
     $('edSubmit').textContent = editId ? 'Guardar cambios' : 'Publicar';
     document.title = $('edTitle').textContent + ' — Community Tools';
     ['edName', 'edDesc', 'edTags', 'edCode'].forEach(i => $(i).value = '');
     EdPlus.reset();
-    $('edError').hidden = true; $('edFindings').hidden = true; updateCount();
+    $('edError').hidden = true; $('edFindings').hidden = true; $('edNotice').hidden = true; updateCount();
     $('edFrame').removeAttribute('srcdoc'); $('edPvHint').hidden = false; $('edPvHint').textContent = 'Aquí verás tu herramienta mientras la escribes.';
     $('edGate').hidden = !!me; $('edGrid').hidden = !me;
     if (!me) { goLogin(null, 'login', true); return; }
@@ -2809,9 +2484,42 @@ async function renderEditor(editId, seq) {
         if (!d.ok) { showEdError(d.status === 403 ? 'Esta herramienta no es tuya.' : (d.error || 'No se pudo cargar la herramienta.')); $('edForm').hidden = true; return; }
         $('edForm').hidden = false;
         $('edName').value = d.tool.name; $('edDesc').value = d.tool.description || ''; $('edTags').value = (d.tool.tags || []).join(', '); $('edCode').value = d.tool.code || '';
+        showEditNotice(d.tool);
         updateCount(); EdPlus.markClean(); testTool();
+    } else if (fromId) {
+        const d = await jsonFetch(`${USER_API}/tools/${encodeURIComponent(fromId)}`);
+        if (seq !== routeSeq) return;
+        if (!d.ok) { showEdError(d.status === 403 ? 'Solo puedes duplicar tus propias herramientas.' : (d.error || 'No se pudo cargar la herramienta.')); $('edForm').hidden = true; return; }
+        $('edForm').hidden = false;
+        $('edName').value = ('Copia de ' + d.tool.name).slice(0, 100); $('edDesc').value = d.tool.description || ''; $('edTags').value = (d.tool.tags || []).join(', '); $('edCode').value = d.tool.code || '';
+        const n = $('edNotice'); n.hidden = false; n.textContent = 'Estás duplicando una de tus herramientas. Se publicará como una herramienta nueva, con su propia revisión.';
+        updateCount(); testTool();
     } else { $('edForm').hidden = false; EdPlus.checkDraft(); }
     focusHeading('edTitle');
+}
+/* Qué verá la gente mientras editas: la galería sigue mostrando la versión publicada hasta que se apruebe lo nuevo */
+function lineDiff(a, b) {
+    const cnt = new Map(); a.split('\n').forEach(l => cnt.set(l, (cnt.get(l) || 0) + 1));
+    let add = 0, del = 0; b.split('\n').forEach(l => { const c = cnt.get(l) || 0; if (c) cnt.set(l, c - 1); else add++; });
+    cnt.forEach(c => del += c); return { add, del };
+}
+function showEditNotice(tl) {
+    const n = $('edNotice'); n.textContent = ''; n.hidden = false;
+    const strong = x => mk('strong', { text: x });
+    if (tl.status === 'approved') n.append(strong(tl.has_update ? 'Hay una actualización pendiente de aprobación. ' : 'Esta herramienta está publicada. '),
+        tl.has_update ? 'La galería sigue mostrando la versión anterior hasta que se apruebe; si guardas ahora, sustituirás la actualización pendiente.'
+                      : 'Los cambios que guardes esperan aprobación; hasta entonces la galería sigue mostrando la versión actual.');
+    else if (tl.status === 'rejected') n.append(strong('Esta herramienta fue rechazada. '), 'Al guardar, volverá a revisión.');
+    else n.append(strong('Esta herramienta está en revisión. '), 'Solo la ves tú; al guardar, se revisará de nuevo.');
+    const pub = tl.published;                              // la manda el servidor cuando hay una actualización pendiente
+    if (pub) {
+        const ch = [];
+        if ((pub.name || '') !== (tl.name || '')) ch.push('nombre');
+        if ((pub.description || '') !== (tl.description || '')) ch.push('descripción');
+        if ((pub.tags || []).join(',') !== (tl.tags || []).join(',')) ch.push('etiquetas');
+        const d = lineDiff(pub.code || '', tl.code || ''); if (d.add || d.del) ch.push('código (+' + d.add + ' −' + d.del + ' líneas)');
+        if (ch.length) n.append(mk('br'), 'Respecto a la versión publicada cambian: ' + ch.join(', ') + '.');
+    }
 }
 function updateCount() { EdPlus.sync(); }
 function showEdError(msg, findings) {
@@ -2823,19 +2531,21 @@ function showEdError(msg, findings) {
 function testTool() { return EdPlus.preview(true); }
 async function submitTool(ev) {
     ev.preventDefault();
-    if (!me) return openAuth('login', () => route());
+    if (!me) return goLogin(null, 'login');
     const name = $('edName').value.trim(), code = $('edCode').value;
     const tags = $('edTags').value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 10);
     if (!name) return showEdError('Ponle un nombre a tu herramienta.');
     if (!code.trim()) return showEdError('Falta el código.');
     if (code.length > 50000) return showEdError('El código supera los 50.000 caracteres.');
+    const nBad = EdPlus.gate();
+    if (nBad) return showEdError(`La comprobación rápida ve ${nBad} ${nBad === 1 ? 'problema' : 'problemas'} (están marcados bajo el editor). Corrígelos o, si crees que es un falso positivo, pulsa de nuevo para enviar igualmente.`);
     showEdError('');
     const b = $('edSubmit'), label = b.textContent; b.disabled = true; b.textContent = 'Revisando…';
     const body = { name, description: $('edDesc').value.trim(), code, tags };
     const r = editingId ? await sendJson('PUT', `${USER_API}/tools/${encodeURIComponent(editingId)}`, body) : await sendJson('POST', `${API}/upload`, body);
     b.disabled = false; b.textContent = label;
-    if (r.status === 401) { me = null; renderAuth(); return openAuth('login', () => route()); }
-    if (!r.ok) return showEdError(r.error || 'No se pudo guardar.', r.review && r.review.findings);
+    if (r.status === 401) { me = null; renderAuth(); return goLogin(null, 'login'); }
+    if (!r.ok) { EdPlus.setServer(r.review && r.review.findings); return showEdError(r.error || 'No se pudo guardar.', r.review && r.review.findings); }
     EdPlus.clearDraft();
     toast(r.message || 'Guardado');
     go(userUrl(me.handle, editingId || r.tool_id));
@@ -2989,7 +2699,7 @@ const EdPlus = (() => {
     let ta, hl, gut, wrap, sg, started = false;
     let problems = [], serverItems = [];
     let pvTimer = 0, pvBusy = false, pvQueued = false, lastSent = null, hasGood = false, pvTheme = 'auto', auto = true;
-    let escExit = false, quiet = false, rafId = 0, drawTimer = 0, base = '', draftTimer = 0, draftPending = false, cw = 0;
+    let gateArmed = false, escExit = false, quiet = false, rafId = 0, drawTimer = 0, base = '', draftTimer = 0, draftPending = false, cw = 0;
     let guideTab = 'start', catalogHtml = '';
     const DRAFT_KEY = 'tb_ed_draft_v1';
     const sg_ = { items: [], idx: 0, from: 0, to: 0, open: false };
@@ -3025,14 +2735,14 @@ const EdPlus = (() => {
     function sync() { if (!started) return; cancelAnimationFrame(rafId); draw(); }
     function onInput(e) {
         if (!rafId) rafId = requestAnimationFrame(draw);
-        schedule(); saveDraftSoon();
+        gateArmed = false; schedule(); saveDraftSoon();
         if (!quiet && e && e.inputType && !/^delete/.test(e.inputType)) suggest(false, e.data); else hideSuggest();
     }
 
     function renderProblems() {
         const hasErr = problems.some(p => p.lv === 'error');
         const items = problems.slice();
-        if (!hasErr) serverItems.forEach(t => items.push({ line: 0, lv: 'error', msg: t, fix: '' }));
+        if (!hasErr) serverItems.forEach(t => { const m = /(?:l[ií]nea|line)\s+(\d+)/i.exec(t); items.push({ line: m ? Math.min(+m[1], ta.value.split('\n').length) : 0, lv: 'error', msg: t, fix: '' }); });
         const list = $('edPList'), box = $('edProblems');
         list.textContent = '';
         items.forEach(p => {
@@ -3091,6 +2801,7 @@ const EdPlus = (() => {
             setStatus(r.status === 0 ? 'offline' : 'error', hasGood && r.status !== 0 ? 'Con errores: se muestra la última versión válida' : null);
         }
         renderProblems();
+        if (manual && (problems.length || serverItems.length)) $('edProblems').open = true;
         if (pvQueued) { pvQueued = false; if (ta.value !== lastSent) preview(false); }
     }
     function setDevice(btn) {
@@ -3402,7 +3113,16 @@ const EdPlus = (() => {
         selectTab('pv'); setStatus('empty'); base = fields();
         document.querySelectorAll('.ed-pop').forEach(x => x.hidden = true);
     }
-    return { init, sync, preview, reset, checkDraft, clearDraft, markClean: () => { base = fields(); }, insert: insertSnippet };
+    /* Antes de publicar: si la comprobación rápida ve errores, la primera pulsación te lleva a la línea y la segunda
+       envía igualmente (por si fuera un falso positivo; el servidor siempre decide). Devuelve el nº de errores o 0. */
+    function gate() {
+        const errs = problems.filter(p => p.lv === 'error');
+        if (!errs.length || gateArmed) { gateArmed = false; return 0; }
+        gateArmed = true; $('edProblems').open = true; jumpTo(errs[0].line);
+        return errs.length;
+    }
+    function setServer(list) { serverItems = (list || []).slice(); renderProblems(); if (serverItems.length) $('edProblems').open = true; }
+    return { init, sync, preview, reset, checkDraft, clearDraft, gate, setServer, markClean: () => { base = fields(); }, insert: insertSnippet };
 })();
 
 /* ---------- Eventos ---------- */
@@ -3411,7 +3131,7 @@ function initProfiles() {
     $('profBack').addEventListener('click', () => go(''));
     $('edBack').addEventListener('click', () => (history.length > 1 && document.referrer.includes(location.host)) ? history.back() : go(''));
     $('newToolBtn').addEventListener('click', () => me ? go('?new=1') : goLogin('/community.html?new=1'));
-    $('edGateBtn').addEventListener('click', () => openAuth('login', () => route()));
+    $('edGateBtn').addEventListener('click', () => goLogin(null, 'login'));
     $('edForm').addEventListener('submit', submitTool);
     $('edTest').addEventListener('click', testTool);
     EdPlus.init();
@@ -3443,31 +3163,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // Handle browser back/forward
     window.addEventListener('popstate', () => route());
 
-    // Back link handler
-    $('#backToGallery').addEventListener('click', (e) => {
-        e.preventDefault();
-        switchView('gallery');
-    });
+    $('clearFilters').addEventListener('click', clearFilters);
 
-    // Preview actions
-    $('#saveTool').addEventListener('click', () => {
-        const tool = window.currentPreviewTool;
-        if (!tool) return;
-        const saved = JSON.parse(localStorage.getItem('myTools') || '[]');
-        saved.unshift({...tool, savedAt: Date.now()});
-        localStorage.setItem('myTools', JSON.stringify(saved.slice(0, 50)));
-        toast('✅ Guardado en tu TOOLBOX');
-    });
-
-    $('#forkTool').addEventListener('click', () => {
-        const tool = window.currentPreviewTool;
-        if (!tool) return;
-        navigator.clipboard.writeText(tool.code).then(() => {
-            toast('📋 Código copiado. Abre TOOLBOX AI para editar.');
-        }).catch(() => {
-            toast('Error copiando al portapapeles');
-        });
-    });
 });
 
 </script>
